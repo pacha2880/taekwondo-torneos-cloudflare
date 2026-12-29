@@ -1,3 +1,4 @@
+import { isDisqualifiedInSql } from "./disqualification";
 import { shownOption, shownTime } from "./stored_values";
 
 type StoredMatch = {
@@ -18,8 +19,8 @@ export function showMatches(sql: SqlStorage, column: "id" | "bracket_id", value:
     `SELECT matches.id, matches.round_number, matches.slot,
       matches.athlete_red_id, red.name AS athlete_red_name,
       matches.athlete_blue_id, blue.name AS athlete_blue_name,
-      coalesce(red_registration.weigh_in_status IN ('DISQUALIFIED', 'NO_SHOW'), 0) AS athlete_red_disqualified,
-      coalesce(blue_registration.weigh_in_status IN ('DISQUALIFIED', 'NO_SHOW'), 0) AS athlete_blue_disqualified,
+      coalesce(${isDisqualifiedInSql("red_registration.weigh_in_status")}, 0) AS athlete_red_disqualified,
+      coalesce(${isDisqualifiedInSql("blue_registration.weigh_in_status")}, 0) AS athlete_blue_disqualified,
       matches.winner_id, winner.name AS winner_name,
       matches.next_match_id, matches.forfeited_athlete_id, matches.status, matches.area_id, matches.queue_position, matches.phase,
       matches.red_inspected, matches.blue_inspected, matches.finished_at, matches.win_method
