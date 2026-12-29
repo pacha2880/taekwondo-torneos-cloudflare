@@ -1,4 +1,5 @@
 import { categoryName } from "./category_name";
+import { isDisqualifiedInSql } from "./disqualification";
 
 type AwardedCategory = {
   id: number;
@@ -11,7 +12,7 @@ type AwardedCategory = {
   poomsae_min_silver: number | null;
   poomsae_min_bronze: number | null;
 };
-type Entry = { category_id: number; athlete_id: number; weigh_in_status: string; score: number | null };
+type Entry = { category_id: number; athlete_id: number; is_disqualified: number; score: number | null };
 type BracketMatch = {
   category_id: number;
   id: number;
@@ -25,7 +26,6 @@ type BracketMatch = {
 type Medals = { gold: number | null; silver: number | null; bronze: number | null; without_fight: boolean };
 
 const NO_MEDALS: Medals = { gold: null, silver: null, bronze: null, without_fight: false };
-const NOT_ALLOWED_TO_FIGHT = ["DISQUALIFIED", "NO_SHOW"];
 
 function lostFighting(match: BracketMatch | undefined) {
   if (match?.status !== "FINISHED") return null;
@@ -52,7 +52,7 @@ function medalsOfBracket(matches: BracketMatch[]): Medals {
 
 function medalsWithoutBracket(entries: Entry[]): Medals {
   const [only, ...others] = entries;
-  if (!only || others.length || NOT_ALLOWED_TO_FIGHT.includes(only.weigh_in_status)) return NO_MEDALS;
+  if (!only || others.length || only.is_disqualified === 1) return NO_MEDALS;
   return { ...NO_MEDALS, gold: only.athlete_id, without_fight: true };
 }
 
@@ -84,7 +84,7 @@ export function findMedals(sql: SqlStorage, tournamentId: number) {
     .toArray();
   const entries = sql
     .exec<Entry>(
-      `SELECT category_id, athlete_id, weigh_in_status, score
+      `SELECT category_id, athlete_id, ${isDisqualifiedInSql("weigh_in_status")} AS is_disqualified, score
       FROM categories
       JOIN registrations ON category_id = categories.id
       LEFT JOIN poomsae_scores ON registration_id = registrations.id
