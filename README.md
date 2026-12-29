@@ -6,6 +6,8 @@ Abre una sesión de Claude en la nube con este repo y escribe:
 
 > Haz la siguiente tarea de tasks/
 
+Si el repo no aparece en la lista, dale acceso a la app de Claude en GitHub: *Settings → Applications → Claude → Configure*.
+
 Cada tarea termina sola: prueba, revisa, se une y se publica. Abre una sesión por tarea y espera a que termine antes de abrir otra, porque cada una usa lo que dejó la anterior.
 
 ## Para arreglar algo
