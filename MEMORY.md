@@ -24,6 +24,6 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 ## Tropiezos ya resueltos
 
 - Recién publicado, el Worker puede responder unos segundos con la versión anterior. Si algo sale raro, repite el pedido antes de buscar un error (2026-12-29).
-- El juez con `--all` es largo en un solo proceso. Partido en cinco a la vez tarda unos 2 minutos con una operación y 3 y medio con tres. En bash: `GAMES_TO_PLAY=all JUDGED_OPERATIONS=create_round_score npx vitest run --dir judge --reporter default -t "partida 000[0-1]"`, y lo mismo con `[2-3]` hasta `[8-9]`. Sin `--reporter default` no sale el resumen de pasos. Las 100 partidas de `npm run check` se parten igual, con `partida 0000[0-1]` (2026-12-29).
+- El juez con `--all` es largo en un solo proceso. Con las siete operaciones tardó 1 min 51 s entero y 37 s partido en cinco a la vez; en otra máquina, partido, tardó de 2 a 3 minutos y medio. En bash: `GAMES_TO_PLAY=all JUDGED_OPERATIONS=create_round_score npx vitest run --dir judge --reporter default -t "partida 000[0-1]"`, y lo mismo con `[2-3]` hasta `[8-9]`. Sin `--reporter default` no sale el resumen de pasos. Las 100 partidas de `npm run check` se parten igual, con `partida 0000[0-1]` (2026-12-29).
 - Los errores a propósito se prueban a la vez en copias del commit (`git archive HEAD`, con `node_modules` enlazado por `cp -al`): seis tardan unos 8 segundos y no tocan `src/` (2026-12-29).
 - La base de producción está vacía: allí se comprueba que la ruta responda, no un torneo entero (2026-12-29).
