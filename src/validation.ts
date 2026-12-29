@@ -3,6 +3,8 @@ import { type FieldProblem, Problem } from "./problems";
 
 const LEAST_INTEGER = -2147483648;
 const GREATEST_INTEGER = 2147483647;
+const WHOLE_NUMBER_AS_TEXT = /^[+-]?\d+(_\d+)*(\.0+)?$/;
+const JSON_CONTENT = /^application\/([\w.-]+\+)?json\b/i;
 const NOT_WHOLE = "Tiene que ser un número entero";
 
 class Refusal {
@@ -21,7 +23,7 @@ function readWholeNumber(input: unknown) {
   if (typeof input === "boolean") return Number(input);
   if (typeof input === "number") return Number.isInteger(input) ? input : new Refusal("int_from_float", NOT_WHOLE);
   if (typeof input !== "string") return new Refusal("int_type", NOT_WHOLE);
-  return /^[+-]?\d+(\.0+)?$/.test(input.trim()) ? Number(input) : new Refusal("int_parsing", NOT_WHOLE);
+  return WHOLE_NUMBER_AS_TEXT.test(input.trim()) ? Number(input.replaceAll("_", "")) : new Refusal("int_parsing", NOT_WHOLE);
 }
 
 export const integer =
@@ -37,6 +39,7 @@ export const integer =
 export async function readBody(http: Context): Promise<unknown> {
   const text = await http.req.text();
   if (text === "") return null;
+  if (!JSON_CONTENT.test(http.req.header("Content-Type") ?? "")) return text;
   try {
     return JSON.parse(text);
   } catch (error) {

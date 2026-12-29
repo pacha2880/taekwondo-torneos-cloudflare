@@ -19,7 +19,7 @@ const showWhatWasUnderstood: Operation = async (call) => {
 };
 
 const DECIDED_BEFORE_THE_OPERATION = [401, 403, 422];
-const ACCEPTED = ["access-11", "access-12", "validation-16", "validation-17", "validation-22"];
+const ACCEPTED = ["access-11", "access-12", "validation-16", "validation-17", "validation-22", "validation-25"];
 const SECONDS_NOW = Date.parse(NOW) / 1000;
 const { team_users, team_user_roles } = twoFighters();
 const database = env.DATABASE.getByName(DATABASE_NAME);
@@ -55,7 +55,8 @@ for (const { id, request, status, body } of [...access, ...validation].filter(
     const headers = new Headers();
     const credentials = request.authorization ?? (await sentBy(request.who, NOW));
     if (credentials) headers.set("Authorization", credentials);
-    const response = await ask(request.path, { method: request.method, headers, body: request.body });
+    if (request.body !== undefined && request.contentType !== null) headers.set("Content-Type", "application/json");
+    const response = await ask(request.path, { method: request.method, headers, body: new TextEncoder().encode(request.body) });
     expect(response).toMatchObject({ status, challenge: status === 401 ? "Bearer" : null, ...(body === undefined ? {} : { body }) });
   });
 
