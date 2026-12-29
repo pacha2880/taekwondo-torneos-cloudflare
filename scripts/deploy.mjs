@@ -3,9 +3,9 @@ import { randomBytes } from "node:crypto";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { checkPublished } from "./published.mjs";
 
 const WORKER_DOES_NOT_EXIST = /\b10007\b|Worker "[^"]+" not found\./;
-const HEALTH_ATTEMPTS = 10;
 const { CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID } = process.env;
 
 if (!CLOUDFLARE_API_TOKEN || !CLOUDFLARE_ACCOUNT_ID) {
@@ -35,12 +35,5 @@ if (deployed.status !== 0) process.exit(1);
 
 const [address] = deployed.stdout.match(/https:\/\/\S+\.workers\.dev/) ?? [];
 if (!address) throw new Error("Se publicó, pero wrangler no mostró la dirección para comprobarla");
-for (let attempt = 1; attempt <= HEALTH_ATTEMPTS; attempt++) {
-  const response = await fetch(`${address}/health`).catch(() => null);
-  if (response?.ok) {
-    console.log(`::notice::Publicado y respondiendo en ${address}`);
-    process.exit(0);
-  }
-  await new Promise((resolve) => setTimeout(resolve, 3000));
-}
-throw new Error(`Se publicó, pero ${address}/health no responde bien`);
+const answering = await checkPublished(address);
+console.log(`::notice::Publicado en ${address}. Responden: ${answering.join(", ")}`);

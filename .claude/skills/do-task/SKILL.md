@@ -16,7 +16,7 @@ description: Hace una tarea de tasks/ o arregla un bug, de principio a fin y has
 6. `git add -A`, para que se vean los archivos nuevos. Pasa el agente `revisor` y arregla lo que marque como «Bloquea» o «Importante».
 7. Mueve la tarea a `tasks/done/`. Si aprendiste algo que la próxima sesión no puede ver en el código, ponlo en `MEMORY.md`; si le sirve a una sola tarea, ponlo en esa tarea. Corre `npm run check` entero.
 8. Haz un commit con prefijo (`feat:`, `fix:`, `docs:`, `chore:`) y abre el PR. En la descripción pon qué quedó hecho y el resumen de pasos del juez.
-9. El CI prueba, une y publica solo. Quédate hasta ver en verde el PR y después la publicación en `main`, y comprueba la ruta nueva en producción: sin token responde lo que dice `rules/access.md`, no un 501. Si falla, arréglalo.
+9. El CI prueba, une y publica solo. Quédate hasta ver en verde el PR y después la publicación en `main`. El CI llama en producción, sin token, a cada operación escrita y falla si alguna no responde o da un error 5xx, como el 501 de una que falta: comprueba que la nueva salga en su aviso «Responden». No llames a producción desde la sesión ni pidas permisos de red para eso. Si falla, arréglalo.
 10. Una tarea por sesión. Al final di qué funciona ahora y cuál es la siguiente.
 
 Para GitHub usa `gh` o, si no está, las herramientas de GitHub de la sesión.
