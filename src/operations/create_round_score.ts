@@ -1,6 +1,6 @@
 import { requireRole } from "../access";
 import type { Operation } from "../api";
-import { findMatch, finishByPoints } from "../match_progress";
+import { findMatch, finishByPoints, hasRoundsToWin } from "../match_progress";
 import { Problem } from "../problems";
 import { integer, readBody, validate } from "../validation";
 
@@ -40,8 +40,7 @@ export const create_round_score: Operation = async (call) => {
         username,
       )
       .one();
-    const { won } = sql.exec<{ won: number }>("SELECT count(*) AS won FROM round_scores WHERE match_id = ? AND round_winner_id = ?", match_id, roundWinner).one();
-    if (won >= match.rounds_to_win) finishByPoints(sql, match, roundWinner);
+    if (hasRoundsToWin(sql, match, roundWinner)) finishByPoints(sql, match, roundWinner);
     return round;
   });
   return http.json(saved, 201);

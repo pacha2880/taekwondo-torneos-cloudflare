@@ -10,12 +10,13 @@ type BracketMatch = Place & {
   athlete_blue_id: number | null;
 };
 
-type FoughtMatch = {
+type FoughtMatch = Place & {
   id: number;
   bracket_id: number;
   status: string;
   athlete_red_id: number | null;
   athlete_blue_id: number | null;
+  forfeited_athlete_id: number | null;
   tournament_status: string | null;
   rounds_to_win: number;
   last_round_number: number;
@@ -26,7 +27,7 @@ const sideInNextMatch = (slot: number) => (slot % 2 === 0 ? "athlete_red_id" : "
 export function findMatch(sql: SqlStorage, matchId: number) {
   const match = sql
     .exec<FoughtMatch>(
-      `SELECT matches.id, bracket_id, matches.status, athlete_red_id, athlete_blue_id,
+      `SELECT matches.id, bracket_id, slot, next_match_id, matches.status, athlete_red_id, athlete_blue_id, forfeited_athlete_id,
         tournaments.status AS tournament_status,
         coalesce(rounds_to_win, 2) AS rounds_to_win,
         (SELECT coalesce(max(round_number), 0) FROM round_scores WHERE match_id = matches.id) AS last_round_number
@@ -40,6 +41,11 @@ export function findMatch(sql: SqlStorage, matchId: number) {
     .toArray()[0];
   if (!match) throw new Problem(404, "Combate no encontrado");
   return match;
+}
+
+export function hasRoundsToWin(sql: SqlStorage, match: { id: number; rounds_to_win: number }, athleteId: number | null) {
+  const { won } = sql.exec<{ won: number }>("SELECT count(*) AS won FROM round_scores WHERE match_id = ? AND round_winner_id = ?", match.id, athleteId).one();
+  return won >= match.rounds_to_win;
 }
 
 export function advanceWinner(sql: SqlStorage, { slot, next_match_id }: Place, winnerId: number) {
@@ -103,4 +109,14 @@ export function finishByForfeit(
   forfeit: { winnerId: number; winMethod: string; forfeitedAthleteId: number; recordedBy: string },
 ) {
   finishMatch(sql, match, { ...forfeit, status: match.last_round_number > 0 ? "FINISHED" : "WALKOVER" });
+}
+
+export function reopenMatch(sql: SqlStorage, { id, slot, next_match_id }: Place & { id: number }) {
+  sql.exec(
+    `UPDATE matches SET status = 'PENDING', winner_id = NULL, win_method = NULL, forfeited_athlete_id = NULL, result_recorded_by = NULL, finished_at = NULL
+    WHERE id = ?`,
+    id,
+  );
+  if (next_match_id !== null)
+    sql.exec(`UPDATE matches SET ${sideInNextMatch(slot)} = NULL, phase = 'PENDING', red_inspected = 0, blue_inspected = 0 WHERE id = ?`, next_match_id);
 }
