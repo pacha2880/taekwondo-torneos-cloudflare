@@ -12,7 +12,9 @@ description: Hace una tarea de tasks/ o arregla un bug, de principio a fin y has
 2. Aparta la tarea en su rama, `claude/tarea-NN`, nueva desde `origin/main`. Lee lo que la tarea manda leer. Para entender un caso, míralo en `cases/`. El resto del repo no hace falta. Si la tarea no nombra una operación, sigue sus propios pasos en lugar de los pasos 3 a 5.
 3. **Rojo.** Corre `npm run cases -- <operación>` y mira fallar cada caso. Si uno pasa sin código, para: ese caso no prueba nada.
 4. **Verde.** Agrega la operación a `src/operations/index.ts` y escribe el código hasta que pasen todos. Para repetir uno solo: `npm run cases -- bracket-03`.
-5. Corre `npm run judge -- <operación>`. Compara con torneos completos y encuentra lo que los casos no dicen.
+5. **Verifica.** Vale más un resultado seguro que uno rápido.
+   - Corre `npm run judge -- <operación>` mientras escribes, y con `--all` antes del PR, partido como dice `MEMORY.md`. Compara con torneos completos y encuentra lo que los casos no dicen. Si el resumen no trae pasos de tu operación, el juez no probó nada: para.
+   - Pon a prueba a los casos y al juez. Con tu trabajo en un commit, mete 3 errores verosímiles en el código nuevo, uno por vez: un límite corrido, rojo por azul, un permiso de más. Corre los dos y vuelve atrás con `git checkout -- src`. Si los casos no detectan uno, falta un caso con su fila: agrégalo como dice `AGENTS.md`. En el PR anota los 3 y quién los detectó.
 6. `git add -A`, para que se vean los archivos nuevos. Pasa el agente `revisor` y arregla lo que marque como «Bloquea» o «Importante».
 7. Mueve la tarea a `tasks/done/`. Si aprendiste algo que la próxima sesión no puede ver en el código, ponlo en `MEMORY.md`; si le sirve a una sola tarea, ponlo en esa tarea. Corre `npm run check` entero.
 8. Haz un commit con prefijo (`feat:`, `fix:`, `docs:`, `chore:`) y abre el PR. En la descripción pon qué quedó hecho y el resumen de pasos del juez.
@@ -37,6 +39,7 @@ Si `main` avanzó mientras trabajabas, trae `main` a tu rama antes de abrir el P
 Deja el PR en borrador, con lo que probaste, la diferencia exacta y la pregunta para Pacha, y házsela en el chat, si pasa algo de esto:
 
 - La misma diferencia sigue después de tres intentos.
+- Queda una duda sobre un caso o el juez, aunque todo esté en verde.
 - `AGENTS.md` manda preguntar. Si falta una regla, propón la fila.
 
 Con lo que `AGENTS.md` deja hacer sin preguntar, no pares: hazlo en otro PR, espera a que se una, trae `main` a tu rama y sigue con la tarea.
