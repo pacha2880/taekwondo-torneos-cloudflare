@@ -105,3 +105,5 @@ Orden: más puntos, más oros, más platas, más bronces y, al final, nombre del
 | ranking-08 | Empate en puntos | va antes el que tiene más oros |
 | ranking-09 | Poomsae | el oro suma `gold` |
 | ranking-10 | Todavía no hay nada que sumar | lista vacía |
+| ranking-11 | Empate en puntos y oros | va antes el que tiene más platas |
+| ranking-12 | Empate en puntos, oros y platas | va antes el que tiene más bronces |
