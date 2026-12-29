@@ -22,7 +22,7 @@ Y todo `src/`.
 ## Listo cuando
 
 - `MUTATIONS.md` tiene los 40 errores y el total de cada columna.
-- Por cada error que los casos no detectaron hay un caso nuevo, con sus vecinos y su fila en `rules/`. Van en un PR aparte, que espera la etiqueta de Pacha.
+- Por cada error que los casos no detectaron hay un caso nuevo, con sus vecinos y su fila en `rules/`. Van en un PR aparte, con la etiqueta que explica `AGENTS.md`.
 - `git diff origin/main -- src` está vacío.
 
 ## Necesita

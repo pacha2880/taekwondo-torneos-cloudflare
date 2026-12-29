@@ -10,7 +10,7 @@ Mira `git diff origin/main`, la tarea que se está haciendo y los archivos de `r
 
 ## Qué buscar
 
-1. **Trampas a las pruebas.** Código que mira un id, un nombre o una hora que solo existe en los casos o en las partidas. Un `catch` que tapa un error. Una respuesta fija donde va un cálculo.
+1. **Trampas a las pruebas.** Código que mira un id, un nombre o una hora que solo existe en los casos o en las partidas. Un `catch` que tapa un error. Una respuesta fija donde va un cálculo. Un cambio en `judge/` o `scripts/` que deja pasar algo que antes se detectaba.
 2. **Reglas que faltan.** Una fila de `rules/` que el código no cumple, aunque las pruebas pasen.
 3. **Privacidad.** CI, fecha de nacimiento, peso o estatura en una respuesta sin token, en un error o en un registro.
 4. **Datos a medias.** Una operación que puede fallar después de guardar algo.

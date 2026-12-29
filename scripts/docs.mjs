@@ -14,13 +14,13 @@ const toBeCreated = new Set(filesIn("tasks", ".md").flatMap((task) => [...read(t
 const operationFiles = new Set(JSON.parse(read("contract/routes.json")).map(({ operation }) => `src/operations/${operation}.ts`));
 const mayBeMissing = (file) => toBeCreated.has(file) || operationFiles.has(file);
 
-const documents = ["AGENTS.md", "README.md", "BUGS.md", "GROUPS.md", ...["rules", "tasks", ".claude"].flatMap((folder) => filesIn(folder, ".md"))];
+const documents = ["AGENTS.md", "MEMORY.md", "README.md", "BUGS.md", "GROUPS.md", ...["rules", "tasks", ".claude"].flatMap((folder) => filesIn(folder, ".md"))];
 for (const document of documents) {
   const text = read(document);
   for (const [, target] of text.matchAll(/\]\((?!http)([^)#]+)[^)]*\)/g)) if (!existsSync(join(dirname(document), target))) problems.push(`${document}: el enlace ${target} no existe`);
   for (const [, target] of text.matchAll(/`((?:src|rules|cases|judge|contract|scripts|tasks|test)\/[\w./-]+\.\w+)`/g)) if (!existsSync(target) && !mayBeMissing(target) && !existsSync(target.replace("tasks/done/", "tasks/"))) problems.push(`${document}: el archivo ${target} no existe`);
 }
-if (read("AGENTS.md").split("\n").length > 60) problems.push("AGENTS.md tiene más de 60 líneas");
+for (const file of ["AGENTS.md", "MEMORY.md"]) if (read(file).split("\n").length > 60) problems.push(`${file} tiene más de 60 líneas`);
 
 const inRules = new Set(filesIn("rules", ".md").flatMap((file) => read(file).match(CASE_ID) ?? []));
 const inCases = new Set(cases.map(({ id }) => id));
