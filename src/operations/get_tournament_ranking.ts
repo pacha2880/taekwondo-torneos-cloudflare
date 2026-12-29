@@ -1,4 +1,5 @@
 import type { Operation } from "../api";
+import { IS_FESTIVAL_IN_SQL } from "../festival";
 import { findMedals } from "../medals";
 import { requirePublishedResults } from "../published_results";
 import { integer, validate } from "../validation";
@@ -22,7 +23,7 @@ export const get_tournament_ranking: Operation = ({ http, storage }) => {
         FROM categories
         JOIN age_divisions ON age_divisions.id = age_division_id
         JOIN registrations ON category_id = categories.id
-        WHERE categories.tournament_id = ? AND age_divisions.position = 0
+        WHERE categories.tournament_id = ? AND ${IS_FESTIVAL_IN_SQL}
       )
       SELECT club_id, clubs.name AS club_name,
         sum(CASE counts_as
