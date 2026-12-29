@@ -5,14 +5,16 @@ description: Hace una tarea de tasks/ o arregla un bug, de principio a fin y has
 
 # Hacer una tarea
 
-1. `npm ci` y lee `MEMORY.md`. Después elige qué hacer, en este orden:
+1. `npm ci` y lee `MEMORY.md`. Después elige qué hacer, en este orden y sin tocar lo que otra sesión ya apartó (mira «Más de una sesión a la vez»):
    - **El último CI de `main` en rojo:** arréglalo.
    - **Un PR abierto:** es trabajo a medias y su descripción dice qué falta. Termínalo y sácalo de borrador, así se une solo. Si espera una respuesta de Pacha, pregúntasela en una línea y, mientras tanto, haz la siguiente tarea que no dependa de ese PR.
-   - **Si no:** el primer archivo de `tasks/`, sin contar `tasks/done/`. Si en «Necesita» pide algo que no está, dilo y para.
-2. Trabaja en una rama nueva desde `origin/main`. Lee lo que la tarea manda leer. Para entender un caso, míralo en `cases/`. El resto del repo no hace falta. Si la tarea no nombra una operación, sigue sus propios pasos en lugar de los pasos 3 a 5.
+   - **Si no:** el primer archivo de `tasks/`, sin contar `tasks/done/`, que esté libre y tenga hecho lo que pide en «Necesita». Si no hay ninguno, dilo y para.
+2. Aparta la tarea en su rama, `claude/tarea-NN`, nueva desde `origin/main`. Lee lo que la tarea manda leer. Para entender un caso, míralo en `cases/`. El resto del repo no hace falta. Si la tarea no nombra una operación, sigue sus propios pasos en lugar de los pasos 3 a 5.
 3. **Rojo.** Corre `npm run cases -- <operación>` y mira fallar cada caso. Si uno pasa sin código, para: ese caso no prueba nada.
 4. **Verde.** Agrega la operación a `src/operations/index.ts` y escribe el código hasta que pasen todos. Para repetir uno solo: `npm run cases -- bracket-03`.
-5. Corre `npm run judge -- <operación>`. Compara con torneos completos y encuentra lo que los casos no dicen.
+5. **Verifica.** Vale más un resultado seguro que uno rápido.
+   - Corre `npm run judge -- <operación>` mientras escribes, y con `--all` antes del PR, partido como dice `MEMORY.md`. Compara con torneos completos y encuentra lo que los casos no dicen. Si el resumen no trae pasos de tu operación, el juez no probó nada: para.
+   - Pon a prueba a los casos y al juez. Con tu trabajo en un commit, mete 3 errores verosímiles en el código nuevo, uno por vez: un límite corrido, rojo por azul, un permiso de más. Corre los dos y vuelve atrás con `git checkout -- src`. Si los casos no detectan uno, falta un caso con su fila: agrégalo como dice `AGENTS.md`. En el PR anota los 3 y quién los detectó.
 6. `git add -A`, para que se vean los archivos nuevos. Pasa el agente `revisor` y arregla lo que marque como «Bloquea» o «Importante».
 7. Mueve la tarea a `tasks/done/`. Si aprendiste algo que la próxima sesión no puede ver en el código, ponlo en `MEMORY.md`; si le sirve a una sola tarea, ponlo en esa tarea. Corre `npm run check` entero.
 8. Haz un commit con prefijo (`feat:`, `fix:`, `docs:`, `chore:`) y abre el PR. En la descripción pon qué quedó hecho y el resumen de pasos del juez.
@@ -21,11 +23,23 @@ description: Hace una tarea de tasks/ o arregla un bug, de principio a fin y has
 
 Para GitHub usa `gh` o, si no está, las herramientas de GitHub de la sesión.
 
+## Más de una sesión a la vez
+
+Puede haber otra trabajando, hasta desde otra cuenta de Claude. No se ven entre ellas: la rama en GitHub dice qué está apartado. Se llama `claude/tarea-NN`, con el número de la tarea, o `claude/arreglo-main` si el CI de `main` está en rojo.
+
+1. **Mira.** `git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*'` y `git for-each-ref --format='%(refname:short) %(committerdate:relative)' refs/remotes/origin/claude`. Con un commit de hace menos de 60 minutos, otra sesión está en eso: elige otra tarea. Vale igual para la rama de un PR abierto.
+2. **Aparta.** `git switch -c claude/tarea-NN origin/main`, `git commit --allow-empty -m "chore: aparta la tarea NN"` y `git push -u origin claude/tarea-NN`. Si GitHub rechaza el envío, otra llegó antes: elige otra tarea. Nunca uses `--force`.
+3. **Da señales.** Sube un commit cada 20 minutos, aunque esté a medias. Sin PR no gasta CI.
+4. **Retoma lo abandonado.** Si pasaron 60 minutos sin commits y no hay un PR que espere a Pacha, sigue desde esa rama. Sube primero un commit vacío, para que quede apartada a tu nombre.
+
+Si `main` avanzó mientras trabajabas, trae `main` a tu rama antes de abrir el PR.
+
 ## Cuándo parar
 
 Deja el PR en borrador, con lo que probaste, la diferencia exacta y la pregunta para Pacha, y házsela en el chat, si pasa algo de esto:
 
 - La misma diferencia sigue después de tres intentos.
+- Queda una duda sobre un caso o el juez, aunque todo esté en verde.
 - `AGENTS.md` manda preguntar. Si falta una regla, propón la fila.
 
 Con lo que `AGENTS.md` deja hacer sin preguntar, no pares: hazlo en otro PR, espera a que se una, trae `main` a tu rama y sigue con la tarea.
