@@ -112,5 +112,5 @@ export function findMedals(sql: SqlStorage, tournamentId: number) {
     const bracket = matchesByCategory.get(category.id);
     return bracket ? medalsOfBracket(bracket) : medalsWithoutBracket(enrolled);
   };
-  return categories.map((category) => ({ category_id: category.id, category_name: categoryName(category), ...medalsOf(category) }));
+  return categories.map((category) => ({ category_id: category.id, category_name: categoryName(category), has_bracket: matchesByCategory.has(category.id), ...medalsOf(category) }));
 }
