@@ -7,7 +7,7 @@ const WHOLE_NUMBER_AS_TEXT = /^[+-]?\d+(_\d+)*(\.0+)?$/;
 const JSON_CONTENT = /^application\/([\w.-]+\+)?json\b/i;
 const NOT_WHOLE = "Tiene que ser un número entero";
 
-class Refusal {
+export class Refusal {
   constructor(
     readonly type: string,
     readonly msg: string,
@@ -15,7 +15,7 @@ class Refusal {
   ) {}
 }
 
-type Field = (input: unknown) => unknown;
+type Field = { (input: unknown): unknown; valueIfMissing?: unknown };
 type Fields = Record<string, Field>;
 type Values<Checked extends Fields> = { [Name in keyof Checked]: Exclude<ReturnType<Checked[Name]>, Refusal> };
 
@@ -35,6 +35,18 @@ export const integer =
     if (number < minimum) return new Refusal("greater_than_equal", `Tiene que ser ${minimum} o más`, { ge: minimum });
     return number;
   };
+
+const quotedList = (options: readonly string[], lastJoiner: string) => {
+  const quoted = options.map((option) => `'${option}'`);
+  return `${quoted.slice(0, -1).join(", ")} ${lastJoiner} ${quoted.at(-1)}`;
+};
+
+export const oneOf =
+  <Option extends string>(options: readonly Option[]) =>
+  (input: unknown) =>
+    options.find((option) => option === input) ?? new Refusal("enum", `Tiene que ser uno de: ${quotedList(options, "o")}`, { expected: quotedList(options, "or") });
+
+export const optional = <Value>(field: (input: unknown) => Value | Refusal, valueIfMissing: Value) => Object.assign((input: unknown) => field(input), { valueIfMissing });
 
 export async function readBody(http: Context): Promise<unknown> {
   const text = await http.req.text();
@@ -64,6 +76,7 @@ export function validate<Path extends Fields, Body extends Fields = {}>(http: Co
     const received = new Map(Object.entries(sent));
     for (const [name, field] of Object.entries(fields))
       if (received.has(name)) check("body", name, field, received.get(name));
+      else if ("valueIfMissing" in field) values[name] = field.valueIfMissing;
       else problems.push({ type: "missing", loc: ["body", name], msg: "Falta este campo", input: sent });
   };
 
