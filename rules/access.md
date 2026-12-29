@@ -1,0 +1,71 @@
+# Acceso: quién puede hacer qué
+
+El token va en la cabecera `Authorization: Bearer <token>`. La palabra `Bearer` vale en mayúsculas o minúsculas. Es un JWT firmado con HS256 y la clave `SECRET_KEY`.
+
+## Datos del token
+
+| Campo | Qué es |
+|---|---|
+| `sub` | nombre de usuario, obligatorio |
+| `exp` | vencimiento, obligatorio |
+| `iat` | cuándo se creó |
+| `team` | `true` si es de un usuario de `team_users` |
+
+Se aceptan 30 segundos de diferencia de reloj al mirar `exp` e `iat`.
+
+## De quién es el token
+
+1. Sin `team` y con `sub` igual a la variable `ADMIN_USERNAME`: es el administrador y puede todo. No tiene fila en la base.
+2. En cualquier otro caso se busca `sub` en `team_users`. Tiene que existir y tener `is_active` en 1.
+3. Sus roles se leen de `team_user_roles` en cada pedido. Los roles que traiga el token no se usan.
+
+El rol `ADMIN` puede todo lo que puede cualquier otro rol.
+
+## Respuestas
+
+| Caso | Situación | Estado | `detail` |
+|---|---|---|---|
+| access-01 | Falta la cabecera | 401 | `No autenticado: falta el token de acceso` |
+| access-02 | La cabecera no empieza con `Bearer` | 401 | igual |
+| access-03 | Token vencido | 401 | `El token venció; inicia sesión de nuevo` |
+| access-04 | Firma ajena | 401 | `Token inválido` |
+| access-05 | Texto que no es un JWT | 401 | igual |
+| access-06 | Falta `exp` o `sub` | 401 | igual |
+| access-07 | Usuario que no existe | 401 | igual |
+| access-08 | Usuario inactivo | 401 | igual |
+| access-09 | Usuario válido sin el rol que hace falta | 403 | `No tienes permiso para esta acción` |
+| access-10 | El token dice que es `admin` y en la base no lo es | 403 | igual |
+| access-11 | Token vencido hace 20 segundos | vale | |
+| access-12 | Un usuario del equipo con rol `ADMIN` carga un round | vale | |
+| access-13 | La mesa intenta iniciar el torneo | 403 | `No tienes permiso para esta acción` |
+
+Todo 401 lleva la cabecera `WWW-Authenticate: Bearer`.
+
+## Permiso de cada operación
+
+| Operación | Quién |
+|---|---|
+| `start_tournament` | `ADMIN` |
+| `create_round_score`, `forfeit_match`, `undo_forfeit` | `CONTROL_TABLE` o `ADMIN` |
+| `get_bracket` | cualquiera; el token es opcional |
+| `list_tournament_podiums`, `get_tournament_ranking` | cualquiera; el token se ignora aunque sea inválido |
+
+| Caso | Situación | Resultado |
+|---|---|---|
+| access-14 | Token opcional, pero vencido o inválido | el mismo 401 |
+| access-15 | Podio con un token inválido | 200 |
+
+## Torneos en preparación
+
+Un torneo con `status` `DRAFT` responde como si no existiera a quien no es `ADMIN`.
+
+| Caso | Situación | Resultado |
+|---|---|---|
+| access-16 | Llave de un torneo en preparación, sin token | 404 `Categoría no encontrada` |
+| access-17 | Lo mismo con un usuario sin rol `ADMIN` | 404 `Categoría no encontrada` |
+| access-18 | Lo mismo con un `ADMIN` | la ve: aquí, 404 `Esta categoría todavía no tiene una llave` |
+| access-19 | Podio o ranking, también con `ADMIN` | 404 `Torneo no encontrado` |
+
+## Privacidad
+
+Hay menores. Sin token nunca salen CI, fecha de nacimiento, peso ni estatura. Tampoco van en los registros ni en los mensajes de error.

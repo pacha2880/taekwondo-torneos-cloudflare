@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "taekwondo-torneos",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-16",
+  "observability": { "enabled": true },
+  "rules": [{ "type": "Text", "globs": ["**/*.sql"] }],
+  "durable_objects": { "bindings": [{ "name": "DATABASE", "class_name": "Database" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Database"] }],
+  "vars": { "ADMIN_USERNAME": "admin" },
+  "secrets": { "required": ["SECRET_KEY"] }
+}

@@ -1,0 +1,54 @@
+import { runInDurableObject } from "cloudflare:test";
+import { env } from "cloudflare:workers";
+import { describe, expect, test } from "vitest";
+import type { Bindings } from "../judge/bindings";
+import type { Game } from "../judge/games";
+import { checkStart } from "../judge/start";
+import { ExpectedTables } from "../judge/tables";
+import { DATABASE_NAME } from "../src/index";
+
+const { GAMES: games, GAMES_TO_PLAY } = env as Bindings;
+const names = (await (await games.fetch("http://games/")).json<string[]>()).slice(0, GAMES_TO_PLAY === "all" ? undefined : Number(GAMES_TO_PLAY));
+const database = env.DATABASE.getByName(DATABASE_NAME);
+
+async function afterRecordedStart(name: string, spoil: (sql: SqlStorage) => void = () => {}) {
+  const game = await (await games.fetch(`http://games/${name}`)).json<Game>();
+  const tables = new ExpectedTables(game);
+  const areaColumn = tables.columns.categories!.indexOf("area_id");
+  for (const step of game.steps) {
+    tables.apply(step.before ?? {});
+    const areaBefore = new Map([...tables.rows.get("categories")!.values()].filter((row) => row[1] === game.tournament_id).map((row) => [row[0] as number, row[areaColumn] as number | null]));
+    tables.apply(step.changes ?? {});
+    if (step.operation !== "start_tournament" || step.response.status !== 200) continue;
+    return runInDurableObject(database, (_, { storage }) => {
+      tables.overwrite(storage);
+      expect(tables.firstDifference(storage.sql)).toBeNull();
+      spoil(storage.sql);
+      try {
+        checkStart(game, areaBefore, storage.sql, step.now);
+        return "bien";
+      } catch (error) {
+        return (error as Error).message;
+      }
+    });
+  }
+}
+
+test("el juez acepta todos los sorteos grabados", async () => {
+  for (const name of names) expect(`${name} ${await afterRecordedStart(name)}`).toBe(`${name} bien`);
+});
+
+describe("el juez rechaza un inicio mal hecho", () => {
+  const spoiled: Record<string, string> = {
+    "un ganador cambiado": "UPDATE matches SET winner_id = athlete_blue_id WHERE status = 'PENDING' AND athlete_blue_id IS NOT NULL",
+    "la cola al revés": "UPDATE matches SET queue_position = 1000 - queue_position WHERE queue_position IS NOT NULL",
+    "una categoría en otra área": "UPDATE categories SET area_id = (SELECT max(id) FROM areas) + 0 * id WHERE area_id IS NOT NULL",
+    "un combate que lleva a otro lado": "UPDATE matches SET next_match_id = NULL",
+    "la inspección marcada": "UPDATE matches SET red_inspected = 1",
+    "dos combates con el mismo atleta": "UPDATE matches SET athlete_red_id = (SELECT min(athlete_red_id) FROM matches) WHERE round_number = 1",
+  };
+  for (const [mistake, query] of Object.entries(spoiled))
+    test(mistake, async () => {
+      expect(await afterRecordedStart(names[0]!, (sql) => sql.exec(query))).not.toBe("bien");
+    });
+});

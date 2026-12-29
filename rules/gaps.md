@@ -1,0 +1,23 @@
+# Vacíos: casos que nadie había definido
+
+La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra cosa, vale lo de hoy: es lo que el juez compara. Una decisión nueva pasa a la regla que le toca, con su caso.
+
+## Importan en el piloto
+
+| Vacío | Situación | Hoy | Propuesta |
+|---|---|---|---|
+| gap-a | Un único inscrito gana por no tener rival, en puntos del ranking | suma `points_without_fight`; quien es campeón de una llave por descalificación del rival suma `points_gold` | dejarlo |
+| gap-b | En una llave se retiraron los dos semifinalistas que perdieron | el bronce es para el que se retiró ante el campeón | dejarlo |
+| gap-c | Dos clubes empatan en puntos, oros, platas y bronces | va antes el primero por nombre, y la respuesta no dice que empataron | dejarlo |
+| gap-d | Nombres con tilde o minúscula al ordenar | `Zorros`, `aguila`, `Águila` | orden del español: `aguila`, `Águila`, `Zorros` |
+| gap-e | Quién va de rojo y quién de azul en la primera ronda | al azar | dejarlo |
+
+## Importan después del piloto
+
+| Vacío | Situación | Hoy | Propuesta |
+|---|---|---|---|
+| gap-f | Se crea «tigres x» y ya existe «Tigres X» | se aceptan los dos | rechazar el segundo |
+| gap-g | Se corrige un resultado ya cargado | los rounds quedan firmados por quien corrige; quién los cargó queda en el historial | dejarlo |
+| gap-h | Se borra un área con el torneo en curso | se puede si queda otra área y no tiene un combate con rounds; su cola se reparte | dejarlo |
+| gap-i | Hay «Exhibición 1» y «Exhibición 2», se borra la 1 y se crea otra sin nombre | se llama «Exhibición 3» | dejarlo |
+| gap-j | Un método que la ruta no acepta | en `/matches/{id}/forfeit` solo menciona uno de los dos que acepta | mencionar los dos |
