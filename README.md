@@ -10,6 +10,8 @@ Si el repo no aparece en la lista, dale acceso a la app de Claude en GitHub: *Se
 
 Cada tarea termina sola: prueba, revisa, se une y se publica. Abre una sesión por tarea y espera a que termine antes de abrir otra, porque cada una usa lo que dejó la anterior.
 
+La tarea 11 prepara operaciones nuevas mirando la API anterior: abre esa sesión con los dos repos, este y `taekwondo-tournament-manager`. Al final te pide mirar las reglas y poner la etiqueta `cambia-reglas`. Los grupos que faltan están en [GROUPS.md](GROUPS.md).
+
 ## Para arreglar algo
 
 > Arregla este bug: (qué hiciste, qué esperabas, qué pasó)
