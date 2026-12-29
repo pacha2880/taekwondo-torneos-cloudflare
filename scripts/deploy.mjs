@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const WORKER_DOES_NOT_EXIST = /\b10007\b/;
+const WORKER_DOES_NOT_EXIST = /\b10007\b|Worker "[^"]+" not found\./;
 const HEALTH_ATTEMPTS = 10;
 const { CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID } = process.env;
 
