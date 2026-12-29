@@ -1,6 +1,7 @@
 import { Hono, type Context } from "hono";
 import routes from "../contract/routes.json";
 import { operations } from "./operations";
+import { Problem } from "./problems";
 
 export type Call = { http: Context; storage: DurableObjectStorage; env: Env };
 export type Operation = (call: Call) => Response | Promise<Response>;
@@ -15,6 +16,11 @@ export function createApi(storage: DurableObjectStorage, env: Env) {
       implementation ? implementation({ http, storage, env }) : http.json({ detail: "Esta operación todavía no está disponible" }, 501),
     );
   }
+  api.onError((error, http) => {
+    if (error instanceof Problem) return http.json({ detail: error.detail }, error.status, error.status === 401 ? { "WWW-Authenticate": "Bearer" } : {});
+    console.error(error);
+    return http.text("Internal Server Error", 500);
+  });
   api.notFound((http) => http.json({ detail: "No existe esa ruta" }, 404));
   return api;
 }
