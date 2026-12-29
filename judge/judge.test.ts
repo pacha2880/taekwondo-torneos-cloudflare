@@ -37,6 +37,7 @@ async function send({ method, path, who, body, now }: Step) {
 async function judge(game: Game, step: Step, expected: ExpectedTables) {
   const areaColumn = expected.columns.categories!.indexOf("area_id");
   const areaBefore = new Map([...expected.rows.get("categories")!.values()].filter((row) => row[1] === game.tournament_id).map((row) => [row[0] as number, row[areaColumn] as number | null]));
+  await inStorage(({ sql }) => expected.skipIdsUsedOffRecord(sql, step.changes ?? {}));
   const response = await send(step);
   const text = await response.text();
   if (response.status !== step.response.status) throw new Error(`se esperaba ${step.response.status} ${JSON.stringify(step.response.body).slice(0, 300)} y llegó ${response.status} ${text.slice(0, 300)}`);
@@ -57,7 +58,10 @@ async function judge(game: Game, step: Step, expected: ExpectedTables) {
 async function play(name: string) {
   const game = await (await judging.GAMES.fetch(`http://games/${name}`)).json<Game>();
   const expected = new ExpectedTables(game);
-  await inStorage((storage) => expected.overwrite(storage));
+  await inStorage((storage) => {
+    storage.sql.exec("DELETE FROM sqlite_sequence");
+    expected.overwrite(storage);
+  });
   for (const [position, step] of game.steps.entries()) {
     vi.setSystemTime(new Date(step.now));
     if (step.before) {
