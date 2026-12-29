@@ -15,12 +15,13 @@ if (unknown.length) {
   process.exit(1);
 }
 
-const options = ["vitest", "run", "--dir", folder, "--reporter", "default"];
+const options = ["node_modules/vitest/vitest.mjs", "run", "--dir", folder, "--reporter", "default"];
 if (folder === "judge") options.push("--bail", "1");
 if (caseIds.length) options.push("--testNamePattern", `^(${caseIds.join("|")})$`);
 
-const { status } = spawnSync("npx", options, {
+const { status, error } = spawnSync(process.execPath, options, {
   stdio: "inherit",
   env: { ...process.env, JUDGED_OPERATIONS: requested.join(","), GAMES_TO_PLAY: playAll ? "all" : "100" },
 });
+if (error) throw error;
 process.exit(status ?? 1);
