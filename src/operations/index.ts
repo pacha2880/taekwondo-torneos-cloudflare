@@ -5,6 +5,7 @@ import { get_bracket } from "./get_bracket";
 import { get_tournament_ranking } from "./get_tournament_ranking";
 import { health_check } from "./health_check";
 import { list_tournament_podiums } from "./list_tournament_podiums";
+import { start_tournament } from "./start_tournament";
 import { undo_forfeit } from "./undo_forfeit";
 
 export const operations: Record<string, Operation | undefined> = {
@@ -14,5 +15,6 @@ export const operations: Record<string, Operation | undefined> = {
   get_tournament_ranking,
   health_check,
   list_tournament_podiums,
+  start_tournament,
   undo_forfeit,
 };
