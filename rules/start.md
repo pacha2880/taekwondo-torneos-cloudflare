@@ -16,6 +16,8 @@ Operación `start_tournament`. Todo pasa junto o no pasa nada.
 | start-04 | `DRAFT` | 409 `El torneo solo se inicia desde el pesaje` |
 | start-05 | Un milisegundo antes de la fecha límite | 409, el mismo texto |
 | start-06 | En el instante exacto de la fecha límite | 200 y pasa a `IN_PROGRESS` |
+| start-17 | `REGISTRATION_OPEN` antes de la fecha límite, con inscritos sin pesar | 409, y las inscripciones quedan igual |
+| start-18 | `IN_PROGRESS`, con inscritos sin pesar | 409, y las inscripciones quedan igual |
 
 ## 1. Se cierra el pesaje
 

@@ -35,13 +35,16 @@ async function send({ method, path, who, body, authorization, contentType }: Req
   return exports.default.fetch(new Request(`http://cases${path}`, { method, headers, body: contentType === null ? new TextEncoder().encode(body) : body }));
 }
 
-async function check({ scene, before = [], request, status, body, after = {}, firstRound, laterRounds }: Case) {
+async function check({ scene, before = [], request, status, body, headers = {}, absent = [], after = {}, firstRound, laterRounds }: Case) {
   await inStorage((storage) => put(storage, scene));
   for (const previous of before) expect((await send(previous)).ok).toBe(true);
   const response = await send(request);
-  const received = await response.json();
+  const text = await response.text();
+  const received = JSON.parse(text);
   const sent = `${request.method} ${request.path} ${request.body ?? ""} (${request.authorization ?? request.who ?? "sin token"})`;
   expect({ status: response.status, body: received }, sent).toMatchObject({ status, ...(body === undefined ? {} : { body }) });
+  for (const [name, value] of Object.entries(headers)) expect(response.headers.get(name), `${sent}: cabecera ${name}`).toBe(value);
+  for (const hidden of absent) expect(text, `${sent}: no tiene que salir ${hidden}`).not.toContain(hidden);
   await inStorage((storage) => {
     const { sql } = storage;
     for (const [table, rows] of Object.entries(after))

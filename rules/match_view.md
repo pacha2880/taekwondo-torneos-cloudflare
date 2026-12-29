@@ -20,3 +20,5 @@
 | bracket-03 | Con llave | 200, con los combates por id y sus rounds en orden |
 | bracket-04 | Un atleta descalificado en esta categoría y otro descalificado en otra | solo el primero sale descalificado |
 | bracket-05 | Un combate terminó con fracciones de segundo | `finished_at` con seis decimales |
+| bracket-06 | Solo el rojo pasó la inspección | `red_inspected` `true` y `blue_inspected` `false` |
+| bracket-07 | Solo el azul pasó la inspección | al revés |

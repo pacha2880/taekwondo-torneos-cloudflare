@@ -9,6 +9,8 @@ export type Case = {
   request: Request;
   status: number;
   body?: unknown;
+  headers?: Record<string, string>;
+  absent?: string[];
   after?: Record<string, Record<number, Row>>;
   firstRound?: string[];
   laterRounds?: string[];

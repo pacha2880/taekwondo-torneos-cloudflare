@@ -1,8 +1,14 @@
-import { type Case, detail, forfeit, fourFighters, loadRound, podiums, scene, seeBracket, start, twoFighters, withTournament } from "./scene.ts";
+import { type Case, athlete, detail, forfeit, fourFighters, loadRound, podiums, points, ranking, scene, seeBracket, start, twoFighters, withTournament } from "./scene.ts";
 
 const MISSING = detail("No autenticado: falta el token de acceso");
 const INVALID = detail("Token inválido");
 const FORBIDDEN = detail("No tienes permiso para esta acción");
+const CHALLENGE = { "WWW-Authenticate": "Bearer" };
+const PRIVATE = ["7654321", "2013-03-07", "41.37", "163"];
+const withPrivateData = fourFighters(points(1), points(3), points(3), {
+  athletes: [1, 2, 3, 4].map((id) => ({ ...athlete(id, 1), ci: `7654321-${id}`, birth_date: "2013-03-07", weight_kg: 41.37, height_cm: 163 })),
+});
+const tableNamedAdmin = twoFighters({}, { team_users: [{ id: 1, username: "admin", password_hash: "no-se-usa", is_active: 1 }], team_user_roles: [{ user_id: 1, role: "CONTROL_TABLE" }] });
 const draft = withTournament({ status: "DRAFT" }, scene());
 
 export const access: Case[] = [
@@ -30,4 +36,11 @@ export const access: Case[] = [
   { id: "access-22", scene: twoFighters(), request: seeBracket(1, "expired_with_foreign_signature"), status: 401, body: INVALID },
   { id: "access-23", scene: twoFighters(), request: seeBracket(1, "issued_5_minutes_from_now"), status: 401, body: INVALID },
   { id: "access-24", scene: twoFighters(), request: seeBracket(1, "expired_40_seconds_ago"), status: 401, body: detail("El token venció; inicia sesión de nuevo") },
+  { id: "access-25", scene: withPrivateData, request: seeBracket(), status: 200, body: { id: 1 }, absent: PRIVATE },
+  { id: "access-26", scene: withPrivateData, request: podiums(), status: 200, body: [{ gold: { id: 3 } }], absent: PRIVATE },
+  { id: "access-27", scene: withPrivateData, request: ranking(), status: 200, body: [{ club_id: 1 }], absent: PRIVATE },
+  { id: "access-28", scene: scene(), request: start("admin_from_team"), status: 401, body: INVALID },
+  { id: "access-29", scene: tableNamedAdmin, request: start("admin_from_team"), status: 403, body: FORBIDDEN },
+  { id: "access-30", scene: twoFighters(), request: loadRound(1, 1, 5, 3, null), status: 401, body: MISSING, headers: CHALLENGE },
+  { id: "access-31", scene: twoFighters(), request: seeBracket(1, "garbage"), status: 401, body: INVALID, headers: CHALLENGE },
 ];
