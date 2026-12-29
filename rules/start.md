@@ -49,6 +49,10 @@ Solo cuentan los combates `PENDING` al terminar el sorteo. Los que nacen termina
 3. **start-15:** una categoría sin combates pendientes no recibe área.
 4. **start-14:** en cada área la cola se numera desde 1, por ronda, después por id de categoría y después por `slot`.
 
+| Caso | En la misma área | Cola |
+|---|---|---|
+| start-16 | Dos categorías de 4 inscritos | las cuatro peleas de la ronda 1 y después las dos finales |
+
 ## Respuesta
 
 El torneo ya iniciado, con los campos del contrato, más `not_weighed_in`.
