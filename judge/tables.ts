@@ -48,6 +48,14 @@ export class ExpectedTables {
     }
   }
 
+  skipIdsUsedOffRecord(sql: SqlStorage, { saved = {} }: TableChanges) {
+    for (const [name, rows] of Object.entries(saved)) {
+      if (this.columns[name]![0] !== "id") continue;
+      const created = rows.map(([id]) => id as number).filter((id) => !this.rows.get(name)!.has(String(id)));
+      if (created.length) sql.exec("UPDATE sqlite_sequence SET seq = max(seq, ?) WHERE name = ?", Math.min(...created) - 1, name);
+    }
+  }
+
   overwrite(storage: DurableObjectStorage, names = [...this.rows.keys()]) {
     storage.transactionSync(() => {
       const { sql } = storage;
