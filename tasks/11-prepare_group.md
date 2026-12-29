@@ -4,7 +4,7 @@
 
 Dejar listo el primer grupo de `GROUPS.md` que esté «sin preparar», para que otras sesiones escriban sus operaciones igual que las del piloto. Un solo grupo por sesión.
 
-Esta tarea no escribe nada en `src/`: quien define las reglas no es quien las implementa. Sí cambia `rules/`, `cases/` y `judge/`, así que su PR espera la etiqueta de Pacha.
+Esta tarea no escribe nada en `src/`: quien define las reglas no es quien las implementa. Sí cambia `rules/`, `cases/` y `judge/`, así que su PR espera el sí de Pacha, como dice `AGENTS.md`.
 
 1. **Choques.** Si el grupo está en «Lo que puede chocar con Cloudflare», resuélvelo primero. Si la salida cambia algo que nota quien usa la API, para y pregunta.
 2. **Reglas.** Lee en la API anterior las operaciones del grupo y escribe sus tablas en `rules/`, sin nombrar su código. Una fila por situación, con sus vecinas: justo antes, justo después, vacío, repetido, sin permiso.
@@ -32,7 +32,7 @@ La API anterior está en https://github.com/pacha2880/taekwondo-tournament-manag
 - `npm run cases -- <operación>` sale en rojo en cada caso nuevo, porque todavía no hay código.
 - `npm run judge -- <operación>` juega al menos 50 partidas que usan esa operación.
 - `npm run check` pasa.
-- La descripción del PR dice, en una lista corta, qué reglas tiene que mirar Pacha antes de poner la etiqueta.
+- La descripción del PR dice, en una lista corta, qué reglas tiene que mirar Pacha. Con su sí en el chat, la sesión pone la etiqueta.
 
 ## Necesita
 

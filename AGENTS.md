@@ -2,12 +2,19 @@
 
 API de torneos en un Worker de Cloudflare, con todos los datos en un solo Durable Object con SQLite. Reemplaza a una API que ya se usa: quien la llama no tiene que notar el cambio.
 
+## A dónde ir
+
+| Te piden | Ve a |
+|---|---|
+| «avanza en el proyecto», «sigue», «haz la siguiente tarea» o un bug | [do-task](.claude/skills/do-task/SKILL.md), y no pares hasta que esté publicado |
+| cómo va el proyecto | los PR abiertos, `tasks/` (lo que falta) y `tasks/done/` (lo hecho) |
+| por qué algo es así, o recordar algo | [MEMORY.md](MEMORY.md) |
+
 ## Dónde está cada cosa
 
 | Carpeta | Qué tiene | Quién la cambia |
 |---|---|---|
-| `src/operations/` | una operación por archivo, con el nombre del contrato | quien implementa |
-| `src/` | lo que comparten dos o más operaciones | quien implementa |
+| `src/` | lo que comparten dos o más operaciones; en `src/operations/`, un archivo por operación | quien implementa |
 | `test/` | pruebas propias de quien implementa | quien implementa |
 | `tasks/` | qué falta, en orden; lo hecho pasa a `tasks/done/` | quien implementa |
 | `rules/` | qué tiene que pasar, en tablas numeradas | solo con permiso |
@@ -15,7 +22,10 @@ API de torneos en un Worker de Cloudflare, con todos los datos en un solo Durabl
 | `judge/` | torneos grabados de la API anterior, para comparar | solo con permiso |
 | `contract/` | rutas y formas de los datos | solo con permiso |
 
-El permiso es la etiqueta `cambia-reglas` en el PR, y solo la pone Pacha. Sin ella el CI rechaza el cambio y no se publica nada.
+Sin la etiqueta `cambia-reglas` en el PR, el CI rechaza un cambio en lo que pide permiso. La pone la sesión, así:
+
+- **Arreglo técnico** en `judge/`, `scripts/` o el CI, que no cambia qué tiene que pasar: sin preguntar. Va en un PR sin nada de `src/`, y prueba que el juez sigue rechazando una respuesta mala.
+- **Cambio en `rules/`, `cases/`, `contract/` o `src/schema.sql`:** solo con el sí de Pacha en el chat. Si en su pedido ya dijo qué tiene que pasar, ese es el sí. Si no, pregúntale en una línea.
 
 ## Comandos
 
@@ -28,7 +38,6 @@ El permiso es la etiqueta `cambia-reglas` en el PR, y solo la pone Pacha. Sin el
 
 ## Cómo se trabaja
 
-- Un pedido como «haz la siguiente tarea» o «arregla este bug» sigue la skill `do-task`.
 - Primero el caso en rojo, después el código. Vale también para los bugs.
 - Si una regla, un caso y el juez no dicen lo mismo, o falta una regla, para y pregunta. No elijas ni inventes.
 - Del contrato valen las rutas y las formas. Si una descripción suya dice otra cosa que una regla, vale la regla.

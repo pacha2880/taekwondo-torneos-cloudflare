@@ -1,0 +1,26 @@
+# Memoria del proyecto
+
+Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni en git. Qué sigue no va aquí: lo dicen los PR abiertos y el primer archivo de `tasks/`.
+
+**Cómo se cuida.** Una línea por dato, con su fecha y su porqué. Si algo cambió, corrige su línea; no agregues otra al lado. Si ya no sirve, bórrala. El cambio va en el mismo PR de la tarea.
+
+## Cómo quiere trabajar Pacha
+
+- Que Claude resuelva solo. No se le pide un clic, un comando ni una etiqueta que la sesión pueda hacer (2026-12-29).
+- Que baste con «haz la siguiente tarea» o «avanza en el proyecto». Lo que haga falta para eso vive en el repo, no en el chat ni en la memoria de una computadora (2026-12-29).
+- Respuestas cortas y en español, con lo que ya funciona y lo que sigue.
+
+## Decisiones
+
+| Fecha | Decisión | Por qué |
+|---|---|---|
+| 2026-12-29 | La sesión pone la etiqueta `cambia-reglas`, dentro de los límites de `AGENTS.md` | Pacha no quiere ser quien destraba cada PR |
+| 2026-12-29 | El repo sigue el método ICM: `AGENTS.md` dirige, cada tarea dice qué leer y cómo se comprueba, y el estado son los archivos que existen. Para cambiar la estructura se usa la skill `icm-architect` (está en el repo `capai-cerebro`) | Cualquier sesión, de cualquier IA, sigue sin contexto |
+| 2026-12-29 | Se publica en la cuenta de Cloudflare pacha2881, en https://taekwondo-torneos.pacha2881.workers.dev | Es la suya; el token no llega a otras cuentas |
+| 2026-12-29 | El juez reinicia los ids en cada partida y salta los que la grabación usó y borró | Sin eso falla cualquier operación que crea filas |
+
+## Tropiezos ya resueltos
+
+- Recién publicado, el Worker puede responder unos segundos con la versión anterior. Si algo sale raro, repite el pedido antes de buscar un error (2026-12-29).
+- El juez con `--all` es largo en un solo proceso. Partido en cinco tarda menos de 2 minutos: `GAMES_TO_PLAY=all JUDGED_OPERATIONS=create_round_score npx vitest run --dir judge -t "partida 000[0-1]"`, y lo mismo con `[2-3]` hasta `[8-9]` (2026-12-29).
+- La base de producción está vacía: allí se comprueba que la ruta responda, no un torneo entero (2026-12-29).

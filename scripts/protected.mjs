@@ -26,5 +26,5 @@ if (labels.includes(PERMISSION)) {
   console.log(`Cambio de reglas permitido por la etiqueta ${PERMISSION}:\n${changed.join("\n")}`);
   process.exit(0);
 }
-console.error(`Este cambio toca archivos que quien implementa no puede tocar:\n${changed.join("\n")}\nSi las reglas tienen que cambiar, va en un PR aparte y Pacha le pone la etiqueta ${PERMISSION}.`);
+console.error(`Este cambio toca archivos que quien implementa no puede tocar:\n${changed.join("\n")}\nSi las reglas tienen que cambiar, va en un PR con la etiqueta ${PERMISSION}. AGENTS.md dice cuándo se puede poner.`);
 process.exit(1);
