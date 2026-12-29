@@ -36,6 +36,10 @@ El rol `ADMIN` puede todo lo que puede cualquier otro rol.
 | access-09 | Usuario válido sin el rol que hace falta | 403 | `No tienes permiso para esta acción` |
 | access-10 | El token dice que es `admin` y en la base no lo es | 403 | igual |
 | access-11 | Token vencido hace 20 segundos | vale | |
+| access-24 | Token vencido hace 40 segundos | 401 | `El token venció; inicia sesión de nuevo` |
+| access-22 | Vencido y además con firma ajena: primero se mira la firma | 401 | `Token inválido` |
+| access-23 | `iat` más de 30 segundos en el futuro; sin `iat` vale | 401 | `Token inválido` |
+| access-21 | `Bearer` sin nada detrás, también donde el token es opcional | 401 | `Token inválido` |
 | access-12 | Un usuario del equipo con rol `ADMIN` carga un round | vale | |
 | access-13 | La mesa intenta iniciar el torneo | 403 | `No tienes permiso para esta acción` |
 
@@ -53,6 +57,7 @@ Todo 401 lleva la cabecera `WWW-Authenticate: Bearer`.
 | Caso | Situación | Resultado |
 |---|---|---|
 | access-14 | Token opcional, pero vencido o inválido | el mismo 401 |
+| access-20 | Token opcional y una cabecera que no empieza con `Bearer` | como si no enviara token |
 | access-15 | Podio con un token inválido | 200 |
 
 ## Torneos en preparación

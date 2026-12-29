@@ -85,24 +85,3 @@ Un retiro válido guarda `forfeited_athlete_id`, `win_method`, `finished_at` y `
 | undo-08 | Retiro con un round cargado | se deshace y el round queda |
 
 Si todo está bien: vuelve a `PENDING`, con sus rounds, y quedan nulos `winner_id`, `forfeited_athlete_id`, `win_method`, `result_recorded_by` y `finished_at`. En el combate siguiente se vacía el lado que ocupaba el ganador, `phase` vuelve a `PENDING` y las dos inspecciones a 0.
-
-## Cómo se muestra un combate
-
-`forfeit_match`, `undo_forfeit` y `get_bracket` muestran el combate con esta forma:
-
-- `round_scores`: los rounds por `round_number`.
-- `in_combat`: `PENDING` con al menos un round.
-- `phase`: nulo si el combate terminó; si no, lo guardado.
-- Los nombres del rojo, del azul y del ganador, nulos si no hay atleta.
-- `athlete_red_disqualified` y `athlete_blue_disqualified`: si la inscripción de ese atleta **en esa categoría** está `DISQUALIFIED` o `NO_SHOW`. En exhibición, siempre `false`.
-- `result_recorded_by` y `recorded_by` nunca se muestran.
-
-## Ver una llave: `get_bracket`
-
-| Caso | Situación | Resultado |
-|---|---|---|
-| bracket-01 | La categoría no existe | 404 `Categoría no encontrada` |
-| bracket-02 | Todavía no tiene llave | 404 `Esta categoría todavía no tiene una llave` |
-| bracket-03 | Con llave | 200, con los combates por id y sus rounds en orden |
-| bracket-04 | Un atleta descalificado en esta categoría y otro descalificado en otra | solo el primero sale descalificado |
-| bracket-05 | Un combate terminó con fracciones de segundo | `finished_at` con seis decimales |

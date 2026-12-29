@@ -12,13 +12,14 @@ function recordedGames(request: Request) {
   return new Response(gunzipSync(readFileSync(join(GAMES, name))));
 }
 
+process.env.SECRET_KEY = "clave-del-juez-solo-para-comparar-0123456789";
+
 export default defineConfig({
   plugins: [
     cloudflareTest({
       wrangler: { configPath: "./wrangler.jsonc" },
       miniflare: {
         bindings: {
-          SECRET_KEY: "clave-del-juez-solo-para-comparar-0123456789",
           JUDGED_OPERATIONS: process.env.JUDGED_OPERATIONS ?? "",
           GAMES_TO_PLAY: process.env.GAMES_TO_PLAY ?? "100",
         },

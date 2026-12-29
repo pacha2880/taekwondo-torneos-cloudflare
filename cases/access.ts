@@ -25,4 +25,9 @@ export const access: Case[] = [
   { id: "access-17", scene: draft, request: seeBracket(1, "table"), status: 404, body: detail("Categoría no encontrada") },
   { id: "access-18", scene: draft, request: seeBracket(1, "chief"), status: 404, body: detail("Esta categoría todavía no tiene una llave") },
   { id: "access-19", scene: draft, request: podiums("admin"), status: 404, body: detail("Torneo no encontrado") },
+  { id: "access-20", scene: twoFighters(), request: { ...seeBracket(), authorization: "Basic abc" }, status: 200, body: { id: 1 } },
+  { id: "access-21", scene: twoFighters(), request: { ...seeBracket(), authorization: "Bearer" }, status: 401, body: INVALID },
+  { id: "access-22", scene: twoFighters(), request: seeBracket(1, "expired_with_foreign_signature"), status: 401, body: INVALID },
+  { id: "access-23", scene: twoFighters(), request: seeBracket(1, "issued_5_minutes_from_now"), status: 401, body: INVALID },
+  { id: "access-24", scene: twoFighters(), request: seeBracket(1, "expired_40_seconds_ago"), status: 401, body: detail("El token venció; inicia sesión de nuevo") },
 ];

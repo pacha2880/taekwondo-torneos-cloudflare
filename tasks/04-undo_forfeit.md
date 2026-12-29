@@ -9,6 +9,7 @@ La mesa corrige un retiro cargado por error, siempre que el combate siguiente no
 ## Leer
 
 - Leer: `rules/match.md`
+- Leer: `rules/match_view.md`
 - Leer: `src/match_progress.ts`
 - Leer: `src/match_view.ts`
 - Leer: `src/operations/forfeit_match.ts`

@@ -20,4 +20,5 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-g | Se corrige un resultado ya cargado | los rounds quedan firmados por quien corrige; quién los cargó queda en el historial | dejarlo |
 | gap-h | Se borra un área con el torneo en curso | se puede si queda otra área y no tiene un combate con rounds; su cola se reparte | dejarlo |
 | gap-i | Hay «Exhibición 1» y «Exhibición 2», se borra la 1 y se crea otra sin nombre | se llama «Exhibición 3» | dejarlo |
+| gap-k | Un error inesperado del servidor (500) | texto en inglés: `Internal Server Error` | un `detail` en español, como los demás errores |
 | gap-j | Un método que la ruta no acepta | en `/matches/{id}/forfeit` solo menciona uno de los dos que acepta | mencionar los dos |

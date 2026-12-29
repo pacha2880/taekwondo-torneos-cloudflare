@@ -6,11 +6,11 @@ description: Hace una tarea de tasks/ o arregla un bug, de principio a fin y has
 # Hacer una tarea
 
 1. `npm ci`. La siguiente tarea es el primer archivo de `tasks/`, sin contar `tasks/done/`. Si en «Necesita» pide algo que no está, dilo y para.
-2. Trabaja en una rama nueva desde `origin/main`. Lee lo que la tarea manda leer y nada más.
+2. Trabaja en una rama nueva desde `origin/main`. Lee lo que la tarea manda leer. Para entender un caso, míralo en `cases/`. El resto del repo no hace falta.
 3. **Rojo.** Corre `npm run cases -- <operación>` y mira fallar cada caso. Si uno pasa sin código, para: ese caso no prueba nada.
-4. **Verde.** Escribe el código de a un grupo de casos por vez y agrega la operación a `src/operations/index.ts`.
+4. **Verde.** Agrega la operación a `src/operations/index.ts` y escribe el código hasta que pasen todos. Para repetir uno solo: `npm run cases -- bracket-03`.
 5. Corre `npm run judge -- <operación>`. Compara con torneos completos y encuentra lo que los casos no dicen.
-6. Pasa el agente `revisor` y arregla lo que marque como «Bloquea» o «Importante».
+6. `git add -A`, para que se vean los archivos nuevos. Pasa el agente `revisor` y arregla lo que marque como «Bloquea» o «Importante».
 7. Mueve la tarea a `tasks/done/` y corre `npm run check` entero.
 8. Haz un commit con prefijo (`feat:`, `fix:`, `docs:`, `chore:`) y abre el PR. En la descripción pon qué quedó hecho y el resumen de pasos del juez.
 9. El CI prueba, une y publica solo. Quédate hasta verlo en verde; si falla, arréglalo.

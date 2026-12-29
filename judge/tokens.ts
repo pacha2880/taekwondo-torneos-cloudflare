@@ -19,6 +19,9 @@ export async function tokenOf(who: string, now: string, secretKey: string): Prom
   if (who in TEAM) Object.assign(claims, { sub: who, team: true }, TEAM[who]);
   if (who === "expired") claims.exp = issuedAt - FIVE_MINUTES;
   if (who === "expired_20_seconds_ago") Object.assign(claims, { sub: "table", team: true, exp: issuedAt - 20 });
+  if (who === "expired_40_seconds_ago") claims.exp = issuedAt - 40;
+  if (who === "expired_with_foreign_signature") claims.exp = issuedAt - FIVE_MINUTES;
+  if (who === "issued_5_minutes_from_now") claims.iat = issuedAt + FIVE_MINUTES;
   if (who === "without_expiry") delete claims.exp;
-  return sign(claims, who === "foreign_signature" ? "otra-clave-que-no-es-la-del-servidor-123" : secretKey, "HS256");
+  return sign(claims, who.endsWith("foreign_signature") ? "otra-clave-que-no-es-la-del-servidor-123" : secretKey, "HS256");
 }

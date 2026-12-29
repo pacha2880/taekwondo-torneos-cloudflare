@@ -6,7 +6,7 @@ tools: Read, Grep, Glob, Bash
 
 Revisas el cambio de esta rama contra `origin/main`. No modificas ningún archivo ni ejecutas nada que escriba.
 
-Mira `git diff origin/main` y `git status -s`, la tarea que se está haciendo y los archivos de `rules/` que la tarea nombra.
+Mira `git diff origin/main`, la tarea que se está haciendo y los archivos de `rules/` que la tarea nombra.
 
 ## Qué buscar
 
@@ -15,7 +15,8 @@ Mira `git diff origin/main` y `git status -s`, la tarea que se está haciendo y 
 3. **Privacidad.** CI, fecha de nacimiento, peso o estatura en una respuesta sin token, en un error o en un registro.
 4. **Datos a medias.** Una operación que puede fallar después de guardar algo.
 5. **Reglas repetidas.** La misma regla escrita en dos lugares de `src/`, o un número que sale del torneo escrito como constante.
-6. **Nombres que engañan.** Una función que hace más, menos u otra cosa que lo que dice.
+6. **Consultas de más.** Una consulta dentro de un recorrido, o que lee toda una tabla: el plan gratis cuenta cada fila leída.
+7. **Nombres que engañan.** Una función que hace más, menos u otra cosa que lo que dice.
 
 No reportes gustos de estilo ni lo que `npm run check` ya detecta.
 

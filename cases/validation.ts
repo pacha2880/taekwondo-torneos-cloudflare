@@ -30,4 +30,8 @@ export const validation: Case[] = [
   { id: "validation-21", scene: twoFighters(), request: loadRound(1, 1, -5, -3), status: 201, body: { red_points: -5, blue_points: -3, round_winner_id: 2 } },
   { id: "validation-22", scene: twoFighters(), request: roundWithBody('{"round_number":1,"red_points":5,"blue_points":3,"otro":1}'), status: 201 },
   { id: "validation-23", scene: twoFighters(withdrawal(1, 2)), request: roundWithBody('{"round_number":1,"red_points":5,"blue_points":5}', "table", 99), status: 404, body: detail("Combate no encontrado") },
+  { id: "validation-24", scene: twoFighters(), request: roundWithBody("", null), status: 401, body: detail("No autenticado: falta el token de acceso") },
+  { id: "validation-25", scene: twoFighters(), request: loadRound(1, "01", "1_000", 3), status: 201, body: { round_number: 1, red_points: 1000 } },
+  { id: "validation-26", scene: twoFighters(), request: loadRound(1, 1, "1.", 3), status: 422, body: red("int_parsing", WHOLE, "1.") },
+  { id: "validation-27", scene: twoFighters(), request: { ...loadRound(1, 1, 5, 3), contentType: null }, status: 422, body: { detail: [problem("model_attributes_type", ["body"], "Tiene que ser un objeto JSON", '{"round_number":1,"red_points":5,"blue_points":3}')] } },
 ];

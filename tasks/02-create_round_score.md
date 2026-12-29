@@ -8,6 +8,8 @@ La mesa carga los rounds. Cuando alguien junta los que hacen falta, gana, avanza
 
 - Crear: `src/match_progress.ts`. Avance del ganador y victorias automáticas. Lo van a usar el retiro, deshacerlo y el inicio del torneo.
 
+`test/access_and_validation.test.ts` prueba el acceso y el cuerpo con una operación de mentira, porque esta no existía. Al terminar, borra de ahí lo que ya prueban los casos.
+
 ## Leer
 
 - Leer: `rules/match.md`

@@ -27,13 +27,12 @@ function put(storage: DurableObjectStorage, scene: Scene) {
   });
 }
 
-async function send({ method, path, who, body, authorization }: Request) {
+async function send({ method, path, who, body, authorization, contentType }: Request) {
   const headers = new Headers();
   const credentials = authorization ?? (await sentBy(who, NOW));
   if (credentials) headers.set("Authorization", credentials);
-  if (body !== undefined) headers.set("Content-Type", "application/json");
-  const init = { method, headers, body: method === "GET" ? undefined : body };
-  return exports.default.fetch(new Request(`http://cases${path}`, init));
+  if (body !== undefined && contentType !== null) headers.set("Content-Type", "application/json");
+  return exports.default.fetch(new Request(`http://cases${path}`, { method, headers, body: contentType === null ? new TextEncoder().encode(body) : body }));
 }
 
 async function check({ scene, before = [], request, status, body, after = {}, firstRound, laterRounds }: Case) {
@@ -41,14 +40,15 @@ async function check({ scene, before = [], request, status, body, after = {}, fi
   for (const previous of before) expect((await send(previous)).ok).toBe(true);
   const response = await send(request);
   const received = await response.json();
-  expect({ status: response.status, body: received }).toMatchObject({ status, ...(body === undefined ? {} : { body }) });
+  const sent = `${request.method} ${request.path} ${request.body ?? ""} (${request.authorization ?? request.who ?? "sin token"})`;
+  expect({ status: response.status, body: received }, sent).toMatchObject({ status, ...(body === undefined ? {} : { body }) });
   await inStorage((storage) => {
     const { sql } = storage;
     for (const [table, rows] of Object.entries(after))
-      for (const [id, expected] of Object.entries(rows)) expect(sql.exec<Row>(`SELECT * FROM ${table} WHERE id = ?`, Number(id)).toArray()[0], `${table} ${id}`).toMatchObject(expected);
+      for (const [id, expected] of Object.entries(rows)) expect(sql.exec<Row>(`SELECT * FROM ${table} WHERE id = ?`, Number(id)).toArray()[0], `${sent}: tabla ${table}, fila ${id}`).toMatchObject(expected);
     const statuses = (condition: string) => sql.exec<{ status: string }>(`SELECT status FROM matches WHERE round_number ${condition} ORDER BY id`).toArray().map((match) => match.status);
-    if (firstRound) expect(statuses("= 1"), "primera ronda").toEqual(firstRound);
-    if (laterRounds) expect(statuses("> 1"), "rondas siguientes").toEqual(laterRounds);
+    if (firstRound) expect(statuses("= 1"), `${sent}: primera ronda`).toEqual(firstRound);
+    if (laterRounds) expect(statuses("> 1"), `${sent}: rondas siguientes`).toEqual(laterRounds);
     if (request.operation === "start_tournament" && status === 200) {
       const areaBefore = new Map(scene.categories!.map(({ id, area_id }) => [id as number, area_id as number | null]));
       checkStart({ tournament_id: 1 } as Game, areaBefore, sql, NOW);

@@ -11,6 +11,7 @@
 | Caso | Situación | Resultado |
 |---|---|---|
 | validation-14 | Ruta y cuerpo malos, sin token | 401 |
+| validation-24 | Cuerpo vacío, sin token | 401: un cuerpo vacío no es un JSON roto |
 | validation-15 | Una operación sin cuerpo en el contrato recibe uno roto | no lo mira |
 | validation-23 | El combate no existe y los puntos están empatados | 404 |
 
@@ -27,9 +28,11 @@
 | validation-02 | Cuerpo vacío; `loc` es `["body"]` e `input` es `null` | `missing` | `Falta el cuerpo de la petición` | |
 | validation-03 | Cuerpo `null` | `missing` | igual | |
 | validation-04 | JSON que no es un objeto; `loc` es `["body"]` | `model_attributes_type` | `Tiene que ser un objeto JSON` | |
+| validation-27 | Llega sin `Content-Type: application/json`; `input` es el texto recibido | `model_attributes_type` | igual | |
 | validation-05 | Falta un campo obligatorio | `missing` | `Falta este campo` | |
 | validation-06 | Número con decimales: `1.5` | `int_from_float` | `Tiene que ser un número entero` | |
-| validation-07 | Texto que no es un entero: `"abc"`, `""`, `"1.5"` | `int_parsing` | `Tiene que ser un número entero` | |
+| validation-07 | Texto que no es un entero: `"abc"`, `""`, `"1.5"`, `"+ 4"` | `int_parsing` | `Tiene que ser un número entero` | |
+| validation-26 | Texto con un punto y nada detrás: `"1."` | `int_parsing` | igual | |
 | validation-08 | `null`, lista u objeto donde va un número | `int_type` | `Tiene que ser un número entero` | |
 | validation-09 | Mayor que el máximo | `less_than_equal` | `Tiene que ser 2147483647 o menos` | `{"le": 2147483647}` |
 | validation-10 | Menor que el mínimo | `greater_than_equal` | `Tiene que ser 1 o más` | `{"ge": 1}` |
@@ -37,7 +40,7 @@
 | validation-12 | Valor de la lista que esta operación no admite | `value_error` | el texto que dé la regla | `{"error": {}}` |
 | validation-13 | Fallan la ruta y dos campos | los tres errores juntos | | |
 
-En `json_invalid`, `loc` es `["body", posición]` e `input` es `{}`. El juez no compara la posición ni el texto de `ctx.error`.
+En `json_invalid`, `loc` es `["body", posición]` e `input` es `{}`. La posición es aproximada y `ctx.error` es libre: ninguna prueba los compara.
 
 ## Qué cuenta como entero
 
@@ -46,6 +49,7 @@ En `json_invalid`, `loc` es `["body", posición]` e `input` es `{}`. El juez no 
 | validation-16 | `2.0`, `1e1`, `"3"` | 2, 10, 3 |
 | validation-17 | `true`, `false`, `" 1 "` | 1, 0, 1 |
 | validation-18 | `"9.0"`, `"+4"`, `"-3"` | 9, 4, -3 |
+| validation-25 | `"01"`, `"1_000"` | 1, 1000 |
 | validation-19 | En la ruta, `/categories/1.0/bracket` | la categoría 1 |
 
 `"1e1"`, `"0x1"` y `"1.5"` son texto que no es un entero.

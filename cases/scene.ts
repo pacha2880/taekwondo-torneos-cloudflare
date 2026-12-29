@@ -1,7 +1,7 @@
 export type Value = string | number | null;
 export type Row = Record<string, Value>;
 export type Scene = Record<string, Row[]>;
-export type Request = { operation: string; method: string; path: string; body?: string; who: string | null; authorization?: string };
+export type Request = { operation: string; method: string; path: string; body?: string; who: string | null; authorization?: string; contentType?: null };
 export type Case = {
   id: string;
   scene: Scene;
