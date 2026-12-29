@@ -92,6 +92,9 @@ async function measureDay(storage: DurableObjectStorage) {
     else for (const [round, red, blue] of [[1, 5, 3], [2, 3, 5], [3, 5, 3]]) await send(loadRound(match.id, round, red, blue));
   }
 
+  const poomsaeEntries = sql.exec<{ id: number }>("SELECT registrations.id FROM registrations JOIN categories ON categories.id = category_id WHERE discipline = 'POOMSAE'").toArray();
+  for (const { id } of poomsaeEntries) insert(sql, "poomsae_scores", { registration_id: id, score: 6 + id / 100, recorded_by: "table", recorded_at: "2026-11-15 15:00:00.000000" });
+
   for (const [index, size] of SPARRING_SIZES.entries()) for (let viewer = 0; viewer < size; viewer++) await send(seeBracket(index + 1));
   await send(podiums());
   await send(ranking());
@@ -111,8 +114,8 @@ test("un torneo de 300 inscritos gasta lo que dice QUOTA.md", async () => {
       forfeit_match: { requests: 30, read: 1077, written: 55 },
       undo_forfeit: { requests: 10, read: 240, written: 18 },
       get_bracket: { requests: 240, read: 29190, written: 0 },
-      list_tournament_podiums: { requests: 1, read: 1664, written: 0 },
-      get_tournament_ranking: { requests: 1, read: 1916, written: 0 },
+      list_tournament_podiums: { requests: 1, read: 1730, written: 0 },
+      get_tournament_ranking: { requests: 1, read: 1973, written: 0 },
     },
     resolved: 200,
     writtenBeforeTheDay: 2644,
