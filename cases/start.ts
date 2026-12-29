@@ -25,6 +25,7 @@ export const starting: Case[] = [
   { id: "start-13", scene: enrolled([], { categories: [category(1), category(2, { area_id: 1 }), category(3)], ...people([2, 4, 2]) }), request: start(), status: 200, after: { categories: { 1: { area_id: 2 }, 2: { area_id: 1 }, 3: { area_id: 2 } } } },
   { id: "start-14", scene: enrolled([], { categories: [category(1), category(2), category(3)], ...people([2, 4, 4]) }), request: start(), status: 200, after: { categories: { 1: { area_id: 1 }, 2: { area_id: 1 }, 3: { area_id: 2 } }, matches: { 2: { area_id: 1, queue_position: 2 }, 3: { queue_position: 3 }, 4: { queue_position: 4 }, 1: { area_id: 1, queue_position: 1 }, 5: { area_id: 2, queue_position: 1 } } } },
   { id: "start-15", scene: enrolled([[1, CLEARED], [2, OUT]]), request: start(), status: 200, after: { categories: { 1: { area_id: null } }, matches: { 1: { area_id: null, queue_position: null } } } },
+  { id: "start-16", scene: enrolled([], { categories: [category(1, { area_id: 1 }), category(2, { area_id: 1 })], ...people([4, 4]) }), request: start(), status: 200, after: { matches: { 1: { queue_position: 1 }, 2: { queue_position: 2 }, 4: { queue_position: 3 }, 5: { queue_position: 4 }, 3: { queue_position: 5 }, 6: { queue_position: 6 } } } },
 
   { id: "draw-01", scene: enrolled(pair), request: start(), status: 200, firstRound: ["PENDING"], laterRounds: [], after: { brackets: { 1: { size: 2, category_id: 1, tournament_id: 1, name: null, generated_at: "2026-11-15 14:00:00.000000" } }, matches: { 1: { next_match_id: null, winner_id: null } } } },
   { id: "draw-02", scene: enrolled([[1, CLEARED], [2, OUT]]), request: start(), status: 200, firstRound: ["WALKOVER"], laterRounds: [], after: { matches: { 1: { winner_id: 1, finished_at: null, win_method: null, forfeited_athlete_id: null } } }, repeat: 5 },
@@ -37,4 +38,6 @@ export const starting: Case[] = [
   { id: "draw-09", scene: enrolled([[1, CLEARED], [1, CLEARED], [2, CLEARED], [2, CLEARED]]), request: start(), status: 200, firstRound: ["PENDING", "PENDING"], laterRounds: ["PENDING"], repeat: 20 },
   { id: "draw-10", scene: enrolled([[1, CLEARED], [1, CLEARED], [1, CLEARED], [2, CLEARED]]), request: start(), status: 200, firstRound: ["PENDING", "PENDING"], laterRounds: ["PENDING"], repeat: 5 },
   { id: "draw-11", scene: enrolled([[1, CLEARED], [1, CLEARED], [2, CLEARED]]), request: start(), status: 200, firstRound: ["BYE", "PENDING"], laterRounds: ["PENDING"], repeat: 20 },
+  { id: "draw-12", scene: enrolled([[1, CLEARED], [1, CLEARED], [2, CLEARED], [3, OUT]]), request: start(), status: 200, repeat: 40 },
+  { id: "draw-13", scene: enrolled([[1, CLEARED], [1, CLEARED], [2, CLEARED], [3, CLEARED]]), request: start(), status: 200, firstRound: ["PENDING", "PENDING"], laterRounds: ["PENDING"], repeat: 40 },
 ];
