@@ -8,6 +8,8 @@ Medir cuántos errores detectan las pruebas. Un error que nadie detecta es un ca
 2. Pon uno por vez, corre `npm run cases` y después `npm run judge`, anota quién lo detectó y vuelve atrás con `git checkout -- src`.
 3. Si un error no cambia ningún resultado posible, cámbialo por otro y dilo.
 
+Para ir rápido, prueba cuatro errores a la vez, cada uno en su copia del repo fuera de esta carpeta, con `node_modules` y las partidas enlazadas. Corre los casos sin nombrar ninguno: si nombras un caso junto a una operación, `npm run cases` prueba solo ese caso y parece que nadie detectó el error.
+
 - Crear: `MUTATIONS.md`. Una tabla: error, archivo, lo detectan los casos, lo detecta el juez.
 
 ## Leer
