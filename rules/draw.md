@@ -58,5 +58,7 @@ Quien gana así ya ocupa su lugar en la ronda siguiente. Después se aplican las
 | draw-11 | 2 de un club y 1 de otro | el pase es para el club de 2 | |
 | draw-12 | 2 habilitados de un club, 1 de otro y 1 descalificado | el rival del descalificado sale del club de 2 | |
 | draw-13 | 2 de un club y 1 de cada uno de otros dos | ningún combate entre compañeros | |
+| draw-14 | 1 habilitado y 4 descalificados | pase para el habilitado; lo demás, `NO_CONTEST` | gana la semifinal y la final con `WALKOVER` |
+| draw-15 | 5 descalificados | todo `NO_CONTEST` | todo `NO_CONTEST`, sin campeón |
 
 La llave guarda `size`, `tournament_id`, `category_id`, `generated_at` con la hora actual y `name` nulo.

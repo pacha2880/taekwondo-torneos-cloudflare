@@ -79,6 +79,7 @@ Una fila por categoría del torneo, por id, sin las de Festival. También aparec
 |---|---|---|
 | podium-27 | Solo hay categorías Festival | lista vacía |
 | podium-28 | Una de poomsae y una de combate | las dos, cada una con su nombre completo |
+| podium-29 | El torneo está `FINISHED` | 200, con sus medallas |
 
 ## Ranking de clubes
 
@@ -107,3 +108,5 @@ Orden: más puntos, más oros, más platas, más bronces y, al final, nombre del
 | ranking-10 | Todavía no hay nada que sumar | lista vacía |
 | ranking-11 | Empate en puntos y oros | va antes el que tiene más platas |
 | ranking-12 | Empate en puntos, oros y platas | va antes el que tiene más bronces |
+| ranking-13 | El torneo está `FINISHED` | 200, con sus puntos |
+| ranking-14 | Festival con un inscrito `DISQUALIFIED` y otro `NO_SHOW` | suman igual |

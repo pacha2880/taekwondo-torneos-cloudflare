@@ -17,6 +17,7 @@ const noContest = { status: "NO_CONTEST", winner_id: null };
 const bye = { status: "BYE", winner_id: 1, athlete_blue_id: null };
 const withoutMinimums = { grade_groups: [{ id: 1, tournament_id: 1, position: 0, name: "Única", from_grade: "KUP_10", poomsae_min_gold: null, poomsae_min_silver: null, poomsae_min_bronze: null }] };
 const club = (club_id: number, club_name: string, total: number, counts: object) => ({ club_id, club_name, points: total, gold: 0, silver: 0, bronze: 0, without_fight: 0, festival: 0, ...counts });
+const allFought = fourFighters(points(1), points(3), points(3));
 const festival = scene({ categories: [category(1, { age_division_id: 1, grade_group_id: null })], athletes: [athlete(1, 1), athlete(2, 2), athlete(3, 3), athlete(4, 1)], registrations: [1, 2, 3, 4].map((id) => registration(id, { weigh_in_status: "NOT_REQUIRED" })) });
 const bronzeAndFestival = scores([6], { categories: [poomsae, category(2, { age_division_id: 1, grade_group_id: null })], athletes: [athlete(1, 2), athlete(2, 1)], registrations: [registration(1), registration(2, { category_id: 2 })] });
 
@@ -49,6 +50,7 @@ export const medals: Case[] = [
   { id: "podium-26", scene: scores([null]), request: podiums(), status: 200, body: podium(null, null, null) },
   { id: "podium-27", scene: festival, request: podiums(), status: 200, body: [] },
   { id: "podium-28", scene: { ...scores([8]), categories: [poomsae, category(2)] }, request: podiums(), status: 200, body: [{ category_id: 1, category_name: "Poomsae · Única · Cadete · Masculino" }, { category_id: 2 }] },
+  { id: "podium-29", scene: withTournament({ status: "FINISHED" }, allFought), request: podiums(), status: 200, body: podium(3, 1, 4) },
 
   { id: "ranking-01", scene: scene(), request: ranking(99), status: 404, body: detail("Torneo no encontrado") },
   { id: "ranking-02", scene: enrolled([]), request: ranking(), status: 409, body: detail("Los resultados se conocen desde que empieza el torneo") },
@@ -62,4 +64,6 @@ export const medals: Case[] = [
   { id: "ranking-10", scene: twoFighters(), request: ranking(), status: 200, body: [] },
   { id: "ranking-11", scene: withTournament({ points_silver: 3, points_bronze: 3 }, fourFighters(points(2), points(3), points(3))), request: ranking(), status: 200, body: [club(3, "aguila", 7, { gold: 1 }), club(2, "Águila", 3, { silver: 1 }), club(1, "Zorros", 3, { bronze: 1 })] },
   { id: "ranking-12", scene: withTournament({ points_festival: 1 }, bronzeAndFestival), request: ranking(), status: 200, body: [club(2, "Águila", 1, { bronze: 1 }), club(1, "Zorros", 1, { festival: 1 })] },
+  { id: "ranking-13", scene: withTournament({ status: "FINISHED" }, allFought), request: ranking(), status: 200, body: [club(3, "aguila", 7, { gold: 1 }), club(1, "Zorros", 4, { silver: 1, bronze: 1 })] },
+  { id: "ranking-14", scene: { ...festival, registrations: [registration(1, { weigh_in_status: "DISQUALIFIED" }), registration(2, { weigh_in_status: "NO_SHOW" })] }, request: ranking(), status: 200, body: [club(1, "Zorros", 7, { festival: 1 }), club(2, "Águila", 7, { festival: 1 })] },
 ];

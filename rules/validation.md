@@ -64,3 +64,6 @@ En `json_invalid`, `loc` es `["body", posición]` e `input` es `{}`. La posició
 | validation-20 | Id 0 o negativo en la ruta | 404, no es un error de formato |
 | validation-21 | Puntos negativos | valen: -3 le gana a -5 |
 | validation-22 | Un campo que no está en el contrato | se ignora |
+| validation-28 | Id 0 en el cuerpo | 422 `greater_than_equal`, `Tiene que ser 1 o más` |
+| validation-29 | Puntos en los dos extremos: 2147483647 y -2147483648 | valen |
+| validation-30 | Puntos -2147483649 | 422 `greater_than_equal`, `Tiene que ser -2147483648 o más` |

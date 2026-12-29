@@ -53,6 +53,8 @@ Cuando un lado llega a los rounds para ganar: `FINISHED`, `win_method` `POINTS`,
 | round-16 | Llave de exhibición | se gana con 2 |
 | round-17 | El otro origen de la final quedó `NO_CONTEST` | el ganador es campeón con `WALKOVER` |
 | round-18 | El otro origen ya tiene ganador | la final queda `PENDING` con los dos |
+| round-19 | Falta solo el rojo | 400, el mismo texto que round-07 |
+| round-20 | Primer round de una llave de exhibición | se guarda y el combate sigue `PENDING` |
 
 ## Registrar un retiro: `forfeit_match`
 
@@ -68,6 +70,9 @@ Cuando un lado llega a los rounds para ganar: `FINISHED`, `win_method` `POINTS`,
 | forfeit-06 | Sin rounds cargados | `WALKOVER`, gana el otro y avanza |
 | forfeit-07 | Con rounds cargados, por `disqualification` | `FINISHED`, gana el otro y los rounds quedan |
 | forfeit-08 | El otro origen de la final quedó `NO_CONTEST` | quien no se fue es campeón con `WALKOVER` |
+| forfeit-09 | Falta solo el rojo | 409, el mismo texto que forfeit-04 |
+| forfeit-10 | Está `WALKOVER` | 409, el mismo texto que forfeit-03 |
+| forfeit-11 | Está `NO_CONTEST` | 409, el mismo texto que forfeit-03 |
 
 Un retiro válido guarda `forfeited_athlete_id`, `win_method`, `finished_at` y `result_recorded_by` en el combate. Después se aplican las victorias automáticas.
 
@@ -83,5 +88,7 @@ Un retiro válido guarda `forfeited_athlete_id`, `win_method`, `finished_at` y `
 | undo-06 | El combate siguiente ya terminó, aunque fuera automático | 409, el mismo texto |
 | undo-07 | El siguiente está sin empezar, pero llamado e inspeccionado | se deshace, y el siguiente pierde ese lado, el llamado y las dos inspecciones |
 | undo-08 | Retiro con un round cargado | se deshace y el round queda |
+| undo-09 | El lado que ya tiene los rounds para ganar es el azul | 409, el mismo texto que undo-04 |
+| undo-10 | Van 1 a 1 | se deshace |
 
 Si todo está bien: vuelve a `PENDING`, con sus rounds, y quedan nulos `winner_id`, `forfeited_athlete_id`, `win_method`, `result_recorded_by` y `finished_at`. En el combate siguiente se vacía el lado que ocupaba el ganador, `phase` vuelve a `PENDING` y las dos inspecciones a 0.

@@ -35,6 +35,8 @@ El rol `ADMIN` puede todo lo que puede cualquier otro rol.
 | access-08 | Usuario inactivo | 401 | igual |
 | access-09 | Usuario válido sin el rol que hace falta | 403 | `No tienes permiso para esta acción` |
 | access-10 | El token dice que es `admin` y en la base no lo es | 403 | igual |
+| access-28 | Un token con `team` y el nombre del administrador, que no está en `team_users` | 401 | `Token inválido` |
+| access-29 | Lo mismo, con un usuario de la mesa que se llama como el administrador: solo puede lo de su rol | 403 | `No tienes permiso para esta acción` |
 | access-11 | Token vencido hace 20 segundos | vale | |
 | access-24 | Token vencido hace 40 segundos | 401 | `El token venció; inicia sesión de nuevo` |
 | access-22 | Vencido y además con firma ajena: primero se mira la firma | 401 | `Token inválido` |
@@ -44,6 +46,11 @@ El rol `ADMIN` puede todo lo que puede cualquier otro rol.
 | access-13 | La mesa intenta iniciar el torneo | 403 | `No tienes permiso para esta acción` |
 
 Todo 401 lleva la cabecera `WWW-Authenticate: Bearer`.
+
+| Caso | Situación | Resultado |
+|---|---|---|
+| access-30 | Falta el token | 401 con la cabecera |
+| access-31 | Token inválido donde es opcional | 401 con la cabecera |
 
 ## Permiso de cada operación
 
@@ -74,3 +81,9 @@ Un torneo con `status` `DRAFT` responde como si no existiera a quien no es `ADMI
 ## Privacidad
 
 Hay menores. Sin token nunca salen CI, fecha de nacimiento, peso ni estatura. Tampoco van en los registros ni en los mensajes de error.
+
+| Caso | Situación, sin token | Resultado |
+|---|---|---|
+| access-25 | Llave | ninguno de los cuatro datos |
+| access-26 | Podio | ninguno |
+| access-27 | Ranking | ninguno |

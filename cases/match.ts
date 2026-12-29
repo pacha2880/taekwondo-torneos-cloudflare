@@ -26,6 +26,8 @@ export const matches: Case[] = [
   { id: "round-16", scene: exhibition, request: loadRound(1, 2, 9, 1), status: 201, after: { matches: { 1: { status: "FINISHED", winner_id: 1 } } } },
   { id: "round-17", scene: fourFighters({}, noContest, {}, oneRoundForRed), request: loadRound(1, 2, 9, 1), status: 201, after: { matches: { 3: { status: "WALKOVER", winner_id: 1, athlete_red_id: 1, athlete_blue_id: null, finished_at: null, win_method: null, result_recorded_by: null } } } },
   { id: "round-18", scene: fourFighters({}, points(3), {}, oneRoundForRed), request: loadRound(1, 2, 9, 1), status: 201, after: { matches: { 3: { status: "PENDING", winner_id: null, athlete_red_id: 1, athlete_blue_id: 3 } } } },
+  { id: "round-19", scene: fourFighters({}, points(3)), request: loadRound(3, 1, 5, 3), status: 400, body: detail("El combate todavía no tiene ambos atletas definidos") },
+  { id: "round-20", scene: { ...exhibition, round_scores: [] }, request: loadRound(1, 1, 9, 1), status: 201, after: { matches: { 1: { status: "PENDING", winner_id: null } } } },
 
   { id: "forfeit-01", scene: twoFighters(), request: forfeit(99, 1), status: 404, body: detail("Combate no encontrado") },
   { id: "forfeit-02", scene: finished(twoFighters()), request: forfeit(1, 1), status: 409, body: detail("Solo se puede registrar un retiro con el torneo en curso") },
@@ -35,6 +37,9 @@ export const matches: Case[] = [
   { id: "forfeit-06", scene: fourFighters(), request: forfeit(1, 1), status: 200, body: { status: "walkover", winner_id: 2, winner_name: "Atleta 2", forfeited_athlete_id: 1, win_method: "withdrawal", finished_at: NOW_SHOWN, phase: null }, after: { matches: { 1: { result_recorded_by: "table", finished_at: NOW_STORED }, 3: { athlete_red_id: 2 } } } },
   { id: "forfeit-07", scene: twoFighters({}, oneRoundForRed), request: forfeit(1, 1, { win_method: "disqualification" }), status: 200, body: { status: "finished", winner_id: 2, forfeited_athlete_id: 1, win_method: "disqualification", in_combat: false, round_scores: [{ id: 1, round_number: 1 }] } },
   { id: "forfeit-08", scene: fourFighters({}, noContest), request: forfeit(1, 1), status: 200, after: { matches: { 3: { status: "WALKOVER", winner_id: 2, forfeited_athlete_id: null, finished_at: null, win_method: null, result_recorded_by: null } } } },
+  { id: "forfeit-09", scene: fourFighters({}, points(3)), request: forfeit(3, 3), status: 409, body: detail("El combate todavía no tiene ambos atletas definidos") },
+  { id: "forfeit-10", scene: twoFighters(automatic(1)), request: forfeit(1, 1), status: 409, body: detail("Solo se puede registrar el retiro en un combate pendiente") },
+  { id: "forfeit-11", scene: twoFighters(noContest), request: forfeit(1, 1), status: 409, body: detail("Solo se puede registrar el retiro en un combate pendiente") },
 
   { id: "undo-01", scene: twoFighters(), request: undo(99), status: 404, body: detail("Combate no encontrado") },
   { id: "undo-02", scene: finished(twoFighters(withdrawal(1, 2))), request: undo(1), status: 409, body: detail("Solo se puede deshacer un retiro con el torneo en curso") },
@@ -44,10 +49,14 @@ export const matches: Case[] = [
   { id: "undo-06", scene: fourFighters(withdrawal(1, 2), noContest, automatic(1)), request: undo(1), status: 409, body: detail("El ganador ya avanzó y su siguiente combate ya se resolvió o tiene rounds: no se puede deshacer el retiro") },
   { id: "undo-07", scene: fourFighters(withdrawal(1, 2), points(3), { phase: "READY", red_inspected: 1, blue_inspected: 1 }), request: undo(1), status: 200, body: { status: "pending", winner_id: null, forfeited_athlete_id: null, win_method: null, finished_at: null, phase: "pending" }, after: { matches: { 1: { result_recorded_by: null }, 3: { athlete_red_id: null, athlete_blue_id: 3, phase: "PENDING", red_inspected: 0, blue_inspected: 0 } } } },
   { id: "undo-08", scene: twoFighters({ ...withdrawal(2, 1), status: "FINISHED" }, oneRoundForRed), request: undo(1), status: 200, body: { status: "pending", in_combat: true, round_scores: [{ round_number: 1 }] } },
+  { id: "undo-09", scene: twoFighters({ ...withdrawal(2, 1), status: "FINISHED" }, { round_scores: [round(1, 1, 1, 3, 5, 2), round(2, 1, 2, 3, 5, 2)] }), request: undo(1), status: 409, body: detail("Los rounds cargados ya le dan la victoria por puntos a un lado: no hay un retiro para deshacer") },
+  { id: "undo-10", scene: twoFighters({ ...withdrawal(2, 1), status: "FINISHED" }, { round_scores: [round(1, 1, 1, 5, 3, 1), round(2, 1, 2, 3, 5, 2)] }), request: undo(1), status: 200, body: { status: "pending", in_combat: true } },
 
   { id: "bracket-01", scene: scene(), request: seeBracket(99), status: 404, body: detail("Categoría no encontrada") },
   { id: "bracket-02", scene: scene(), request: seeBracket(), status: 404, body: detail("Esta categoría todavía no tiene una llave") },
   { id: "bracket-03", scene: fourFighters(points(1), {}, {}, { round_scores: [round(2, 1, 1, 5, 3, 1), round(1, 1, 2, 5, 3, 1)] }), request: seeBracket(), status: 200, body: { id: 1, category_id: 1, tournament_id: 1, name: null, size: 4, generated_at: "2026-11-15T13:00:00", matches: [{ id: 1, athlete_red_name: "Atleta 1", winner_name: "Atleta 1", next_match_id: 3, status: "finished", round_scores: [{ round_number: 1 }, { round_number: 2 }], phase: null, finished_at: "2026-11-15T13:30:00Z" }, { id: 2, status: "pending", in_combat: false, phase: "pending" }, { id: 3, athlete_red_id: 1, athlete_blue_id: null, athlete_blue_name: null, next_match_id: null }] } },
   { id: "bracket-04", scene: scene({ athletes: [athlete(1, 1), athlete(2, 2)], categories: [category(1), category(2)], registrations: [registration(1), registration(2, { weigh_in_status: "NO_SHOW" }), registration(3, { athlete_id: 1, category_id: 2, weigh_in_status: "DISQUALIFIED" })], brackets: [bracket(2)], matches: [match(1, 1, 0, 1, 2, automatic(1))] }), request: seeBracket(), status: 200, body: { matches: [{ athlete_red_disqualified: false, athlete_blue_disqualified: true, status: "walkover" }] } },
   { id: "bracket-05", scene: twoFighters({ finished_at: "2026-11-15 13:30:00.250000", status: "FINISHED", winner_id: 1, win_method: "POINTS" }), request: seeBracket(), status: 200, body: { matches: [{ finished_at: "2026-11-15T13:30:00.250000Z" }] } },
+  { id: "bracket-06", scene: twoFighters({ phase: "CALLED", red_inspected: 1 }), request: seeBracket(), status: 200, body: { matches: [{ phase: "called", red_inspected: true, blue_inspected: false }] } },
+  { id: "bracket-07", scene: twoFighters({ phase: "CALLED", blue_inspected: 1 }), request: seeBracket(), status: 200, body: { matches: [{ phase: "called", red_inspected: false, blue_inspected: true }] } },
 ];
