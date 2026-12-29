@@ -1,19 +1,8 @@
 import { requireRole } from "../access";
 import type { Operation } from "../api";
-import { finishByPoints } from "../match_progress";
+import { findMatch, finishByPoints } from "../match_progress";
 import { Problem } from "../problems";
 import { integer, readBody, validate } from "../validation";
-
-type FoughtMatch = {
-  id: number;
-  bracket_id: number;
-  status: string;
-  athlete_red_id: number | null;
-  athlete_blue_id: number | null;
-  tournament_status: string | null;
-  rounds_to_win: number;
-  last_round_number: number;
-};
 
 const NOT_FOUGHT = ["BYE", "WALKOVER", "NO_CONTEST"];
 
@@ -29,21 +18,7 @@ export const create_round_score: Operation = async (call) => {
   );
 
   const saved = storage.transactionSync(() => {
-    const match = sql
-      .exec<FoughtMatch>(
-        `SELECT matches.id, bracket_id, matches.status, athlete_red_id, athlete_blue_id,
-          tournaments.status AS tournament_status,
-          coalesce(rounds_to_win, 2) AS rounds_to_win,
-          (SELECT coalesce(max(round_number), 0) FROM round_scores WHERE match_id = matches.id) AS last_round_number
-        FROM matches
-        JOIN brackets ON brackets.id = bracket_id
-        LEFT JOIN tournaments ON tournaments.id = brackets.tournament_id
-        LEFT JOIN categories ON categories.id = brackets.category_id
-        WHERE matches.id = ?`,
-        match_id,
-      )
-      .toArray()[0];
-    if (!match) throw new Problem(404, "Combate no encontrado");
+    const match = findMatch(sql, match_id);
     if (match.tournament_status !== "IN_PROGRESS") throw new Problem(409, "Solo se pueden cargar resultados con el torneo en curso");
     if (match.status === "FINISHED") throw new Problem(409, "El combate ya está finalizado");
     if (NOT_FOUGHT.includes(match.status)) throw new Problem(409, "Este combate no se pelea (pase directo, ganado sin pelear o sin combate): no admite rounds");
