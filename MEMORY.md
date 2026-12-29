@@ -19,6 +19,7 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 | 2026-12-29 | Se publica en la cuenta de Cloudflare pacha2881, en https://taekwondo-torneos.pacha2881.workers.dev | Es la suya; el token no llega a otras cuentas |
 | 2026-12-29 | La ruta nueva la comprueba en producción el CI (`scripts/published.mjs`), no la sesión | Pacha no quiere dar aprobaciones, y la red de una sesión puede no llegar a producción |
 | 2026-12-29 | El juez reinicia los ids en cada partida y salta los que la grabación usó y borró | Sin eso falla cualquier operación que crea filas |
+| 2026-12-29 | Experimento: dos rutinas en la nube, «Taekwondo: siguiente tarea», hacen una tarea por hora cada una, cruzadas cada media hora: la cuenta de Claude 2881 al minuto 7 y la 2883 al 37. Terminan con la tarea 10. Se ven y se apagan en https://claude.ai/code/routines, cada una en su cuenta | Pacha no quiere pedir cada tarea. La 11 queda fuera: con los números de la 08, 09 y 10 se decide si se sigue, necesita el otro repo y su PR espera el sí de Pacha |
 
 ## Tropiezos ya resueltos
 
