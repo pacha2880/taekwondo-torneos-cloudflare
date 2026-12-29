@@ -39,9 +39,9 @@ Cuarenta errores verosímiles, puestos de a uno en `src/` el 2026-12-29 sobre el
 | 25 | Ganar una llave sin pelear suma como único inscrito | `src/operations/get_tournament_ranking.ts` | `ranking-05` | 000001, paso 48 |  |
 | 26 | El empate total se ordena por nombre al revés | `src/operations/get_tournament_ranking.ts` | `ranking-06`, `ranking-07` | 000008, paso 15 |  |
 | 27 | No se desempata por platas | `src/operations/get_tournament_ranking.ts` | `ranking-11` | 000066, paso 37 |  |
-| 28 | En el instante exacto de la fecha límite no se puede iniciar | `src/operations/start_tournament.ts` | `start-06` | el inicio que repite 12 veces |  |
+| 28 | En el instante exacto de la fecha límite no se puede iniciar | `src/operations/start_tournament.ts` | `start-06` | 000000, paso 14 |  |
 | 29 | El pesaje se cierra fuera de la transacción, antes de mirar el estado | `src/operations/start_tournament.ts` | no | 000000, paso 3 | `start-17`, `start-18` |
-| 30 | El pase directo sale del club con menos gente | `src/draw.ts` | `start-13`, `start-16` y 4 más | 000000, paso 14 |  |
+| 30 | El pase directo sale del club con menos gente | `src/draw.ts` | `draw-05`, `draw-11` y 2 más | 000000, paso 14 |  |
 | 31 | Los descalificados no cuentan para que haya llave | `src/operations/start_tournament.ts` | `start-07`, `start-08` y 6 más | 000001, paso 13 |  |
 | 32 | Las categorías que ya tenían área no cuentan como carga | `src/area_queues.ts` | `start-13` | 000000, paso 14 |  |
 | 33 | Los combates que nacen terminados entran en la cola | `src/area_queues.ts` | `start-07`, `start-08` y 11 más | 000000, paso 14 |  |
@@ -55,7 +55,7 @@ Cuarenta errores verosímiles, puestos de a uno en `src/` el 2026-12-29 sobre el
 
 ## Lo que las grabaciones no muestran
 
-Para estos errores los casos son la única defensa:
+El juez no puede detectar estos errores. Los cuidan los casos:
 
 - **4:** un round con empate y número equivocado a la vez.
 - **14:** rounds guardados en un orden distinto al de su número.
