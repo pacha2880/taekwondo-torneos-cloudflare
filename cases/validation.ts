@@ -34,4 +34,7 @@ export const validation: Case[] = [
   { id: "validation-25", scene: twoFighters(), request: loadRound(1, "01", "1_000", 3), status: 201, body: { round_number: 1, red_points: 1000 } },
   { id: "validation-26", scene: twoFighters(), request: loadRound(1, 1, "1.", 3), status: 422, body: red("int_parsing", WHOLE, "1.") },
   { id: "validation-27", scene: twoFighters(), request: { ...loadRound(1, 1, 5, 3), contentType: null }, status: 422, body: { detail: [problem("model_attributes_type", ["body"], "Tiene que ser un objeto JSON", '{"round_number":1,"red_points":5,"blue_points":3}')] } },
+  { id: "validation-28", scene: twoFighters(), request: forfeit(1, 0), status: 422, body: { detail: [problem("greater_than_equal", ["body", "athlete_id"], "Tiene que ser 1 o más", 0, { ge: 1 })] } },
+  { id: "validation-29", scene: twoFighters(), request: loadRound(1, 1, 2147483647, -2147483648), status: 201, body: { red_points: 2147483647, blue_points: -2147483648, round_winner_id: 1 } },
+  { id: "validation-30", scene: twoFighters(), request: loadRound(1, 1, -2147483649, 3), status: 422, body: red("greater_than_equal", "Tiene que ser -2147483648 o más", -2147483649, { ge: -2147483648 }) },
 ];

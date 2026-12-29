@@ -9,6 +9,7 @@ const TEAM: Record<string, Record<string, unknown>> = {
   chief: {},
   inactive_table: {},
   unknown_user: {},
+  admin_from_team: { sub: "admin" },
   inspector_claiming_admin: { sub: "inspector", roles: ["admin"] },
 };
 

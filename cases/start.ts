@@ -3,6 +3,8 @@ import { type Case, athlete, category, detail, enrolled, registration, scene, st
 const CLEARED = "CLEARED";
 const OUT = "DISQUALIFIED";
 const pair: [number, string][] = [[1, CLEARED], [2, CLEARED]];
+const unweighed = enrolled([[1, "PENDING"], [2, "FAILED_FIRST"]]);
+const WITHOUT_CHANGES = { 1: { weigh_in_status: "PENDING" }, 2: { weigh_in_status: "FAILED_FIRST" } };
 const FROM_WEIGH_IN = detail("El torneo solo se inicia desde el pesaje");
 const people = (perCategory: number[]) => {
   const categoryOf = perCategory.flatMap((count, index) => Array<number>(count).fill(index + 1));
@@ -26,6 +28,8 @@ export const starting: Case[] = [
   { id: "start-14", scene: enrolled([], { categories: [category(1), category(2), category(3)], ...people([2, 4, 4]) }), request: start(), status: 200, after: { categories: { 1: { area_id: 1 }, 2: { area_id: 1 }, 3: { area_id: 2 } }, matches: { 2: { area_id: 1, queue_position: 2 }, 3: { queue_position: 3 }, 4: { queue_position: 4 }, 1: { area_id: 1, queue_position: 1 }, 5: { area_id: 2, queue_position: 1 } } } },
   { id: "start-15", scene: enrolled([[1, CLEARED], [2, OUT]]), request: start(), status: 200, after: { categories: { 1: { area_id: null } }, matches: { 1: { area_id: null, queue_position: null } } } },
   { id: "start-16", scene: enrolled([], { categories: [category(1, { area_id: 1 }), category(2, { area_id: 1 })], ...people([4, 4]) }), request: start(), status: 200, after: { matches: { 1: { queue_position: 1 }, 2: { queue_position: 2 }, 4: { queue_position: 3 }, 5: { queue_position: 4 }, 3: { queue_position: 5 }, 6: { queue_position: 6 } } } },
+  { id: "start-17", scene: withTournament({ registration_deadline: "2026-11-15 14:00:00.001000" }, unweighed), request: start(), status: 409, body: FROM_WEIGH_IN, after: { tournaments: { 1: { status: "REGISTRATION_OPEN" } }, registrations: WITHOUT_CHANGES } },
+  { id: "start-18", scene: withTournament({ status: "IN_PROGRESS" }, unweighed), request: start(), status: 409, body: detail("El torneo ya empezó"), after: { registrations: WITHOUT_CHANGES } },
 
   { id: "draw-01", scene: enrolled(pair), request: start(), status: 200, firstRound: ["PENDING"], laterRounds: [], after: { brackets: { 1: { size: 2, category_id: 1, tournament_id: 1, name: null, generated_at: "2026-11-15 14:00:00.000000" } }, matches: { 1: { next_match_id: null, winner_id: null } } } },
   { id: "draw-02", scene: enrolled([[1, CLEARED], [2, OUT]]), request: start(), status: 200, firstRound: ["WALKOVER"], laterRounds: [], after: { matches: { 1: { winner_id: 1, finished_at: null, win_method: null, forfeited_athlete_id: null } } }, repeat: 5 },
@@ -40,4 +44,6 @@ export const starting: Case[] = [
   { id: "draw-11", scene: enrolled([[1, CLEARED], [1, CLEARED], [2, CLEARED]]), request: start(), status: 200, firstRound: ["BYE", "PENDING"], laterRounds: ["PENDING"], repeat: 20 },
   { id: "draw-12", scene: enrolled([[1, CLEARED], [1, CLEARED], [2, CLEARED], [3, OUT]]), request: start(), status: 200, repeat: 40 },
   { id: "draw-13", scene: enrolled([[1, CLEARED], [1, CLEARED], [2, CLEARED], [3, CLEARED]]), request: start(), status: 200, firstRound: ["PENDING", "PENDING"], laterRounds: ["PENDING"], repeat: 40 },
+  { id: "draw-14", scene: enrolled([[1, CLEARED], [1, OUT], [2, OUT], [2, OUT], [3, OUT]]), request: start(), status: 200, after: { matches: { 7: { status: "WALKOVER", winner_id: 1 } } }, repeat: 10 },
+  { id: "draw-15", scene: enrolled([1, 1, 2, 2, 3].map((club) => [club, OUT])), request: start(), status: 200, firstRound: Array(4).fill("NO_CONTEST"), laterRounds: Array(3).fill("NO_CONTEST") },
 ];
