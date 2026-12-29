@@ -7,7 +7,7 @@ API de torneos en un Worker de Cloudflare, con todos los datos en un solo Durabl
 | Te piden | Ve a |
 |---|---|
 | «avanza en el proyecto», «sigue», «haz la siguiente tarea» o un bug | [do-task](.claude/skills/do-task/SKILL.md), y no pares hasta que esté publicado |
-| cómo va el proyecto | los PR abiertos, `tasks/` (lo que falta) y `tasks/done/` (lo hecho) |
+| cómo va el proyecto | los PR abiertos, `tasks/done/` (lo hecho), `tasks/` (lo que falta) y [GROUPS.md](GROUPS.md) (lo que viene después) |
 | por qué algo es así, o recordar algo | [MEMORY.md](MEMORY.md) |
 
 ## Dónde está cada cosa
@@ -17,15 +17,15 @@ API de torneos en un Worker de Cloudflare, con todos los datos en un solo Durabl
 | `src/` | lo que comparten dos o más operaciones; en `src/operations/`, un archivo por operación | quien implementa |
 | `test/` | pruebas propias de quien implementa | quien implementa |
 | `tasks/` | qué falta, en orden; lo hecho pasa a `tasks/done/` | quien implementa |
-| `rules/` | qué tiene que pasar, en tablas numeradas | solo con permiso |
-| `cases/` | cada fila de `rules/` como prueba | solo con permiso |
-| `judge/` | torneos grabados de la API anterior, para comparar | solo con permiso |
-| `contract/` | rutas y formas de los datos | solo con permiso |
+| `rules/` | qué tiene que pasar, en tablas numeradas | con etiqueta |
+| `cases/` | cada fila de `rules/` como prueba | con etiqueta |
+| `judge/` | torneos grabados de la API anterior, para comparar | con etiqueta |
+| `contract/` | rutas y formas de los datos | con etiqueta |
 
-Sin la etiqueta `cambia-reglas` en el PR, el CI rechaza un cambio en lo que pide permiso. La pone la sesión, así:
+También van con etiqueta `src/schema.sql`, `scripts/`, `.github/` y `vitest.config.ts`. Es `cambia-reglas`, en el PR; sin ella el CI lo rechaza. La pone la sesión:
 
-- **Arreglo técnico** en `judge/`, `scripts/` o el CI, que no cambia qué tiene que pasar: sin preguntar. Va en un PR sin nada de `src/`, y prueba que el juez sigue rechazando una respuesta mala.
-- **Cambio en `rules/`, `cases/`, `contract/` o `src/schema.sql`:** solo con el sí de Pacha en el chat. Si en su pedido ya dijo qué tiene que pasar, ese es el sí. Si no, pregúntale en una línea.
+- **Sin preguntar, si no cambia qué tiene que pasar:** arreglar el juez, un script o el CI, o agregar una fila y su caso con lo que la API anterior ya hace y el juez confirma. Va en un PR sin nada de `src/`, no toca filas ni casos que ya existen y comprueba que una respuesta mala sigue fallando.
+- **Con el sí de Pacha en el chat, todo lo demás.** Si en su pedido ya dijo qué tiene que pasar, ese es el sí. Si no, pregúntale en una línea y anota su respuesta en el PR.
 
 ## Comandos
 
@@ -39,7 +39,7 @@ Sin la etiqueta `cambia-reglas` en el PR, el CI rechaza un cambio en lo que pide
 ## Cómo se trabaja
 
 - Primero el caso en rojo, después el código. Vale también para los bugs.
-- Si una regla, un caso y el juez no dicen lo mismo, o falta una regla, para y pregunta. No elijas ni inventes.
+- Si una regla, un caso y el juez no dicen lo mismo, para y pregunta. Si falta una regla, vale lo que hace la API anterior; si el juez tampoco lo muestra, pregunta. No inventes.
 - Del contrato valen las rutas y las formas. Si una descripción suya dice otra cosa que una regla, vale la regla.
 
 ## Cómo se escribe el código

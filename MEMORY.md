@@ -1,6 +1,6 @@
 # Memoria del proyecto
 
-Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni en git. Qué sigue no va aquí: lo dicen los PR abiertos y el primer archivo de `tasks/`.
+Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni en git. Aquí no va qué sigue ni una regla del torneo: eso vive en `tasks/` y en `rules/`.
 
 **Cómo se cuida.** Una línea por dato, con su fecha y su porqué. Si algo cambió, corrige su línea; no agregues otra al lado. Si ya no sirve, bórrala. El cambio va en el mismo PR de la tarea.
 
@@ -22,5 +22,5 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 ## Tropiezos ya resueltos
 
 - Recién publicado, el Worker puede responder unos segundos con la versión anterior. Si algo sale raro, repite el pedido antes de buscar un error (2026-12-29).
-- El juez con `--all` es largo en un solo proceso. Partido en cinco tarda menos de 2 minutos: `GAMES_TO_PLAY=all JUDGED_OPERATIONS=create_round_score npx vitest run --dir judge -t "partida 000[0-1]"`, y lo mismo con `[2-3]` hasta `[8-9]` (2026-12-29).
+- El juez con `--all` es largo en un solo proceso. Partido en cinco tarda menos de 2 minutos. En bash: `GAMES_TO_PLAY=all JUDGED_OPERATIONS=create_round_score npx vitest run --dir judge -t "partida 000[0-1]"`, y lo mismo con `[2-3]` hasta `[8-9]` (2026-12-29).
 - La base de producción está vacía: allí se comprueba que la ruta responda, no un torneo entero (2026-12-29).
