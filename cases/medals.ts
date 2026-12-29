@@ -7,7 +7,7 @@ const poomsae = category(1, { discipline: "POOMSAE", weight_label: "Todos los pe
 const scores = (values: (number | null)[], more: Record<string, Row[]> = {}) =>
   scene({
     categories: [poomsae],
-    athletes: values.map((_, index) => athlete(index + 1, index + 1)),
+    athletes: values.map((_, index) => athlete(index + 1, (index % 3) + 1)),
     registrations: values.map((_, index) => registration(index + 1, { weigh_in_status: "NOT_REQUIRED" })),
     poomsae_scores: values.flatMap((score, index) => (score === null ? [] : [{ id: index + 1, registration_id: index + 1, score, recorded_by: "table", recorded_at: "2026-11-15 13:00:00.000000" }])),
     ...more,
