@@ -1,0 +1,108 @@
+import { runInDurableObject } from "cloudflare:test";
+import { env, exports } from "cloudflare:workers";
+import { afterAll, expect, test, vi } from "vitest";
+import { type Bindings, sentBy } from "./bindings";
+import { DATABASE_NAME } from "../src/index";
+import { operations } from "../src/operations";
+import { firstDifference } from "./differences";
+import type { Game, Step } from "./games";
+import { checkStart } from "./start";
+import { ExpectedTables } from "./tables";
+
+const judging = env as Bindings;
+const written = Object.keys(operations);
+const requested = judging.JUDGED_OPERATIONS ? judging.JUDGED_OPERATIONS.split(",") : written;
+const names = await (await judging.GAMES.fetch("http://games/")).json<string[]>();
+const chosen = judging.GAMES_TO_PLAY === "all" ? names : names.slice(0, Number(judging.GAMES_TO_PLAY));
+const database = env.DATABASE.getByName(DATABASE_NAME);
+const DRAWN_TABLES = ["brackets", "matches", "categories"];
+const judged = new Map<string, number>();
+
+const inStorage = <Result>(work: (storage: DurableObjectStorage) => Result) => runInDurableObject(database, (_, state) => work(state.storage));
+
+function withoutJsonPosition(body: unknown) {
+  const problems = (body as { detail?: unknown }).detail;
+  if (!Array.isArray(problems) || problems[0]?.type !== "json_invalid") return body;
+  return { detail: [{ ...problems[0], loc: ["body"], ctx: null }] };
+}
+
+async function send({ method, path, who, body, now }: Step) {
+  const headers = new Headers();
+  const credentials = await sentBy(who, now);
+  if (credentials) headers.set("Authorization", credentials);
+  if (body !== undefined) headers.set("Content-Type", "application/json");
+  return exports.default.fetch(new Request(`http://judge${path}`, { method, headers, body }));
+}
+
+async function judge(game: Game, step: Step, expected: ExpectedTables) {
+  const areaColumn = expected.columns.categories!.indexOf("area_id");
+  const areaBefore = new Map([...expected.rows.get("categories")!.values()].filter((row) => row[1] === game.tournament_id).map((row) => [row[0] as number, row[areaColumn] as number | null]));
+  const response = await send(step);
+  const text = await response.text();
+  if (response.status !== step.response.status) throw new Error(`se esperaba ${step.response.status} ${JSON.stringify(step.response.body).slice(0, 300)} y llegó ${response.status} ${text.slice(0, 300)}`);
+  const difference = firstDifference(withoutJsonPosition(step.response.body), withoutJsonPosition(JSON.parse(text)));
+  if (difference) throw new Error(difference);
+  if (response.status === 401 && response.headers.get("WWW-Authenticate") !== "Bearer") throw new Error("un 401 lleva la cabecera WWW-Authenticate: Bearer");
+  expected.apply(step.changes ?? {});
+  const drew = step.operation === "start_tournament" && step.response.status === 200;
+  await inStorage((storage) => {
+    const wrongRow = expected.firstDifference(storage.sql, drew ? DRAWN_TABLES : []);
+    if (wrongRow) throw new Error(wrongRow);
+    if (!drew) return;
+    checkStart(game, areaBefore, storage.sql, step.now);
+    expected.overwrite(storage);
+  });
+}
+
+async function play(name: string) {
+  const game = await (await judging.GAMES.fetch(`http://games/${name}`)).json<Game>();
+  const expected = new ExpectedTables(game);
+  await inStorage((storage) => expected.overwrite(storage));
+  for (const [position, step] of game.steps.entries()) {
+    vi.setSystemTime(new Date(step.now));
+    if (step.before) {
+      expected.apply(step.before);
+      await inStorage((storage) => storage.transactionSync(() => expected.write(storage.sql, step.before!)));
+    }
+    if (!requested.includes(step.operation)) {
+      if (!step.changes) continue;
+      expected.apply(step.changes);
+      await inStorage((storage) => storage.transactionSync(() => expected.write(storage.sql, step.changes!)));
+      continue;
+    }
+    try {
+      await judge(game, step, expected);
+    } catch (error) {
+      const request = `${step.method} ${step.path} ${step.body ?? ""} (${step.who ?? "sin token"})`;
+      throw new Error(`partida ${name}, paso ${position}, ${step.operation}\n  pedido: ${request}\n  ${(error as Error).message}`);
+    }
+    judged.set(step.operation, (judged.get(step.operation) ?? 0) + 1);
+  }
+}
+
+vi.useFakeTimers({ toFake: ["Date"] });
+
+test("lo que se juzga está escrito", () => {
+  expect(requested.filter((operation) => !written.includes(operation)), "faltan en src/operations/index.ts").toEqual([]);
+});
+
+test.runIf(requested.includes("start_tournament"))("el sorteo cambia de una vez a otra", async () => {
+  const game = await (await judging.GAMES.fetch(`http://games/${names[0]}`)).json<Game>();
+  const expected = new ExpectedTables(game);
+  const start = game.steps.find(({ operation, response }) => operation === "start_tournament" && response.status === 200)!;
+  for (const step of game.steps.slice(0, game.steps.indexOf(start) + 1)) if (step.before) expected.apply(step.before);
+  vi.setSystemTime(new Date(start.now));
+  const draws = new Set<string>();
+  for (let attempt = 0; attempt < 12; attempt++) {
+    await inStorage((storage) => expected.overwrite(storage));
+    expect((await send(start)).status).toBe(200);
+    draws.add(await inStorage((storage) => JSON.stringify(storage.sql.exec("SELECT athlete_red_id, athlete_blue_id FROM matches WHERE round_number = 1 ORDER BY id").toArray())));
+  }
+  expect(draws.size, "doce sorteos del mismo torneo salieron casi iguales").toBeGreaterThan(6);
+});
+
+for (const name of chosen) test(`partida ${name}`, () => play(name));
+
+afterAll(() => {
+  console.log(`Juez: ${chosen.length} partidas. Pasos iguales: ${JSON.stringify(Object.fromEntries(judged))}`);
+});

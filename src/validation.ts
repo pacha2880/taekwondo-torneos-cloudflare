@@ -1,0 +1,74 @@
+import type { Context } from "hono";
+import { type FieldProblem, Problem } from "./problems";
+
+const LEAST_INTEGER = -2147483648;
+const GREATEST_INTEGER = 2147483647;
+const WHOLE_NUMBER_AS_TEXT = /^[+-]?\d+(_\d+)*(\.0+)?$/;
+const JSON_CONTENT = /^application\/([\w.-]+\+)?json\b/i;
+const NOT_WHOLE = "Tiene que ser un número entero";
+
+class Refusal {
+  constructor(
+    readonly type: string,
+    readonly msg: string,
+    readonly ctx?: object,
+  ) {}
+}
+
+type Field = (input: unknown) => unknown;
+type Fields = Record<string, Field>;
+type Values<Checked extends Fields> = { [Name in keyof Checked]: Exclude<ReturnType<Checked[Name]>, Refusal> };
+
+function readWholeNumber(input: unknown) {
+  if (typeof input === "boolean") return Number(input);
+  if (typeof input === "number") return Number.isInteger(input) ? input : new Refusal("int_from_float", NOT_WHOLE);
+  if (typeof input !== "string") return new Refusal("int_type", NOT_WHOLE);
+  return WHOLE_NUMBER_AS_TEXT.test(input.trim()) ? Number(input.replaceAll("_", "")) : new Refusal("int_parsing", NOT_WHOLE);
+}
+
+export const integer =
+  (minimum = LEAST_INTEGER) =>
+  (input: unknown) => {
+    const number = readWholeNumber(input);
+    if (number instanceof Refusal) return number;
+    if (number > GREATEST_INTEGER) return new Refusal("less_than_equal", `Tiene que ser ${GREATEST_INTEGER} o menos`, { le: GREATEST_INTEGER });
+    if (number < minimum) return new Refusal("greater_than_equal", `Tiene que ser ${minimum} o más`, { ge: minimum });
+    return number;
+  };
+
+export async function readBody(http: Context): Promise<unknown> {
+  const text = await http.req.text();
+  if (text === "") return null;
+  if (!JSON_CONTENT.test(http.req.header("Content-Type") ?? "")) return text;
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    const position = Number(/position (\d+)/.exec((error as Error).message)?.[1] ?? text.length);
+    throw new Problem(422, [{ type: "json_invalid", loc: ["body", position], msg: "El cuerpo no es un JSON válido", input: {}, ctx: { error: "JSON mal formado" } }]);
+  }
+}
+
+export function validate<Path extends Fields, Body extends Fields = {}>(http: Context, path: Path, body?: { sent: unknown; fields: Body }) {
+  const problems: FieldProblem[] = [];
+  const values: Record<string, unknown> = {};
+
+  const check = (place: "path" | "body", name: string, field: Field, input: unknown) => {
+    const value = field(input);
+    if (value instanceof Refusal) problems.push({ ...value, loc: [place, name], input });
+    else values[name] = value;
+  };
+
+  const checkBody = (sent: unknown, fields: Body) => {
+    if (sent === null) return problems.push({ type: "missing", loc: ["body"], msg: "Falta el cuerpo de la petición", input: null });
+    if (typeof sent !== "object" || Array.isArray(sent)) return problems.push({ type: "model_attributes_type", loc: ["body"], msg: "Tiene que ser un objeto JSON", input: sent });
+    const received = new Map(Object.entries(sent));
+    for (const [name, field] of Object.entries(fields))
+      if (received.has(name)) check("body", name, field, received.get(name));
+      else problems.push({ type: "missing", loc: ["body", name], msg: "Falta este campo", input: sent });
+  };
+
+  for (const [name, field] of Object.entries(path)) check("path", name, field, http.req.param(name));
+  if (body) checkBody(body.sent, body.fields);
+  if (problems.length) throw new Problem(422, problems);
+  return values as Values<Path> & Values<Body>;
+}

@@ -1,0 +1,27 @@
+import { sign } from "hono/jwt";
+
+const EIGHT_HOURS = 8 * 3600;
+const FIVE_MINUTES = 5 * 60;
+const TEAM: Record<string, Record<string, unknown>> = {
+  table: {},
+  inspector: {},
+  weigher: {},
+  chief: {},
+  inactive_table: {},
+  unknown_user: {},
+  inspector_claiming_admin: { sub: "inspector", roles: ["admin"] },
+};
+
+export async function tokenOf(who: string, now: string, secretKey: string): Promise<string> {
+  if (who === "garbage") return "esto-no-es-un-token";
+  const issuedAt = Math.floor(Date.parse(now) / 1000);
+  const claims: Record<string, unknown> = { sub: "admin", iat: issuedAt, exp: issuedAt + EIGHT_HOURS };
+  if (who in TEAM) Object.assign(claims, { sub: who, team: true }, TEAM[who]);
+  if (who === "expired") claims.exp = issuedAt - FIVE_MINUTES;
+  if (who === "expired_20_seconds_ago") Object.assign(claims, { sub: "table", team: true, exp: issuedAt - 20 });
+  if (who === "expired_40_seconds_ago") claims.exp = issuedAt - 40;
+  if (who === "expired_with_foreign_signature") claims.exp = issuedAt - FIVE_MINUTES;
+  if (who === "issued_5_minutes_from_now") claims.iat = issuedAt + FIVE_MINUTES;
+  if (who === "without_expiry") delete claims.exp;
+  return sign(claims, who.endsWith("foreign_signature") ? "otra-clave-que-no-es-la-del-servidor-123" : secretKey, "HS256");
+}

@@ -1,0 +1,28 @@
+{
+  "name": "taekwondo-torneos-cloudflare",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "types": "wrangler types && tsc --noEmit",
+    "docs": "node scripts/docs.mjs",
+    "test": "vitest run --dir test",
+    "cases": "node scripts/verify.mjs cases",
+    "judge": "node scripts/verify.mjs judge",
+    "contract": "node scripts/contract.mjs",
+    "check": "npm run docs && npm run types && npm test && npm run cases && npm run judge"
+  },
+  "dependencies": {
+    "hono": "^5.0.6"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

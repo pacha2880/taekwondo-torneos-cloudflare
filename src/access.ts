@@ -1,0 +1,58 @@
+import { verify } from "hono/jwt";
+import type { Call } from "./api";
+import { Problem } from "./problems";
+
+export type Role = "ADMIN" | "CONTROL_TABLE" | "INSPECTOR" | "WEIGH_IN" | "AWARDS";
+export type Requester = { username: string; roles: Role[] };
+
+const ACCEPTED_CLOCK_DIFFERENCE_SECONDS = 30;
+
+const invalidToken = () => new Problem(401, "Token inválido");
+
+const isAdministrator = ({ roles }: Requester) => roles.includes("ADMIN");
+
+function readSentToken({ http }: Call) {
+  const bearer = /^bearer(?: +(.*))?$/i.exec(http.req.header("Authorization") ?? "");
+  return bearer && (bearer[1] ?? "");
+}
+
+async function readSignedClaims(token: string, secretKey: string) {
+  try {
+    return await verify(token, secretKey, { alg: "HS256", exp: false, iat: false, nbf: false });
+  } catch (error) {
+    if (error instanceof Error && error.name.startsWith("Jwt")) throw invalidToken();
+    throw error;
+  }
+}
+
+async function readIdentity(token: string, secretKey: string) {
+  const { sub, exp, iat, team } = await readSignedClaims(token, secretKey);
+  const now = Date.now() / 1000;
+  if (typeof sub !== "string" || typeof exp !== "number") throw invalidToken();
+  if (typeof iat === "number" && iat > now + ACCEPTED_CLOCK_DIFFERENCE_SECONDS) throw invalidToken();
+  if (exp <= now - ACCEPTED_CLOCK_DIFFERENCE_SECONDS) throw new Problem(401, "El token venció; inicia sesión de nuevo");
+  return { username: sub, isFromTeam: team === true };
+}
+
+async function identify(token: string, { storage: { sql }, env }: Call): Promise<Requester> {
+  const { username, isFromTeam } = await readIdentity(token, env.SECRET_KEY);
+  if (!isFromTeam && username === env.ADMIN_USERNAME) return { username, roles: ["ADMIN"] };
+  const user = sql.exec<{ id: number }>("SELECT id FROM team_users WHERE username = ? AND is_active = 1", username).toArray()[0];
+  if (!user) throw invalidToken();
+  const roles = sql.exec<{ role: Role }>("SELECT role FROM team_user_roles WHERE user_id = ?", user.id).toArray();
+  return { username, roles: roles.map(({ role }) => role) };
+}
+
+export async function identifyIfTokenSent(call: Call): Promise<Requester | null> {
+  const token = readSentToken(call);
+  return token === null ? null : identify(token, call);
+}
+
+export async function requireRole(call: Call, role: Role): Promise<Requester> {
+  const requester = await identifyIfTokenSent(call);
+  if (!requester) throw new Problem(401, "No autenticado: falta el token de acceso");
+  if (!requester.roles.includes(role) && !isAdministrator(requester)) throw new Problem(403, "No tienes permiso para esta acción");
+  return requester;
+}
+
+export const canSeeTournament = (status: string, requester: Requester | null) => status !== "DRAFT" || (requester !== null && isAdministrator(requester));
