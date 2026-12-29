@@ -1,12 +1,13 @@
-import { type Case, athlete, detail, forfeit, fourFighters, loadRound, podiums, points, ranking, scene, seeBracket, start, twoFighters, withTournament } from "./scene.ts";
+import { type Case, athlete, detail, forfeit, fourFighters, loadRound, podiums, points, ranking, registration, scene, seeBracket, start, twoFighters, withTournament } from "./scene.ts";
 
 const MISSING = detail("No autenticado: falta el token de acceso");
 const INVALID = detail("Token inválido");
 const FORBIDDEN = detail("No tienes permiso para esta acción");
 const CHALLENGE = { "WWW-Authenticate": "Bearer" };
-const PRIVATE = ["7654321", "2013-03-07", "41.37", "163"];
+const PRIVATE = ["7654321", "2013-03-07", "41.37", "163", "42.19", "40.83"];
 const withPrivateData = fourFighters(points(1), points(3), points(3), {
   athletes: [1, 2, 3, 4].map((id) => ({ ...athlete(id, 1), ci: `7654321-${id}`, birth_date: "2013-03-07", weight_kg: 41.37, height_cm: 163 })),
+  registrations: [1, 2, 3, 4].map((id) => registration(id, { first_weight_kg: 42.19, second_weight_kg: 40.83 })),
 });
 const tableNamedAdmin = twoFighters({}, { team_users: [{ id: 1, username: "admin", password_hash: "no-se-usa", is_active: 1 }], team_user_roles: [{ user_id: 1, role: "CONTROL_TABLE" }] });
 const draft = withTournament({ status: "DRAFT" }, scene());
