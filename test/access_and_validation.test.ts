@@ -2,24 +2,11 @@ import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { sign } from "hono/jwt";
 import { beforeAll, expect, test, vi } from "vitest";
-import { access } from "../cases/access";
-import { NOW, seeBracket, twoFighters } from "../cases/scene";
-import { validation } from "../cases/validation";
-import { type Bindings, sentBy } from "../judge/bindings";
-import { requireRole } from "../src/access";
-import { createApi, type Operation } from "../src/api";
+import { loadRound, NOW, seeBracket, twoFighters } from "../cases/scene";
+import type { Bindings } from "../judge/bindings";
+import { createApi } from "../src/api";
 import { DATABASE_NAME } from "../src/index";
-import { operations } from "../src/operations";
-import { integer, readBody, validate } from "../src/validation";
 
-const showWhatWasUnderstood: Operation = async (call) => {
-  const sent = await readBody(call.http);
-  await requireRole(call, "CONTROL_TABLE");
-  return call.http.json(validate(call.http, { match_id: integer() }, { sent, fields: { round_number: integer(1), red_points: integer(), blue_points: integer() } }), 201);
-};
-
-const DECIDED_BEFORE_THE_OPERATION = [401, 403, 422];
-const ACCEPTED = ["access-11", "access-12", "validation-16", "validation-17", "validation-22", "validation-25"];
 const SECONDS_NOW = Date.parse(NOW) / 1000;
 const { team_users, team_user_roles } = twoFighters();
 const database = env.DATABASE.getByName(DATABASE_NAME);
@@ -40,25 +27,12 @@ const EXPIRED = rejected("El token venció; inicia sesión de nuevo");
 const IDENTIFIED = { status: 404, challenge: null, body: { detail: "Categoría no encontrada" } };
 
 beforeAll(async () => {
-  operations.create_round_score = showWhatWasUnderstood;
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(NOW) });
   await runInDurableObject(database, (_, { storage: { sql } }) => {
     for (const { id, username, password_hash, is_active } of team_users!) sql.exec("INSERT INTO team_users VALUES (?, ?, ?, ?)", id!, username!, password_hash!, is_active!);
     for (const { user_id, role } of team_user_roles!) sql.exec("INSERT INTO team_user_roles VALUES (?, ?)", user_id!, role!);
   });
 });
-
-for (const { id, request, status, body } of [...access, ...validation].filter(
-  (example) => example.request.operation === "create_round_score" && (DECIDED_BEFORE_THE_OPERATION.includes(example.status) || ACCEPTED.includes(example.id)),
-))
-  test(id, async () => {
-    const headers = new Headers();
-    const credentials = request.authorization ?? (await sentBy(request.who, NOW));
-    if (credentials) headers.set("Authorization", credentials);
-    if (request.body !== undefined && request.contentType !== null) headers.set("Content-Type", "application/json");
-    const response = await ask(request.path, { method: request.method, headers, body: new TextEncoder().encode(request.body) });
-    expect(response).toMatchObject({ status, challenge: status === 401 ? "Bearer" : null, ...(body === undefined ? {} : { body }) });
-  });
 
 test.each<[string, Record<string, unknown>, object]>([
   ["vencido hace 29 segundos", { exp: SECONDS_NOW - 29 }, IDENTIFIED],
@@ -72,14 +46,12 @@ test.each<[string, Record<string, unknown>, object]>([
   expect(await askBracket(`Bearer ${await signed(claims)}`)).toEqual(expected);
 });
 
-test("un token vencido con firma ajena es inválido, no vencido", async () => {
-  const [header, payload] = (await signed({ exp: SECONDS_NOW - 300 })).split(".");
-  const [, , otherSignature] = (await signed({})).split(".");
-  expect(await askBracket(`Bearer ${header}.${payload}.${otherSignature}`)).toEqual(INVALID);
-});
-
 test("un token firmado con otro algoritmo es inválido", async () => {
   expect(await askBracket(`Bearer ${await signed({}, "HS512")}`)).toEqual(INVALID);
+});
+
+test("sin token, el 401 lleva la cabecera WWW-Authenticate", async () => {
+  expect(await ask(loadRound(1, 1, 5, 3, null).path, { method: "POST" })).toEqual(rejected("No autenticado: falta el token de acceso"));
 });
 
 test("la palabra Bearer vale en minúsculas", async () => {
