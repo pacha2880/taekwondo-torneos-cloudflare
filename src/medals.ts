@@ -1,5 +1,6 @@
 import { categoryName } from "./category_name";
 import { isDisqualifiedInSql } from "./disqualification";
+import { IS_FESTIVAL_IN_SQL } from "./festival";
 
 type AwardedCategory = {
   id: number;
@@ -77,7 +78,7 @@ export function findMedals(sql: SqlStorage, tournamentId: number) {
       FROM categories
       JOIN age_divisions ON age_divisions.id = age_division_id
       LEFT JOIN grade_groups ON grade_groups.id = grade_group_id
-      WHERE categories.tournament_id = ? AND age_divisions.position <> 0
+      WHERE categories.tournament_id = ? AND NOT (${IS_FESTIVAL_IN_SQL})
       ORDER BY categories.id`,
       tournamentId,
     )
@@ -112,5 +113,5 @@ export function findMedals(sql: SqlStorage, tournamentId: number) {
     const bracket = matchesByCategory.get(category.id);
     return bracket ? medalsOfBracket(bracket) : medalsWithoutBracket(enrolled);
   };
-  return categories.map((category) => ({ category_id: category.id, category_name: categoryName(category), ...medalsOf(category) }));
+  return categories.map((category) => ({ category_id: category.id, category_name: categoryName(category), has_bracket: matchesByCategory.has(category.id), ...medalsOf(category) }));
 }
