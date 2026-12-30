@@ -1,6 +1,6 @@
 import { Problem } from "./problems";
 
-const HAS_ROUNDS_IN_SQL = "EXISTS (SELECT 1 FROM round_scores WHERE match_id = matches.id)";
+export const HAS_ROUNDS_IN_SQL = "EXISTS (SELECT 1 FROM round_scores WHERE match_id = matches.id)";
 const IS_WAITING_IN_SQL = `matches.status = 'PENDING' AND NOT ${HAS_ROUNDS_IN_SQL}`;
 export const IS_IN_COMBAT_IN_SQL = `matches.status = 'PENDING' AND ${HAS_ROUNDS_IN_SQL}`;
 

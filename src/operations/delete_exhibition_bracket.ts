@@ -1,6 +1,6 @@
 import { requireRole } from "../access";
 import type { Operation } from "../api";
-import { renumberQueue } from "../area_queues";
+import { HAS_ROUNDS_IN_SQL, renumberQueue } from "../area_queues";
 import { findExhibition, requireTournamentThatExhibits } from "../exhibitions";
 import { Problem } from "../problems";
 import { integer, validate } from "../validation";
@@ -8,11 +8,10 @@ import { integer, validate } from "../validation";
 type MatchToDelete = { area_id: number | null; has_rounds: number };
 
 const findMatches = (sql: SqlStorage, bracketId: number) =>
-  sql.exec<MatchToDelete>("SELECT area_id, EXISTS (SELECT 1 FROM round_scores WHERE match_id = matches.id) AS has_rounds FROM matches WHERE bracket_id = ?", bracketId).toArray();
+  sql.exec<MatchToDelete>(`SELECT area_id, ${HAS_ROUNDS_IN_SQL} AS has_rounds FROM matches WHERE bracket_id = ?`, bracketId).toArray();
 
 function deleteBracket(sql: SqlStorage, bracketId: number) {
   sql.exec("DELETE FROM match_corrections WHERE match_id IN (SELECT id FROM matches WHERE bracket_id = ?)", bracketId);
-  sql.exec("UPDATE matches SET next_match_id = NULL WHERE bracket_id = ?", bracketId);
   sql.exec("DELETE FROM matches WHERE bracket_id = ?", bracketId);
   sql.exec("DELETE FROM brackets WHERE id = ?", bracketId);
 }
