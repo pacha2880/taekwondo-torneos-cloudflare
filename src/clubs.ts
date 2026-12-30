@@ -11,6 +11,6 @@ export function findClub(sql: SqlStorage, clubId: number) {
   return club;
 }
 
-export function requireFreeClubName(sql: SqlStorage, name: string) {
-  if (sql.exec("SELECT id FROM clubs WHERE name = ?", name).toArray().length) throw new Problem(409, "Ya existe un club con ese nombre");
+export function requireFreeClubName(sql: SqlStorage, name: string, ownId: number | null = null) {
+  if (sql.exec("SELECT id FROM clubs WHERE name = ? AND id IS NOT ?", name, ownId).toArray().length) throw new Problem(409, "Ya existe un club con ese nombre");
 }
