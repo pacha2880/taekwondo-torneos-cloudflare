@@ -34,6 +34,7 @@ import { undo_forfeit } from "./undo_forfeit";
 import { update_athlete } from "./update_athlete";
 import { update_category_structure } from "./update_category_structure";
 import { update_club } from "./update_club";
+import { update_registration_category } from "./update_registration_category";
 import { update_team_user } from "./update_team_user";
 import { update_tournament } from "./update_tournament";
 
@@ -73,6 +74,7 @@ export const operations: Record<string, Operation | undefined> = {
   update_athlete,
   update_category_structure,
   update_club,
+  update_registration_category,
   update_team_user,
   update_tournament,
 };
