@@ -159,6 +159,11 @@ export const orNull = <Value>(field: (input: unknown) => Value) => (input: unkno
 
 export const optionalOrNull = <Value>(field: (input: unknown) => Value) => optional(orNull(field), undefined);
 
+export function requireFilled(changes: Record<string, unknown>, namesThatCanBeEmpty: string[] = []) {
+  const emptied = Object.entries(changes).filter(([name, value]) => value === null && !namesThatCanBeEmpty.includes(name));
+  if (emptied.length) throw new Problem(422, `Estos campos no pueden quedar vacíos: ${emptied.map(([name]) => name).join(", ")}`);
+}
+
 export const decodeKeepingFirstMark = (bytes: ArrayBuffer) => new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes);
 
 export async function readBody(http: Context): Promise<unknown> {
