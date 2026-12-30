@@ -38,8 +38,8 @@ export const STATUSES_THAT_ADMIT_CHANGES_OF_A_FAMILY = ["REGISTRATION_OPEN"];
 
 export const INITIAL_WEIGH_IN_STATUS_IN_SQL = `iif(discipline = 'POOMSAE' OR ${IS_FESTIVAL_IN_SQL}, 'NOT_REQUIRED', 'PENDING')`;
 
-export function requireOpenRegistrations(tournament: Pick<StoredTournament, "status" | "registration_deadline">) {
-  if (!STATUSES_THAT_ADMIT_CHANGES.includes(currentStatus(tournament))) throw new Problem(409, "Las inscripciones no están abiertas");
+export function requireOpenRegistrations(tournament: Pick<StoredTournament, "status" | "registration_deadline">, statusesThatAdmitChanges = STATUSES_THAT_ADMIT_CHANGES) {
+  if (!statusesThatAdmitChanges.includes(currentStatus(tournament))) throw new Problem(409, "Las inscripciones no están abiertas");
 }
 
 export function findRegistration(sql: SqlStorage, registrationId: number) {
