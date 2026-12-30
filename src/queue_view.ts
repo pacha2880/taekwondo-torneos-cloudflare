@@ -1,5 +1,6 @@
 import type { findArea } from "./areas";
 import { categoryName } from "./category_name";
+import { ROUNDS_TO_WIN_IN_SQL } from "./match_progress";
 import { showMatchesWithPlace } from "./match_view";
 import { shownTime, storedMinutesAfter } from "./stored_values";
 
@@ -23,7 +24,7 @@ const listOf = (ids: (number | null)[]) => JSON.stringify([...new Set(ids)]);
 function readBrackets(sql: SqlStorage, bracketIds: number[]) {
   const brackets = sql
     .exec<StoredBracket>(
-      `SELECT brackets.id, category_id, brackets.name, size, coalesce(rounds_to_win, 2) AS rounds_to_win, discipline, grade_groups.name AS grade_group_name, age_label, gender, weight_label
+      `SELECT brackets.id, category_id, brackets.name, size, ${ROUNDS_TO_WIN_IN_SQL} AS rounds_to_win, discipline, grade_groups.name AS grade_group_name, age_label, gender, weight_label
       FROM brackets
       LEFT JOIN categories ON categories.id = category_id
       LEFT JOIN grade_groups ON grade_groups.id = grade_group_id

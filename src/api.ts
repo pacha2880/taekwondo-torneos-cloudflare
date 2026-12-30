@@ -15,7 +15,9 @@ export function createApi(storage: DurableObjectStorage, env: Env, finishAfterRe
   const api = new Hono<{ Variables: { operation: string } }>();
   for (const { operation, method, path } of routes) {
     const implementation = operations[operation];
-    api.on(method, honoPath(path), (http) => {
+    api.on(method, honoPath(path), (http, next) => {
+      const isHeadServedAsGet = http.req.method !== method;
+      if (isHeadServedAsGet) return next();
       http.set("operation", operation);
       return implementation ? implementation({ http, storage, env }) : http.json({ detail: "Esta operación todavía no está disponible" }, 501);
     });
