@@ -30,7 +30,7 @@ Y `npm run contract -- send_test_alert`.
 
 ## Listo cuando
 
-- `npm run cases -- send_test_alert list_clubs get_club list_athletes` pasa: los casos de un 500 hacen fallar esas operaciones. En rojo ya pasan dos, alert-10 y alert-14: cuidan lo que hoy está bien.
+- `npm run cases -- send_test_alert list_clubs get_club list_athletes` pasa: los casos de un 500 hacen fallar esas operaciones. En rojo ya pasan tres, alert-10, alert-14 y alert-18: cuidan lo que hoy está bien.
 - En `test/` está probado que un servicio que no contesta se abandona a los 10 segundos, sin que la prueba los espere.
 - `npm run judge -- list_clubs get_club list_athletes` pasa. `send_test_alert` no tiene partidas: el juez no la prueba y no hace falta que sume pasos.
 
