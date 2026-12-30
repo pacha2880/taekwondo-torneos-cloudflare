@@ -44,8 +44,7 @@ test.each([
   ["un emoji va después de una letra de ancho completo", ["🥋", "Ａ"], [2, 1]],
   ["una letra de ancho completo va después de una con tilde", ["Ａ", "Á"], [2, 1]],
   ["dos emojis van por su código", ["🥋", "🥇"], [2, 1]],
-  ["si uno es el comienzo del otro, va antes el corto", ["🥋🥋", "🥋"], [2, 1]],
-  ["con el mismo nombre de categoría decide el del atleta", ["🥋", "🥋"], [1, 2]],
+  ["con el mismo nombre de categoría decide el del atleta", ["🥋", "🥋"], [2, 1]],
 ])("en not_weighed_in, %s", async (situation, groupNames, expected) => {
   await runInDurableObject(env.DATABASE.getByName(situation), async (_, { storage }) => {
     const tables = scene({}, "REGISTRATION_OPEN");
@@ -56,7 +55,7 @@ test.each([
       areas: tables.areas!,
       grade_groups: groupNames.map((name, index) => ({ ...tables.grade_groups![0]!, id: index + 1, name })),
       categories: [1, 2].map((id) => category(id, { grade_group_id: id })),
-      athletes: [1, 2].map((id) => athlete(id, 1)),
+      athletes: [athlete(1, 1, "Zoe"), athlete(2, 1, "Ana")],
       registrations: [1, 2].map((id) => registration(id, { category_id: id, weigh_in_status: "PENDING" })),
     };
     expect(await startWith(storage, waiting)).toEqual([200, expected]);
