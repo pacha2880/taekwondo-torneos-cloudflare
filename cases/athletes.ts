@@ -145,6 +145,7 @@ const seeing: Case[] = [
   hidden("athlete-06", seeAthlete(1, "weigher"), weigherScene),
   hidden("athlete-07", seeAthlete(99, "table")),
   { id: "athlete-08", scene: secretScene, request: seeAthlete(1, "chief"), status: 200, body: SECRET_SHOWN },
+  { id: "athlete-09", scene: scene({ athletes: [athlete(1, 3)] }), request: seeAthlete(), status: 200, body: { id: 1, club_id: 3, club: { id: 3, name: "aguila" } } },
 ];
 
 const group = (id: number, position: number, from_grade: string): Row => ({ id, tournament_id: 1, position, name: `Grupo ${id}`, from_grade, poomsae_min_gold: null, poomsae_min_silver: null, poomsae_min_bronze: null });
