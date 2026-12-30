@@ -20,10 +20,15 @@ export class LiveMessages {
   #taken = 0;
   #reader: ReadableStreamDefaultReader<Uint8Array>;
   #arrived = () => {};
+  #isStopped = false;
+  #failure: unknown = null;
 
   constructor(response: Response) {
     this.#reader = response.body!.getReader();
-    void this.#read();
+    this.#read().catch((error: unknown) => {
+      if (!this.#isStopped) this.#failure = error;
+      this.#arrived();
+    });
   }
 
   async #read() {
@@ -39,6 +44,11 @@ export class LiveMessages {
   #complete = () => this.text.split("\n\n").slice(0, -1);
 
   async #waitFor(isReady: () => boolean, milliseconds: number) {
+    await this.#waitUntilReady(() => this.#failure !== null || isReady(), milliseconds);
+    if (this.#failure) throw new Error(`el stream se cortó: ${this.#failure}`);
+  }
+
+  async #waitUntilReady(isReady: () => boolean, milliseconds: number) {
     if (isReady()) return;
     await new Promise<void>((resolve) => {
       const limit = realSetTimeout(resolve, milliseconds);
@@ -66,7 +76,10 @@ export class LiveMessages {
 
   waitUntilClosed = () => this.#waitFor(() => this.isClosed, LONGEST_WAIT_MILLISECONDS);
 
-  stop = () => this.#reader.cancel();
+  stop() {
+    this.#isStopped = true;
+    return this.#reader.cancel();
+  }
 }
 
 export class WatchedStream {

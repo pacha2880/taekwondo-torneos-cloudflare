@@ -9,7 +9,7 @@ Las 84 operaciones que quedan después del piloto, en el orden en que se hacen. 
 | 3. Clubes y atletas | `list_clubs`, `create_club`, `get_club`, `update_club`, `create_athlete`, `list_athletes`, `get_athlete`, `update_athlete`, `list_eligible_categories` | preparado |
 | 4. Inscripción y pesaje | `create_registration`, `list_registrations`, `update_registration_category`, `delete_registration`, `record_weigh_in`, `clear_weigh_in`, `allow_second_weigh_in`, `disqualify_for_weight` | preparado |
 | 5. Áreas y colas | `list_areas`, `create_area`, `update_area`, `delete_area`, `assign_areas_to_categories`, `get_area_queue`, `reorder_area_queue`, `move_match_to_area` | preparado |
-| 6. Llamado y pantalla en vivo | `get_match`, `call_match_to_inspection`, `undo_match_call`, `set_match_inspection`, `get_live_board`, `stream_live_board`, `list_athlete_matches`, `list_club_matches` | sin preparar |
+| 6. Llamado y pantalla en vivo | `get_match`, `call_match_to_inspection`, `undo_match_call`, `set_match_inspection`, `get_live_board`, `stream_live_board`, `list_athlete_matches`, `list_club_matches` | preparado |
 | 7. Correcciones y exhibición | `create_match_correction`, `list_match_corrections`, `list_exhibition_candidates`, `create_exhibition_bracket`, `list_exhibition_brackets`, `get_exhibition_bracket`, `delete_exhibition_bracket` | sin preparar |
 | 8. Poomsae y premiación | `record_score`, `mark_absence`, `clear_absence`, `create_poomsae_score_correction`, `list_poomsae_score_corrections`, `get_poomsae_ranking`, `list_awards`, `mark_award_delivered`, `unmark_award_delivered`, `get_scoresheet` | sin preparar |
 | 9. Cierre y correos | `finish_tournament`, `list_outbox`, `retry_outbox` | sin preparar |
@@ -67,7 +67,8 @@ Mientras calcula, el objeto no atiende otra cosa: unos 5 inicios de sesión por 
 
 Medido el 2026-12-30 con Workers de prueba en la cuenta pacha2881, ya borrados: 6 áreas, 200 combates pendientes y 600 conexiones a la vez, todas desde una computadora. Entraron las 600 sin errores. Un aviso chico tardó 0,6 s en llegar a la mitad y 2,6 s a la última; con el área entera, 29 KB, de 2 a 4 s y 9 s, en buena parte por la bajada de esa computadora. Cada cambio usó 11 ms de procesador.
 
-- **Filas: rehacer solo el área que cambió.** Lee unas 390; la pantalla entera, 2.205. Con 1.200 cambios en el día son 9 % del cupo contra 53 %. Es el peor caso, y con el 39,3 % de `QUOTA.md` queda en 48 %: hay que medirlo en el ensayo. Quien se conecta no lee filas si la pantalla ya está en memoria.
+- **Filas: volver a leer solo la llave que cambió.** En el ensayo, los 1.200 cambios de un día leyeron 2,5 % del cupo: unas 118 filas cada uno, contra unas 390 si se rehace el área y 2.300 a 4.200 la pantalla entera. El detalle está en `QUOTA.md`. Quien se conecta no lee filas si la pantalla ya está en memoria.
+- **Un cambio que no dice qué llave tocó obliga a leer todo de nuevo.** Es lo correcto, pero caro: el grupo 7 tiene que decir la llave al corregir un combate, y el grupo 8, que cargar una nota de poomsae o entregar un premio no cambia la pantalla.
 - **Pedidos:** 600 personas durante 10 horas, reconectando cada 30 minutos, son 12.000: 12 % del cupo. Un aviso no gasta pedidos.
 - **Duración:** se cobra por el objeto despierto, no por persona. `QUOTA.md` ya cuenta las 10 horas.
 - **Al publicar con gente mirando, el objeto sigue 5 minutos con el código viejo.** El CI espera 30 segundos: saldría en rojo. La tarea de `stream_live_board` tiene que sumar `"code_update_strategy": { "mode": "immediate" }` dentro de `durable_objects`, en `wrangler.jsonc`. Probado: corta a todos, y a los 5 segundos responde el código nuevo ([documentación](https://developers.cloudflare.com/durable-objects/deployments/durable-objects-code-updates/)).
