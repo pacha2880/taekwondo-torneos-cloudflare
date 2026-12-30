@@ -10,7 +10,7 @@ El administrador crea un torneo, que nace con dos áreas, la estructura inicial 
 
 Qué categorías corresponden a una estructura, y guardar los límites, lo va a usar también `update_category_structure`: escríbelo en `src/category_structure.ts`, a partir de los grupos, las divisiones y los límites guardados. Aquí solo se crean; borrar y actualizar llega con la 29.
 
-De `rules/dates_and_numbers.md` hacen falta «Texto libre», «Fecha», «Hora con zona» y «Número como instante».
+De `rules/dates_and_numbers.md` hacen falta «Fecha», lo que dice «Hora con zona» de cómo se escribe, y «Número como instante».
 
 Tres cosas que no se ven en los casos:
 
