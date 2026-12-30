@@ -1,7 +1,8 @@
-import { findAthlete, showAthletes } from "./athletes";
-import { showCategoriesWithIds } from "./category_view";
+import { ATHLETE_COLUMNS, showAthletes, type StoredAthlete } from "./athletes";
+import { CATEGORY_COLUMNS, type ListedCategory, showCategories } from "./category_view";
 import { IS_FESTIVAL_IN_SQL } from "./festival";
 import { Problem } from "./problems";
+import { whereAll } from "./sql_filters";
 import { shownOption } from "./stored_values";
 import { currentStatus, type StoredTournament } from "./tournament";
 
@@ -52,18 +53,42 @@ export function findRegistration(sql: SqlStorage, registrationId: number) {
   return registration;
 }
 
-export function showRegistration(sql: SqlStorage, registrationId: number) {
-  const registration = sql
-    .exec<StoredRegistration>(
-      "SELECT id, athlete_id, category_id, weigh_in_status, poomsae_absence, first_weight_kg, second_weight_kg, registered_by_account_id FROM registrations WHERE id = ?",
-      registrationId,
+function markThoseWithBracket(sql: SqlStorage, categories: Omit<ListedCategory, "has_bracket">[]) {
+  const ids = JSON.stringify([...new Set(categories.map(({ id }) => id))]);
+  const brackets = sql.exec<{ category_id: number }>("SELECT category_id FROM brackets WHERE category_id IN (SELECT value FROM json_each(?))", ids).toArray();
+  const idsWithBracket = new Set(brackets.map(({ category_id }) => category_id));
+  return categories.map((category) => ({ ...category, has_bracket: Number(idsWithBracket.has(category.id)) }));
+}
+
+const jsonObjectOf = (table: string, columns: string[]) => `json_object(${columns.map((column) => `'${column}', ${table}.${column}`).join(", ")})`;
+
+export function showRegistrations(sql: SqlStorage, { id, category_id, tournament_id }: { id?: number; category_id?: number; tournament_id?: number }) {
+  const { where, values } = whereAll([
+    { condition: "registrations.id = ?", value: id },
+    { condition: "categories.id = ?", value: category_id },
+    { condition: "categories.tournament_id = ?", value: tournament_id },
+  ]);
+  const registrations = sql
+    .exec<StoredRegistration & { athlete: string; category: string }>(
+      `SELECT registrations.id, athlete_id, category_id, weigh_in_status, poomsae_absence, first_weight_kg, second_weight_kg, registered_by_account_id,
+        ${jsonObjectOf("athletes", ATHLETE_COLUMNS)} AS athlete, ${jsonObjectOf("categories", [...CATEGORY_COLUMNS, "age_division_id"])} AS category
+      FROM registrations
+      JOIN categories ON categories.id = category_id
+      JOIN athletes ON athletes.id = athlete_id
+      ${where}`,
+      ...values,
     )
-    .one();
-  return {
+    .toArray()
+    .sort((one, other) => one.id - other.id);
+  const athletes = showAthletes(sql, registrations.map(({ athlete }) => JSON.parse(athlete) as StoredAthlete));
+  const categories = showCategories(sql, markThoseWithBracket(sql, registrations.map(({ category }) => JSON.parse(category))));
+  return registrations.map((registration, position) => ({
     ...registration,
-    athlete: showAthletes(sql, [findAthlete(sql, registration.athlete_id)])[0]!,
-    category: showCategoriesWithIds(sql, [registration.category_id])[0]!,
+    athlete: athletes[position]!,
+    category: categories[position]!,
     weigh_in_status: shownOption(registration.weigh_in_status),
     poomsae_absence: registration.poomsae_absence && shownOption(registration.poomsae_absence),
-  };
+  }));
 }
+
+export const showRegistration = (sql: SqlStorage, id: number) => showRegistrations(sql, { id })[0]!;
