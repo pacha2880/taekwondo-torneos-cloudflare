@@ -1,4 +1,7 @@
+import { canSeeTournament, type Requester } from "./access";
+import { BRACKET_COLUMNS, type StoredBracket } from "./bracket_view";
 import { findMedalists, findMedals } from "./medals";
+import { Problem } from "./problems";
 
 type FirstRoundMatch = { athlete_red_id: number | null; athlete_blue_id: number | null };
 
@@ -21,4 +24,15 @@ export function findCandidates(sql: SqlStorage, tournamentId: number) {
     ...category,
     exhibition_brackets: firstRounds.filter(({ athlete_red_id, athlete_blue_id }) => athlete_red_id === athleteId || athlete_blue_id === athleteId).length,
   }));
+}
+
+export function findExhibition(sql: SqlStorage, bracketId: number, requester: Requester | null) {
+  const found = sql
+    .exec<StoredBracket & { status: string }>(
+      `SELECT ${BRACKET_COLUMNS}, status FROM brackets JOIN tournaments ON tournaments.id = tournament_id WHERE category_id IS NULL AND brackets.id = ?`,
+      bracketId,
+    )
+    .toArray()[0];
+  if (!found || !canSeeTournament(found.status, requester)) throw new Problem(404, "Llave de exhibición no encontrada");
+  return found;
 }
