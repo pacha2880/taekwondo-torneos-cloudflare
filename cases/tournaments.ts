@@ -164,6 +164,7 @@ const editing: Case[] = [
   { id: "edit-43", scene: draft, request: editTournament({ name: "Copa Nueva" }, null), status: 401, body: MISSING_TOKEN, headers: CHALLENGE },
   { id: "edit-44", scene: draft, request: editTournament({ name: "Copa Nueva", registration_deadline: "2026-11-08T14:00:00Z" }), status: 422, body: DEADLINE_IS_PAST, after: untouched({ name: "Copa 1", registration_deadline: null }) },
   { id: "edit-45", scene: one("DRAFT", { matches_start_at: "2026-12-20 13:00:00.000000" }), request: editTournament({ registration_deadline: "2026-12-10T00:00:00Z" }), status: 200, body: { matches_start_at: "2026-12-20T13:00:00Z" }, after: untouched({ matches_start_at: "2026-12-20 13:00:00.000000", registration_deadline: "2026-12-10 00:00:00.000000" }) },
+  { id: "edit-46", scene: one("DRAFT", { registration_deadline: "2026-12-25 00:00:00.000000" }), request: editTournament({ name: "Copa Nueva" }), status: 200, body: { name: "Copa Nueva", registration_deadline: "2026-12-25T00:00:00Z" } },
 ];
 
 const NOT_DRAFT = detail("Solo se pueden abrir las inscripciones de un torneo en preparación");

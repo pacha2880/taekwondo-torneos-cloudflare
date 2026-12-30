@@ -7,7 +7,7 @@ Amplía `rules/validation.md`: el orden de las comprobaciones y la forma del 422
 Los casos con ★ no coinciden con la API anterior a propósito, y las partidas grabadas no los muestran.
 
 - Una hora que en UTC cae fuera de los años 1 a 9999 daba un error 500. Ahora es un 422.
-- Un `id` o una edad de la estructura fuera de los límites de todo entero es un 422 de formato, como en el resto de la API (`replace-61` y `replace-62` de `rules/structure.md`).
+- Un `id` o una edad de la estructura fuera de los límites de todo entero es un 422 de formato, como en el resto de la API (`replace-61` y `replace-62` de `rules/structure_update.md`).
 - El nombre de una división de peso muestra el límite entero, también desde 100000 (`replace-63`).
 
 ## Texto libre

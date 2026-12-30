@@ -40,6 +40,14 @@ El torneo medido tiene 40 llaves de 2, 3, 5, 8 y 12 inscritos (240 personas), 30
 - Cada teléfono lee unas 1.226 filas en el día. Con estos supuestos, el 50 % se pasa con unos 1.035 teléfonos y el cupo entero con unos 3.070.
 - Inscribir a los 300 y armar el torneo escribe 2.644 filas más. Aun si fuera el mismo día, las escritas quedan en 7,9 %.
 
+## Ver las categorías
+
+`list_categories` todavía no está en la tabla: se escribe en la tarea 23. En el ensayo del grupo 2 (2026-12-30), con un torneo de 242 categorías y 60 llaves, leyó 785 filas por pedido uniendo las tablas y 313 leyéndolas aparte; la tarea pide 320 o menos.
+
+- Cada 1.000 pedidos de 313 filas suman 6,3 % al cupo. Desde el 39,3 % de hoy, el 50 % se pasa con unos 1.700 pedidos en un día: menos de tres por cada uno de los 600 teléfonos.
+- Cuántas veces la pide cada teléfono depende de la aplicación, y no se supuso ningún número. Si son más, hay que guardarla ya calculada, como los podios.
+- Las demás del grupo pesan poco: un torneo lee 1 fila; una categoría, 7; sus inscritos, 23 con 5 personas; la estructura, 145. Crear un torneo escribe 631 y cambiar su estructura, unas 190.
+
 ## Cómo se bajó
 
 Antes, `list_tournament_podiums` y `get_tournament_ranking` recorrían el torneo entero cada vez que alguien los miraba, y las filas leídas llegaban a 7.484.596: 149,7 % del cupo. Pacha aprobó guardarlos ya calculados (2026-12-29).

@@ -7,7 +7,7 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 ## Cómo quiere trabajar Pacha
 
 - Que Claude resuelva solo. No se le pide un clic, un comando ni una etiqueta que la sesión pueda hacer (2026-12-29).
-- Un PR terminado y comprobado se une sin preguntarle, aquí y en `dev` de la API anterior. Las reglas nuevas de un grupo sí esperan su sí. En `main` de la API anterior no se une: es publicar (2026-12-30).
+- Un PR terminado y comprobado se une sin preguntarle, aquí y en `dev` de la API anterior. Desde el grupo 2, las reglas nuevas tampoco esperan: el PR lista en «Decidido sin Pacha» lo que se eligió y por qué, y con una duda seria queda en borrador. En `main` de la API anterior no se une: es publicar (2026-12-30).
 - Que baste con «haz la siguiente tarea» o «avanza en el proyecto». Lo que haga falta para eso vive en el repo, no en el chat ni en la memoria de una computadora (2026-12-29).
 - Respuestas cortas y en español, con lo que ya funciona y lo que sigue.
 
