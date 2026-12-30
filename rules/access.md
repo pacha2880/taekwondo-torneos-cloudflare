@@ -65,6 +65,8 @@ Todo 401 lleva la cabecera `WWW-Authenticate: Bearer`.
 | `list_team_users`, `create_team_user`, `update_team_user` | `ADMIN` |
 | `create_tournament`, `update_tournament`, `open_registration`, `close_registration`, `update_category_structure`, `list_eligible_athletes` | `ADMIN` |
 | `list_tournaments`, `get_tournament`, `get_category_structure`, `list_categories`, `get_category`, `list_category_registrants` | cualquiera; el token es opcional |
+| `list_clubs`, `get_club` | cualquiera; el token se ignora aunque sea inválido |
+| `create_club`, `update_club`, `create_athlete`, `list_athletes`, `get_athlete`, `update_athlete`, `list_eligible_categories` | `ADMIN` |
 
 | Caso | Situación | Resultado |
 |---|---|---|
