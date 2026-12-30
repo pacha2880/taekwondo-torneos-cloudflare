@@ -7,6 +7,7 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 ## Cómo quiere trabajar Pacha
 
 - Que Claude resuelva solo. No se le pide un clic, un comando ni una etiqueta que la sesión pueda hacer (2026-12-29).
+- Un PR terminado y comprobado se une sin preguntarle, aquí y en `dev` de la API anterior. Las reglas nuevas de un grupo sí esperan su sí. En `main` de la API anterior no se une: es publicar (2026-12-30).
 - Que baste con «haz la siguiente tarea» o «avanza en el proyecto». Lo que haga falta para eso vive en el repo, no en el chat ni en la memoria de una computadora (2026-12-29).
 - Respuestas cortas y en español, con lo que ya funciona y lo que sigue.
 
@@ -22,7 +23,7 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 | 2026-12-29 | Podios y ranking se guardan ya calculados y los borran disparadores SQL, no las operaciones | Sin eso se pasaba el cupo gratis de filas leídas (`QUOTA.md`). Con disparadores, una operación nueva no puede olvidarse de borrarlos. Si una operación nueva hace que dependan de otro dato, se agrega su disparador y su prueba |
 | 2026-12-30 | Dos rutinas en la nube, «Taekwondo: siguiente tarea», hacen una tarea de operación por hora cada una: la cuenta de Claude 2881 al minuto 7 y la 2883 al 37. Se encienden cuando Pacha aprueba las reglas de un grupo y se une su PR; se apagan solas cuando no queda nada que puedan hacer. Se ven en https://claude.ai/code/routines, cada una en su cuenta | Pacha no quiere pedir cada tarea. Su única parte es mirar las reglas de cada grupo: si una está mal, el código y sus casos salen mal en verde. El experimento con las tareas 05 a 10 funcionó (2026-12-29) |
 | 2026-12-29 | Las contraseñas se guardan con scrypt y se calculan dentro del Durable Object, nunca en el Worker | Es lo único seguro que entra en el plan gratis; la medición está en `GROUPS.md` |
-| 2026-12-30 | Las reglas del grupo 1 se apartan de la API anterior en lo que lista `rules/team.md`, con ★ en cada caso | Pacha dijo que sí a las propuestas; el juez no las contradice, porque ninguna partida pasa por ahí |
+| 2026-12-30 | Las reglas del grupo 1 se apartan de la API anterior en lo que lista `rules/team.md`, con ★ en cada caso | Pacha dijo que sí; ninguna partida pasa por ahí |
 
 ## Tropiezos ya resueltos
 
@@ -32,5 +33,5 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 - `src/database.ts` aplica cada archivo `.sql` una sola vez, si falta su tabla. Cambiar una tabla o un disparador que ya existe no llega solo a producción: hay que escribir ese cambio aparte, y las pruebas no avisan porque parten de una base nueva (2026-12-29).
 - La base de producción está vacía: allí se comprueba que la ruta responda, no un torneo entero (2026-12-29).
 - La red de la sesión en la nube no abre `developers.cloudflare.com`. La búsqueda web limitada a ese dominio sí trae las cifras (2026-12-29).
-- Las partidas `team-…` son del grupo 1 y las graba la API anterior con `--kind team`. `npm run judge` juega las 100 primeras de cada clase y salta las que no usan la operación pedida. Con las cinco operaciones del equipo escritas tardan unos 3 minutos y medio, porque cada contraseña se calcula de verdad; se parten con `-t "partida team-0000[0-1]"` y así hasta `[4-5]` (2026-12-29).
+- Las partidas `team-…` son del grupo 1 y las graba la API anterior con `--kind team`. `npm run judge` salta las que no usan la operación pedida. Con las cinco operaciones tardan unos 3 minutos y medio, porque cada contraseña se calcula de verdad; se parten con `-t "partida team-0000[0-1]"` y así hasta `[4-5]` (2026-12-29).
 - En los casos y en las partidas una contraseña guardada se escribe `clave:<contraseña>`. El juez la cambia por un scrypt barato al cargarla y exige el de `rules/data.md` en lo que guarda una operación (2026-12-29).
