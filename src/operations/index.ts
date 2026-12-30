@@ -8,6 +8,7 @@ import { get_athlete } from "./get_athlete";
 import { get_bracket } from "./get_bracket";
 import { get_category } from "./get_category";
 import { get_category_structure } from "./get_category_structure";
+import { get_club } from "./get_club";
 import { get_tournament } from "./get_tournament";
 import { get_tournament_ranking } from "./get_tournament_ranking";
 import { health_check } from "./health_check";
@@ -37,6 +38,7 @@ export const operations: Record<string, Operation | undefined> = {
   get_bracket,
   get_category,
   get_category_structure,
+  get_club,
   get_tournament,
   get_tournament_ranking,
   health_check,
