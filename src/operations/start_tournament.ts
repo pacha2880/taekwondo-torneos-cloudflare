@@ -7,7 +7,9 @@ import { drawFirstRound, type Entrant, type FirstRoundMatch } from "../draw";
 import { IS_FESTIVAL_IN_SQL } from "../festival";
 import { advanceWinner, resolveAutomaticWins } from "../match_progress";
 import { Problem } from "../problems";
-import { shownOption, shownTime, storedNow } from "../stored_values";
+import { storedNow } from "../stored_values";
+import { compareByLetterCode } from "../text_order";
+import { currentStatus, findTournament, saveTournamentStatus, showTournament } from "../tournament";
 import { integer, validate } from "../validation";
 
 type Unweighed = {
@@ -22,20 +24,12 @@ type Unweighed = {
   gender: string;
   weight_label: string;
 };
-type StartedTournament = { status: string; registration_deadline: string; matches_start_at: string | null };
 
 function requireWeighIn(sql: SqlStorage, tournamentId: number) {
-  const tournament = sql
-    .exec<{ status: string; registration_deadline: string | null }>("SELECT status, registration_deadline FROM tournaments WHERE id = ?", tournamentId)
-    .toArray()[0];
-  if (!tournament) throw new Problem(404, "Torneo no encontrado");
-  const { status, registration_deadline } = tournament;
+  const status = currentStatus(findTournament(sql, tournamentId));
   if (status === "IN_PROGRESS" || status === "FINISHED") throw new Problem(409, "El torneo ya empezó");
-  const isWeighIn = status === "REGISTRATION_OPEN" && registration_deadline !== null && registration_deadline <= storedNow();
-  if (!isWeighIn) throw new Problem(409, "El torneo solo se inicia desde el pesaje");
+  if (status !== "WEIGH_IN") throw new Problem(409, "El torneo solo se inicia desde el pesaje");
 }
-
-const compareByLetterCode = (one: string, other: string) => Buffer.compare(Buffer.from(one), Buffer.from(other));
 
 function findNotWeighedIn(sql: SqlStorage, tournamentId: number) {
   const byAthleteName = sql
@@ -120,23 +114,6 @@ function drawBrackets(sql: SqlStorage, tournamentId: number) {
     if (enrolled.length >= 2) saveBracket(sql, tournamentId, categoryId, drawFirstRound(enrolled));
 }
 
-function markAsStarted(sql: SqlStorage, tournamentId: number) {
-  const tournament = sql
-    .exec<StartedTournament>(
-      `UPDATE tournaments SET status = 'IN_PROGRESS' WHERE id = ?
-      RETURNING points_gold, points_silver, points_bronze, points_without_fight, points_festival, name, date, location, id, status,
-        registration_deadline, matches_start_at, match_duration_minutes, correction_window_minutes`,
-      tournamentId,
-    )
-    .one();
-  return {
-    ...tournament,
-    status: shownOption(tournament.status),
-    registration_deadline: shownTime(tournament.registration_deadline),
-    matches_start_at: tournament.matches_start_at && shownTime(tournament.matches_start_at),
-  };
-}
-
 export const start_tournament: Operation = async (call) => {
   const { http, storage } = call;
   const { sql } = storage;
@@ -149,7 +126,7 @@ export const start_tournament: Operation = async (call) => {
     closeWeighIn(sql, tournament_id);
     drawBrackets(sql, tournament_id);
     fillAreaQueues(sql, tournament_id);
-    return { ...markAsStarted(sql, tournament_id), not_weighed_in };
+    return { ...showTournament(saveTournamentStatus(sql, tournament_id, "IN_PROGRESS")), not_weighed_in };
   });
   return http.json(started);
 };

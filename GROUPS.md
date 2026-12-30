@@ -5,9 +5,9 @@ Las 84 operaciones que quedan después del piloto, en el orden en que se hacen. 
 | Grupo | Operaciones | Estado |
 |---|---|---|
 | 1. Entrar y equipo | `login`, `read_current_user`, `list_team_users`, `create_team_user`, `update_team_user` | preparado |
-| 2. Torneo y categorías | `list_tournaments`, `create_tournament`, `get_tournament`, `update_tournament`, `open_registration`, `close_registration`, `get_category_structure`, `update_category_structure`, `list_categories`, `get_category`, `list_category_registrants`, `list_eligible_athletes` | sin preparar |
-| 3. Clubes y atletas | `list_clubs`, `create_club`, `get_club`, `update_club`, `create_athlete`, `list_athletes`, `get_athlete`, `update_athlete`, `list_eligible_categories` | sin preparar |
-| 4. Inscripción y pesaje | `create_registration`, `list_registrations`, `update_registration_category`, `delete_registration`, `record_weigh_in`, `clear_weigh_in`, `allow_second_weigh_in`, `disqualify_for_weight` | sin preparar |
+| 2. Torneo y categorías | `list_tournaments`, `create_tournament`, `get_tournament`, `update_tournament`, `open_registration`, `close_registration`, `get_category_structure`, `update_category_structure`, `list_categories`, `get_category`, `list_category_registrants`, `list_eligible_athletes` | preparado |
+| 3. Clubes y atletas | `list_clubs`, `create_club`, `get_club`, `update_club`, `create_athlete`, `list_athletes`, `get_athlete`, `update_athlete`, `list_eligible_categories` | preparado |
+| 4. Inscripción y pesaje | `create_registration`, `list_registrations`, `update_registration_category`, `delete_registration`, `record_weigh_in`, `clear_weigh_in`, `allow_second_weigh_in`, `disqualify_for_weight` | preparado |
 | 5. Áreas y colas | `list_areas`, `create_area`, `update_area`, `delete_area`, `assign_areas_to_categories`, `get_area_queue`, `reorder_area_queue`, `move_match_to_area` | sin preparar |
 | 6. Llamado y pantalla en vivo | `get_match`, `call_match_to_inspection`, `undo_match_call`, `set_match_inspection`, `get_live_board`, `stream_live_board`, `list_athlete_matches`, `list_club_matches` | sin preparar |
 | 7. Correcciones y exhibición | `create_match_correction`, `list_match_corrections`, `list_exhibition_candidates`, `create_exhibition_bracket`, `list_exhibition_brackets`, `get_exhibition_bracket`, `delete_exhibition_bracket` | sin preparar |

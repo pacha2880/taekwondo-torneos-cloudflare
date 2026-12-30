@@ -2,7 +2,7 @@ import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { expect, test } from "vitest";
 import { sentBy } from "../judge/bindings";
-import { athlete, category, forfeit, loadRound, podiums, ranking, registration, type Request as Sent, type Row, scene, seeBracket, start, undo } from "../cases/scene";
+import { athlete, bracket, category, forfeit, loadRound, podiums, ranking, registration, type Request as Sent, type Row, scene, seeBracket, start, tournament, undo } from "../cases/scene";
 import { createApi } from "../src/api";
 import { DATABASE_NAME } from "../src/index";
 
@@ -137,4 +137,150 @@ test("un torneo de 300 inscritos gasta lo que dice QUOTA.md", async () => {
     readOnWaking: 57,
     bytes: 274432,
   });
+});
+
+const SAVED_TOURNAMENTS = 10;
+const GRADE_GROUPS = 3;
+const AGE_DIVISIONS = 6;
+const CATEGORIES = 242;
+const BRACKETS = 60;
+
+function tenTournaments() {
+  const inEachTournament = (count: number, build: (id: number, tournament_id: number, position: number) => Row) =>
+    numbered(SAVED_TOURNAMENTS * count, (id) => build(id, Math.ceil(id / count), (id - 1) % count));
+  return {
+    tournaments: numbered(SAVED_TOURNAMENTS, (id) => tournament(id, "IN_PROGRESS")),
+    grade_groups: inEachTournament(GRADE_GROUPS, (id, tournament_id, position) => ({ id, tournament_id, position, name: `Grupo ${id}`, from_grade: "KUP_10" })),
+    age_divisions: inEachTournament(AGE_DIVISIONS, (id, tournament_id, position) => ({ id, tournament_id, position, name: `División ${id}`, from_age: position * 10 })),
+    categories: inEachTournament(CATEGORIES, (id, tournament_id, position) => {
+      const division = position % AGE_DIVISIONS;
+      const grade_group_id = division === 0 ? null : (tournament_id - 1) * GRADE_GROUPS + (position % GRADE_GROUPS) + 1;
+      return category(id, { tournament_id, grade_group_id, age_division_id: (tournament_id - 1) * AGE_DIVISIONS + division + 1 });
+    }),
+    brackets: numbered(BRACKETS, (id) => bracket(2, { id, category_id: id })),
+  };
+}
+
+test("ver las 242 categorías de un torneo lee lo que dice QUOTA.md", async () => {
+  const seen = await runInDurableObject(env.DATABASE.getByName("ver las categorías"), async (_, { storage }) => {
+    storage.transactionSync(() => {
+      for (const [table, rows] of Object.entries(tenTournaments())) for (const row of rows) insert(storage.sql, table, row);
+    });
+    const cursors: Cursor[] = [];
+    const response = await createApi(recordingCursors(storage, cursors), env).request("/api/v1/categories?tournament_id=1");
+    return { shown: (await response.json<unknown[]>()).length, read: cursors.reduce((total, { rowsRead }) => total + rowsRead, 0) };
+  });
+
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ shown: CATEGORIES, read: 335 });
+});
+
+const SAVED_ATHLETES = 300;
+
+test.each([
+  { query: "", shown: SAVED_ATHLETES, read: 360 },
+  { query: "?q=atleta", shown: SAVED_ATHLETES, read: 360 },
+  { query: "?q=nadie", shown: 0, read: 301 },
+])("ver los atletas$query lee lo que dice QUOTA.md", async ({ query, ...expected }) => {
+  const seen = await runInDurableObject(env.DATABASE.getByName(`ver los atletas${query}`), async (_, { storage }) => {
+    storage.transactionSync(() => {
+      for (const id of numbered(CLUBS, (id) => id)) insert(storage.sql, "clubs", { id, name: `Club ${id}` });
+      for (const id of numbered(SAVED_ATHLETES, (id) => id)) insert(storage.sql, "athletes", athlete(id, (id % CLUBS) + 1));
+    });
+    const cursors: Cursor[] = [];
+    const headers = { Authorization: (await sentBy("admin", new Date().toISOString()))! };
+    const response = await createApi(recordingCursors(storage, cursors), env).request(`/api/v1/athletes${query}`, { headers });
+    return { shown: (await response.json<unknown[]>()).length, read: cursors.reduce((total, { rowsRead }) => total + rowsRead, 0) };
+  });
+
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual(expected);
+});
+
+test("ver dónde encaja un atleta, y una categoría, leen lo que dice QUOTA.md", async () => {
+  const seen = await runInDurableObject(env.DATABASE.getByName("dónde encaja"), async (_, { storage }) => {
+    const cursors: Cursor[] = [];
+    const api = createApi(recordingCursors(storage, cursors), env);
+    const headers = { Authorization: (await sentBy("admin", new Date().toISOString()))!, "Content-Type": "application/json" };
+    const ask = async (path: string, body?: object) => {
+      cursors.length = 0;
+      const response = await api.request(`/api/v1${path}`, { method: body ? "POST" : "GET", headers, body: body && JSON.stringify(body) });
+      expect(response.ok).toBe(true);
+      return { body: await response.json(), read: cursors.reduce((total, { rowsRead }) => total + rowsRead, 0) };
+    };
+    for (const id of numbered(SAVED_TOURNAMENTS, (id) => id)) await ask("/tournaments", { name: `Copa ${id}`, date: "2026-11-15", location: "Coliseo" });
+    insert(storage.sql, "clubs", { id: 1, name: "Club 1" });
+    insert(storage.sql, "athletes", athlete(1, 1));
+    const fits = await ask("/athletes/1/eligible-categories?tournament_id=1");
+    return { fits: (fits.body as unknown[]).length, readToFit: fits.read, readOneCategory: (await ask("/categories/1")).read };
+  });
+
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ fits: 2, readToFit: 288, readOneCategory: 6 });
+});
+
+test("crear y editar un atleta leen lo que dice QUOTA.md", async () => {
+  const seen = await runInDurableObject(env.DATABASE.getByName("crear y editar un atleta"), async (_, { storage }) => {
+    const cursors: Cursor[] = [];
+    const api = createApi(recordingCursors(storage, cursors), env);
+    const headers = { Authorization: (await sentBy("admin", new Date().toISOString()))!, "Content-Type": "application/json" };
+    const readBy = async (method: string, path: string, body: object) => {
+      cursors.length = 0;
+      const response = await api.request(`/api/v1${path}`, { method, headers, body: JSON.stringify(body) });
+      expect(response.ok, await response.clone().text()).toBe(true);
+      return cursors.reduce((total, { rowsRead }) => total + rowsRead, 0);
+    };
+    for (const id of numbered(SAVED_TOURNAMENTS, (id) => id)) await readBy("POST", "/tournaments", { name: `Copa ${id}`, date: "2026-11-15", location: "Coliseo" });
+    storage.transactionSync(() => {
+      for (const id of numbered(CLUBS, (id) => id)) insert(storage.sql, "clubs", { id, name: `Club ${id}` });
+      for (const id of numbered(SAVED_ATHLETES, (id) => id)) insert(storage.sql, "athletes", athlete(id, (id % CLUBS) + 1));
+      storage.sql.exec("UPDATE tournaments SET status = 'REGISTRATION_OPEN' WHERE id = 1");
+      storage.sql.exec("INSERT INTO registrations (athlete_id, category_id) SELECT 1, id FROM categories WHERE tournament_id = 1 AND gender = 'MALE' AND min_age = 12 AND min_weight = 37.1 AND max_weight = 41 LIMIT 1");
+    });
+    const edit = (body: object) => readBy("PATCH", "/athletes/1?confirm_withdrawal=true", body);
+    return {
+      created: await readBy("POST", "/athletes", { name: "Ana", birth_date: "2012-01-01", gender: "female", grade: "kup_5", weight_kg: 40, club_id: 1 }),
+      renamed: await edit({ name: "Otro" }),
+      stillFits: await edit({ weight_kg: 39 }),
+      moved: await edit({ weight_kg: 44 }),
+    };
+  });
+
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ created: 316, renamed: 309, stillFits: 589, moved: 596 });
+});
+
+const TOURNAMENTS_WITH_REGISTRATIONS = 9;
+const CATEGORIES_WITH_REGISTRATIONS = 60;
+
+function registrationsOfNineTournaments() {
+  const { tournaments, grade_groups, age_divisions, categories } = tenTournaments();
+  const registrations = numbered(TOURNAMENTS_WITH_REGISTRATIONS * SAVED_ATHLETES, (id) => {
+    const tournamentsBefore = Math.floor((id - 1) / SAVED_ATHLETES);
+    return registration(id, { athlete_id: ((id - 1) % SAVED_ATHLETES) + 1, category_id: tournamentsBefore * CATEGORIES + ((id - 1) % CATEGORIES_WITH_REGISTRATIONS) + 1 });
+  });
+  return {
+    clubs: numbered(CLUBS, (id) => ({ id, name: `Club ${id}` })),
+    athletes: numbered(SAVED_ATHLETES, (id) => athlete(id, (id % CLUBS) + 1)),
+    tournaments: tournaments.slice(0, TOURNAMENTS_WITH_REGISTRATIONS),
+    grade_groups: grade_groups.slice(0, TOURNAMENTS_WITH_REGISTRATIONS * GRADE_GROUPS),
+    age_divisions: age_divisions.slice(0, TOURNAMENTS_WITH_REGISTRATIONS * AGE_DIVISIONS),
+    categories: categories.slice(0, TOURNAMENTS_WITH_REGISTRATIONS * CATEGORIES),
+    registrations,
+  };
+}
+
+test("ver las inscripciones lee lo que dice QUOTA.md", async () => {
+  const seen = await runInDurableObject(env.DATABASE.getByName("ver las inscripciones"), async (_, { storage }) => {
+    storage.transactionSync(() => {
+      for (const [table, rows] of Object.entries(registrationsOfNineTournaments())) for (const row of rows) insert(storage.sql, table, row);
+    });
+    const cursors: Cursor[] = [];
+    const api = createApi(recordingCursors(storage, cursors), env);
+    const headers = { Authorization: (await sentBy("admin", new Date().toISOString()))! };
+    const ask = async (query: string) => {
+      cursors.length = 0;
+      const response = await api.request(`/api/v1/registrations${query}`, { headers });
+      return { shown: (await response.json<unknown[]>()).length, read: cursors.reduce((total, { rowsRead }) => total + rowsRead, 0) };
+    };
+    return { ofTournament: await ask("?tournament_id=1"), ofCategory: await ask("?category_id=1"), all: await ask("") };
+  });
+
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ ofTournament: { shown: 300, read: 1112 }, ofCategory: { shown: 5, read: 22 }, all: { shown: 2700, read: 9485 } });
 });

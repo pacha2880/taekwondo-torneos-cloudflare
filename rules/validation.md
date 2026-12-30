@@ -4,7 +4,7 @@
 
 1. El cuerpo no es JSON: 422, incluso sin token.
 2. Token y rol: 401 o 403.
-3. Números de la ruta y campos del cuerpo: un solo 422 con todos los errores juntos, primero la ruta y después los campos en el orden del contrato.
+3. Números de la ruta, la consulta y campos del cuerpo: un solo 422 con todos los errores juntos, primero la ruta, después la consulta (`rules/dates_and_numbers.md`) y después los campos, en el orden del contrato.
 4. El recurso no existe: 404.
 5. Las reglas de cada operación, en el orden que dice su archivo.
 
@@ -57,7 +57,7 @@ En `json_invalid`, `loc` es `["body", posición]` e `input` es `{}`. La posició
 ## Límites
 
 - Todo entero va de -2147483648 a 2147483647.
-- Los ids del cuerpo y `round_number` van desde 1.
+- Los ids del cuerpo y `round_number` van desde 1, salvo los `id` de `rules/structure_update.md`.
 
 | Caso | Situación | Resultado |
 |---|---|---|

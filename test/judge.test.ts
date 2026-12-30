@@ -2,7 +2,9 @@ import { randomBytes, scryptSync } from "node:crypto";
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { describe, expect, test } from "vitest";
-import type { Bindings } from "../judge/bindings";
+import { type Bindings, readBody } from "../judge/bindings";
+import { firstDifference } from "../judge/differences";
+import { withoutFreeTexts } from "../judge/free_texts";
 import type { Game } from "../judge/games";
 import { isExpectedValue, storedValue } from "../judge/passwords";
 import { checkStart } from "../judge/start";
@@ -80,4 +82,24 @@ test("el juez lee el token de quien inicia sesión y rechaza uno con otra firma"
   expect(await claimsOf(await tokenOf("table", now, secretKey), now, secretKey)).toEqual({ sub: "table", team: true, starts: 0, lasts: 28800 });
   expect(await claimsOf(await tokenOf("admin", now, secretKey), now, secretKey)).toEqual({ sub: "admin", team: null, starts: 0, lasts: 28800 });
   await expect(claimsOf(await tokenOf("foreign_signature", now, secretKey), now, secretKey)).rejects.toThrow();
+});
+
+describe("el juez acepta una respuesta sin cuerpo solo en un 204", () => {
+  test("acepta un 204 vacío", () => expect(readBody(204, "")).toBeNull());
+  test("rechaza un 200 vacío", () => expect(() => readBody(200, "")).toThrow());
+  test("rechaza un 201 vacío", () => expect(() => readBody(201, "")).toThrow());
+});
+
+describe("el juez deja libre la explicación de una fecha mal escrita, y nada más", () => {
+  const recorded = { type: "date_parsing", loc: ["body", "date"], msg: "Tiene que ser una fecha AAAA-MM-DD", input: "0000-01-01", ctx: { error: "year 0 is out of range" } };
+  const difference = (received: object, expected: object = recorded) => firstDifference(withoutFreeTexts({ detail: [expected] }), withoutFreeTexts({ detail: [received] }));
+
+  test("acepta otra explicación", () => expect(difference({ ...recorded, ctx: { error: "el año 0 no existe" } })).toBeNull());
+  test("rechaza que falte", () => expect(difference({ ...recorded, ctx: undefined })).not.toBeNull());
+  test("rechaza que no sea un texto", () => expect(difference({ ...recorded, ctx: { error: {} } })).not.toBeNull());
+  test("rechaza una clave de más", () => expect(difference({ ...recorded, ctx: { error: "", year: 0 } })).not.toBeNull());
+  test("rechaza otro tipo", () => expect(difference({ ...recorded, type: "datetime_parsing" })).not.toBeNull());
+  test("rechaza otro campo", () => expect(difference({ ...recorded, loc: ["body", "name"] })).not.toBeNull());
+  test("compara entero cualquier otro error", () => expect(difference({ ...recorded, type: "enum" }, { ...recorded, type: "enum", ctx: { error: "otro" } })).not.toBeNull());
+  test("mira también el segundo error", () => expect(firstDifference(withoutFreeTexts({ detail: [recorded, recorded] }), withoutFreeTexts({ detail: [recorded, { ...recorded, input: "otra" }] }))).not.toBeNull());
 });

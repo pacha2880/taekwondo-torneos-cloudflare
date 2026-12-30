@@ -12,8 +12,13 @@ const IPV6_GROUPS = 8;
 const IPV6_GROUPS_OF_ONE_CONNECTION = 4;
 const URL_ENCODED_CONTENT = /^application\/x-www-form-urlencoded\s*(;|$)/i;
 const MULTIPART_CONTENT = /^multipart\/form-data\s*(;|$)/i;
+const BOUNDARY = /;\s*boundary=/i;
+
+const readUrlEncodedKeepingFirstQuestionMark = (body: string) => new URLSearchParams(`&${body}`);
 
 const splitGroups = (part: string) => (part === "" ? [] : part.split(":"));
+
+const canonicalGroup = (group: string) => group.toLowerCase().replace(/^0+(?=.)/, "");
 
 function connectionOf(address: string) {
   if (!address.includes(":")) return address;
@@ -21,7 +26,7 @@ function connectionOf(address: string) {
   const first = splitGroups(start);
   const last = splitGroups(end);
   const omitted = Array<string>(IPV6_GROUPS - first.length - last.length).fill("0");
-  return [...first, ...omitted, ...last].slice(0, IPV6_GROUPS_OF_ONE_CONNECTION).join(":");
+  return [...first, ...omitted, ...last].slice(0, IPV6_GROUPS_OF_ONE_CONNECTION).map(canonicalGroup).join(":");
 }
 
 async function countAttempt({ http, env }: Call) {
@@ -33,10 +38,12 @@ async function countAttempt({ http, env }: Call) {
 
 async function readForm(http: Context): Promise<FormData | URLSearchParams> {
   const contentType = http.req.header("Content-Type") ?? "";
-  if (URL_ENCODED_CONTENT.test(contentType)) return new URLSearchParams(await http.req.text());
+  if (URL_ENCODED_CONTENT.test(contentType)) return readUrlEncodedKeepingFirstQuestionMark(await http.req.text());
   if (!MULTIPART_CONTENT.test(contentType)) return new URLSearchParams();
+  const body = await http.req.arrayBuffer();
+  if (!body.byteLength && BOUNDARY.test(contentType)) return new URLSearchParams();
   try {
-    return await http.req.raw.formData();
+    return await new Response(body, { headers: { "Content-Type": contentType } }).formData();
   } catch (error) {
     if (error instanceof TypeError) throw new Problem(400, "No se pudo leer el formulario");
     throw error;

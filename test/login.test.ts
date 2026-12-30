@@ -17,13 +17,16 @@ const database = env.DATABASE.getByName(DATABASE_NAME);
 const { team_users } = team(["table", ["CONTROL_TABLE"]], ["inactive_table", ["CONTROL_TABLE"], false]);
 const REAL_COST = { N: 32768, r: 8, p: 3 };
 
-const statusOf = ({ path, method, body, contentType }: Request) =>
+const answerTo = ({ path, method, body, contentType }: Request, address?: string) =>
   runInDurableObject(database, async (_, { storage }) => {
     storage.sql.exec("DELETE FROM team_users");
     for (const row of team_users!) storage.sql.exec("INSERT INTO team_users VALUES (?, ?, ?, ?)", ...[row.id!, row.username!, row.password_hash!, row.is_active!].map(storedValue));
     vi.mocked(scryptSync).mockClear();
-    return (await createApi(storage, env).request(path, { method, body, headers: { "Content-Type": contentType! } })).status;
+    const response = await createApi(storage, env).request(path, { method, body, headers: { "Content-Type": contentType!, ...(address && { "CF-Connecting-IP": address }) } });
+    return { status: response.status, body: await response.json<{ detail: unknown }>() };
   });
+
+const statusOf = async (request: Request) => (await answerTo(request)).status;
 
 test.each([
   ["no existe", login("nadie")],
@@ -44,6 +47,26 @@ test("un multipart con el tipo en mayúsculas vale", async () => {
   expect(await statusOf(loginWithBody(`${body}--Limite--\r\n`, "MULTIPART/FORM-DATA; BOUNDARY=Limite"))).toBe(200);
 });
 
+const missing = (name: string) => ({ type: "missing", loc: ["body", name], msg: "Falta este campo", input: null });
+
+test.each([
+  ["vacío", "", 422, [missing("username"), missing("password")]],
+  ["sin ningún campo", "--Limite--\r\n", 422, [missing("username"), missing("password")]],
+  ["que no es un formulario", "a", 400, "No se pudo leer el formulario"],
+  ["vacío que no dice su boundary", "", 400, "No se pudo leer el formulario", "multipart/form-data"],
+])("un multipart %s", async (_, body, status, detail, contentType = "multipart/form-data; boundary=Limite") => {
+  expect(await answerTo(loginWithBody(body, contentType))).toEqual({ status, body: { detail } });
+});
+
+test("un formulario que empieza con ? no trae username, sino otro campo", async () => {
+  const body = `?username=table&password=${encodeURIComponent(passwordOf("table"))}`;
+  expect(await answerTo(loginWithBody(body, "application/x-www-form-urlencoded"))).toEqual({ status: 422, body: { detail: [missing("username")] } });
+});
+
+test("un ? dentro de un valor del formulario es una letra más", async () => {
+  expect(await answerTo(loginWithBody("username=?table&password=?", "application/x-www-form-urlencoded"))).toMatchObject({ status: 401 });
+});
+
 test("una contraseña guardada se reconoce, y otra no", () => {
   const stored = storedPassword("contraseña 🥋");
   expect(stored).toMatch(/^scrypt\$32768\$8\$3\$/);
@@ -54,4 +77,28 @@ test("una contraseña guardada se reconoce, y otra no", () => {
 test("lo guardado con otra forma no coincide con ninguna contraseña", () => {
   expect(isSamePassword("clave", "clave")).toBe(false);
   expect(isSamePassword("clave", "$argon2id$v=19$m=65536,t=3,p=4$c2Fs$Y2xhdmU")).toBe(false);
+});
+
+const MOST_ATTEMPTS_PER_MINUTE = 30;
+const SECONDS_TO_FILL_THE_LIMIT = 5;
+
+async function waitForAMinuteWithRoom() {
+  const second = (Date.now() / 1000) % 60;
+  if (second > 60 - SECONDS_TO_FILL_THE_LIMIT) await new Promise((resolve) => setTimeout(resolve, (61 - second) * 1000));
+}
+
+const answerAfterReachingTheLimit = async (busyAddress: string, address: string) => {
+  await waitForAMinuteWithRoom();
+  const withoutFields = loginWithBody("", "application/x-www-form-urlencoded");
+  for (let attempt = 1; attempt <= MOST_ATTEMPTS_PER_MINUTE; attempt++) expect((await answerTo(withoutFields, busyAddress)).status).toBe(422);
+  return (await answerTo(withoutFields, address)).status;
+};
+
+test.each([
+  ["con ceros delante", "2001:db8:a:1::5", "2001:0db8:000a:0001::9", 429],
+  ["en mayúsculas", "2001:db8:ab:1::5", "2001:DB8:AB:1::9", 429],
+  ["con un grupo de cuatro ceros", "2001:db8:b::5", "2001:db8:b:0000:1:2:3:4", 429],
+  ["con un cero detrás: es otra conexión", "2001:db8:c:1::5", "2001:db8:c:10::5", 422],
+])("tras llenar el tope, una dirección IPv6 escrita %s", async (_, busyAddress, address, status) => {
+  expect(await answerAfterReachingTheLimit(busyAddress, address)).toBe(status);
 });

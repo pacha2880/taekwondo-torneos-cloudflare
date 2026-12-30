@@ -1,30 +1,82 @@
 import type { Operation } from "../api";
+import { close_registration } from "./close_registration";
+import { create_athlete } from "./create_athlete";
+import { create_club } from "./create_club";
+import { create_registration } from "./create_registration";
 import { create_round_score } from "./create_round_score";
 import { create_team_user } from "./create_team_user";
+import { create_tournament } from "./create_tournament";
+import { delete_registration } from "./delete_registration";
 import { forfeit_match } from "./forfeit_match";
+import { get_athlete } from "./get_athlete";
 import { get_bracket } from "./get_bracket";
+import { get_category } from "./get_category";
+import { get_category_structure } from "./get_category_structure";
+import { get_club } from "./get_club";
+import { get_tournament } from "./get_tournament";
 import { get_tournament_ranking } from "./get_tournament_ranking";
 import { health_check } from "./health_check";
+import { list_athletes } from "./list_athletes";
+import { list_categories } from "./list_categories";
+import { list_category_registrants } from "./list_category_registrants";
+import { list_clubs } from "./list_clubs";
+import { list_eligible_athletes } from "./list_eligible_athletes";
+import { list_eligible_categories } from "./list_eligible_categories";
+import { list_registrations } from "./list_registrations";
 import { list_team_users } from "./list_team_users";
 import { list_tournament_podiums } from "./list_tournament_podiums";
+import { list_tournaments } from "./list_tournaments";
 import { login } from "./login";
+import { open_registration } from "./open_registration";
 import { read_current_user } from "./read_current_user";
+import { record_weigh_in } from "./record_weigh_in";
 import { start_tournament } from "./start_tournament";
 import { undo_forfeit } from "./undo_forfeit";
+import { update_athlete } from "./update_athlete";
+import { update_category_structure } from "./update_category_structure";
+import { update_club } from "./update_club";
+import { update_registration_category } from "./update_registration_category";
 import { update_team_user } from "./update_team_user";
+import { update_tournament } from "./update_tournament";
 
 export const operations: Record<string, Operation | undefined> = {
+  close_registration,
+  create_athlete,
+  create_club,
+  create_registration,
   create_round_score,
   create_team_user,
+  create_tournament,
+  delete_registration,
   forfeit_match,
+  get_athlete,
   get_bracket,
+  get_category,
+  get_category_structure,
+  get_club,
+  get_tournament,
   get_tournament_ranking,
   health_check,
+  list_athletes,
+  list_categories,
+  list_category_registrants,
+  list_clubs,
+  list_eligible_athletes,
+  list_eligible_categories,
+  list_registrations,
   list_team_users,
   list_tournament_podiums,
+  list_tournaments,
   login,
+  open_registration,
   read_current_user,
+  record_weigh_in,
   start_tournament,
   undo_forfeit,
+  update_athlete,
+  update_category_structure,
+  update_club,
+  update_registration_category,
   update_team_user,
+  update_tournament,
 };

@@ -26,10 +26,10 @@ export const ADMIN_PASSWORD = "clave-del-administrador-del-juez";
 export const passwordOf = (username: string) => `clave-de-${username}`;
 export const PASSWORD_MARK = "clave:";
 
-const tournament = (id: number, status: string): Row => ({
+export const tournament = (id: number, status: string, values: Row = {}): Row => ({
   id, name: `Copa ${id}`, date: "2026-11-15", location: "El Alto", status, registration_deadline: "2026-11-14 00:00:00.000000",
   points_gold: 7, points_silver: 3, points_bronze: 1, points_without_fight: 1, points_festival: 7,
-  matches_start_at: null, match_duration_minutes: 10, correction_window_minutes: 30, closing_emails_queued_at: null,
+  matches_start_at: null, match_duration_minutes: 10, correction_window_minutes: 30, closing_emails_queued_at: null, ...values,
 });
 
 export const category = (id: number, values: Row = {}): Row => ({
@@ -102,7 +102,7 @@ export const fourFighters = (first: Row = {}, second: Row = {}, final: Row = {},
 export const enrolled = (people: [club: number, status: string][], more: Scene = {}): Scene =>
   scene({ athletes: people.map(([club], index) => athlete(index + 1, club)), registrations: people.map(([, weigh_in_status], index) => registration(index + 1, { weigh_in_status })), ...more }, "REGISTRATION_OPEN");
 
-const call = (operation: string, method: string, path: string, who: string | null, body?: unknown): Request => ({
+export const call = (operation: string, method: string, path: string, who: string | null, body?: unknown): Request => ({
   operation, method, path: `/api/v1${path}`, who, ...(body === undefined ? {} : { body: typeof body === "string" ? body : JSON.stringify(body) }),
 });
 

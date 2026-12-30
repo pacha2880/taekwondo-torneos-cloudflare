@@ -40,6 +40,50 @@ El torneo medido tiene 40 llaves de 2, 3, 5, 8 y 12 inscritos (240 personas), 30
 - Cada teléfono lee unas 1.226 filas en el día. Con estos supuestos, el 50 % se pasa con unos 1.035 teléfonos y el cupo entero con unos 3.070.
 - Inscribir a los 300 y armar el torneo escribe 2.644 filas más. Aun si fuera el mismo día, las escritas quedan en 7,9 %.
 
+## Ver las categorías
+
+`list_categories` no está en la tabla: falta saber cuántas veces la pide cada teléfono. Con diez torneos guardados y uno de 242 categorías y 60 llaves, `?tournament_id=1` lee 335 filas por pedido (2026-12-30); uniendo todas las tablas eran unas 790. Lo mide `test/quota.test.ts`.
+
+- Cada 1.000 pedidos de 335 filas suman 6,7 % al cupo. Desde el 39,3 % de hoy, el 50 % se pasa con unos 1.595 pedidos en un día: menos de tres por cada uno de los 600 teléfonos.
+- Cuántas veces la pide cada teléfono depende de la aplicación, y no se supuso ningún número. Si son más, hay que guardarla ya calculada, como los podios.
+- Sin `tournament_id` recorre las categorías de todos los torneos que se pueden ver, también con `grade_group_id`, que no tiene índice. La aplicación tiene que mandar el torneo.
+- Las demás del grupo pesan poco: un torneo lee 1 fila; una categoría, 6; sus inscritos, 23 con 5 personas; la estructura, 145, y unas 75 más por cada otro torneo guardado, porque sus tablas no tienen índice por torneo. Crear un torneo escribe 571 y cambiar su estructura, unas 370, porque vuelve a guardar todas sus categorías.
+
+## Clubes y atletas
+
+Medido el 2026-12-30 al preparar el grupo 3, con el código de ensayo, que no se subió: 300 atletas, 20 clubes y diez torneos de 242 categorías. No están en la tabla porque, salvo ver los clubes, solo las usa un `ADMIN`.
+
+| Operación | Filas leídas por pedido |
+|---|---:|
+| `list_clubs` | 20: una por club |
+| `get_club`, `create_club`, `update_club`, `get_athlete` | 7 o menos |
+| `list_athletes`, con búsqueda o sin ella | 360, medido con el código publicado en `test/quota.test.ts`; 301 si nadie coincide |
+| `list_eligible_categories` | 288, medido con el código publicado en `test/quota.test.ts` |
+| `create_athlete` | 316, casi todas para avisar de un parecido |
+| `update_athlete`, inscrito en un torneo abierto | 309 si no cambia dónde encaja, como un nombre nuevo; 589 si cambia el peso y sigue encajando; 596 si pasa a otra categoría. Medido con el código publicado en `test/quota.test.ts` |
+
+- Registrar a los 300 de a uno lee unas 50.000 filas: 1 % del cupo.
+- La búsqueda recorre a todos los atletas. Si la pantalla busca con cada letra, 1.000 búsquedas son 7,2 % del cupo.
+- **Crece con los años:** los atletas no se borran, y no hay índice por fecha de nacimiento. Con 3.000 guardados, registrar a otros 300 leería unas 950.000 filas, el 19 %. Un índice lo arregla, pero cambia la base ya publicada (`MEMORY.md` dice cómo).
+
+## Inscripción y pesaje
+
+Medido el 2026-12-30 al preparar el grupo 4, con el código de ensayo, que no se subió: nueve torneos de 242 categorías con 300 inscritos cada uno, en 60 categorías. Solo las usan el pesaje y un `ADMIN`.
+
+| Operación | Filas leídas por pedido |
+|---|---:|
+| `create_registration` | 86 |
+| `update_registration_category` | 63 |
+| `record_weigh_in`, `clear_weigh_in`, `allow_second_weigh_in`, `disqualify_for_weight` | 19 |
+| `delete_registration` | 4 |
+| `list_registrations` de una categoría con 5 inscritos | 22, medido con el código publicado en `test/quota.test.ts` |
+| `list_registrations` de un torneo | 1.112, medido igual |
+| `list_registrations` sin filtros | 9.485, con 2.700 inscripciones, medido igual |
+
+- Inscribir a 300 y pesarlos una vez lee unas 31.500 filas: 0,6 % del cupo. Cada una de esas operaciones escribe 4 filas o menos.
+- **Lo que pesa es la lista.** Si la pantalla la pide entera tras cada uno de 300 pesajes, son 333.600 filas: 6,7 % del cupo. En el día del torneo, que ya usa 39,3 %, el 50 % se pasa con unos 480 pedidos de la lista entera. Conviene pedirla por categoría.
+- Sin filtros recorre las inscripciones de todos los torneos, y crece con los años. La aplicación tiene que mandar el torneo.
+
 ## Cómo se bajó
 
 Antes, `list_tournament_podiums` y `get_tournament_ranking` recorrían el torneo entero cada vez que alguien los miraba, y las filas leídas llegaban a 7.484.596: 149,7 % del cupo. Pacha aprobó guardarlos ya calculados (2026-12-29).
