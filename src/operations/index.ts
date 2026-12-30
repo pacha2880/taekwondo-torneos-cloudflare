@@ -2,6 +2,7 @@ import type { Operation } from "../api";
 import { close_registration } from "./close_registration";
 import { create_round_score } from "./create_round_score";
 import { create_team_user } from "./create_team_user";
+import { create_tournament } from "./create_tournament";
 import { forfeit_match } from "./forfeit_match";
 import { get_bracket } from "./get_bracket";
 import { get_category } from "./get_category";
@@ -25,6 +26,7 @@ export const operations: Record<string, Operation | undefined> = {
   close_registration,
   create_round_score,
   create_team_user,
+  create_tournament,
   forfeit_match,
   get_bracket,
   get_category,
