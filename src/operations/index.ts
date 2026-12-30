@@ -1,4 +1,6 @@
 import type { Operation } from "../api";
+import { allow_second_weigh_in } from "./allow_second_weigh_in";
+import { clear_weigh_in } from "./clear_weigh_in";
 import { close_registration } from "./close_registration";
 import { create_athlete } from "./create_athlete";
 import { create_club } from "./create_club";
@@ -40,6 +42,8 @@ import { update_team_user } from "./update_team_user";
 import { update_tournament } from "./update_tournament";
 
 export const operations: Record<string, Operation | undefined> = {
+  allow_second_weigh_in,
+  clear_weigh_in,
   close_registration,
   create_athlete,
   create_club,
