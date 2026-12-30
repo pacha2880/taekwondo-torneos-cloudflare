@@ -51,5 +51,5 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-an | Se corrige a retiro un combate donde el ganador ya tenía los rounds para ganar | se acepta, y después ese retiro no se puede deshacer | dejarlo: se corrige de nuevo |
 | gap-ao | Se corrige sin cambiar nada | se acepta, y queda en la bitácora | dejarlo |
 | gap-ap | Quien ya peleó una exhibición | sigue siendo candidato, y puede entrar en otra | dejarlo |
-| gap-aq | Se borra una llave de exhibición con un combate corregido | se borra también su bitácora | dejarlo: solo se borra si nadie peleó |
+| gap-aq | Se pelea una exhibición, se corrige a retiro sin rounds y se borra la llave | se puede, y se borra también la bitácora, donde quedaban esos rounds | dejarlo: solo lo hace un administrador |
 | gap-ar | Dos llaves de exhibición con el mismo nombre | se aceptan | dejarlo |

@@ -4,7 +4,7 @@ Operación: `delete_exhibition_bracket`
 
 ## Lograr
 
-Un administrador borra una llave que nadie peleó, y las colas de sus áreas se vuelven a numerar.
+Un administrador borra una llave sin rounds cargados, y las colas de sus áreas se vuelven a numerar.
 
 - Un combate apunta al siguiente, y una corrección a su combate: hay que soltarlos antes de borrar.
 - `src/area_queues.ts` ya sabe numerar de nuevo una cola. Los combates pueden estar en áreas distintas, o en ninguna (delexhibition-01 y delexhibition-18).

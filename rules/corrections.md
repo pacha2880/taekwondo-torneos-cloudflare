@@ -95,6 +95,7 @@ Los rounds para ganar son los de `rules/match.md`. Todos los 422 de esta lista l
 | correct-50 | Era un retiro, y se había retirado el otro | 200, sigue `walkover`, al revés |
 | correct-51 | Ganado sin pelear, fuera de plazo y con un empate | 409, no se corrige: se mira primero |
 | correct-52 | La final terminó, y no alcanzan los rounds | 422: se mira antes que la final |
+| correct-53 | La final está llamada, con solo el rojo inspeccionado | sigue llamada, sin nadie inspeccionado |
 
 ## Ver la bitácora: `list_match_corrections`
 

@@ -92,6 +92,7 @@ Responde 201 con la llave, con la forma de `get_exhibition_bracket`.
 | newexhibition-35 | Se miró la pantalla en vivo, y después se armó | sale en su área |
 | newexhibition-36 | Se arma, se pelea entera y se ven los candidatos | siguen siendo candidatos |
 | newexhibition-37 | Un nombre de 60 emojis, con espacios alrededor | 201 |
+| newexhibition-38 | Un nombre de solo espacios | 422 `string_too_short` |
 
 ## Verlas: `list_exhibition_brackets` y `get_exhibition_bracket`
 
@@ -154,3 +155,4 @@ Se borran la llave, sus combates y las correcciones de esos combates. La cola de
 | delexhibition-18 | Sus combates no tienen área | 204 |
 | delexhibition-19 | Se borra y se ven los candidatos | cuentan una llave menos |
 | delexhibition-20 | Se borra y se pide la bitácora de uno de sus combates | 404 `Combate no encontrado` |
+| delexhibition-21 | Uno se peleó, y se corrigió a retiro sin rounds | 204: ya no tiene rounds |

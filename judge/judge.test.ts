@@ -132,6 +132,27 @@ test.runIf(requested.includes("start_tournament"))("el sorteo cambia de una vez 
   expect(draws.size, "doce sorteos del mismo torneo salieron casi iguales").toBeGreaterThan(6);
 });
 
+test.runIf(requested.includes("create_exhibition_bracket"))("el sorteo de una exhibición cambia de una vez a otra", async () => {
+  for (const name of names.filter((candidate) => candidate.startsWith("exhibition-"))) {
+    const game = await (await judging.GAMES.fetch(`http://games/${name}`)).json<Game>();
+    const position = game.steps.findIndex((step) => drawsAnExhibition(step) && (step.response.body as DrawnBracket).matches.length > 1);
+    if (position < 0) continue;
+    const expected = new ExpectedTables(game);
+    for (const step of game.steps.slice(0, position)) for (const changes of [step.before, step.changes]) expected.apply(changes ?? {});
+    const create = game.steps[position]!;
+    expected.apply(create.before ?? {});
+    vi.setSystemTime(new Date(create.now));
+    const draws = new Set<string>();
+    for (let attempt = 0; attempt < 12; attempt++) {
+      await inStorage((storage) => expected.overwrite(storage));
+      const { matches } = await (await send(create)).json<DrawnBracket>();
+      draws.add(JSON.stringify(matches.map(({ athlete_red_id, athlete_blue_id }) => [athlete_red_id, athlete_blue_id])));
+    }
+    return expect(draws.size, "doce sorteos de la misma exhibición salieron casi iguales").toBeGreaterThan(2);
+  }
+  throw new Error("ninguna partida arma una exhibición de tres o más");
+});
+
 for (const name of chosen) test(`partida ${name}`, () => play(name));
 
 afterAll(() => {

@@ -92,6 +92,7 @@ const correcting: Case[] = [
   corrected("correct-50", twoFighters(withdrawal(1, 2)), { round_scores: [], win_method: "disqualification", winner_id: 2 }, { status: "walkover", winner_id: 2, forfeited_athlete_id: 1, win_method: "disqualification" }),
   refused("correct-51", withTournament({ correction_window_minutes: 29 }, twoFighters(automatic(1))), { round_scores: scored([4, 4]) }, 409, NOT_CORRECTABLE, {}),
   refused("correct-52", semifinals(points(3), {}), { round_scores: scored([3, 5]) }, 422, nobodyReaches(2), untouched),
+  corrected("correct-53", semifinals(CALLED), { round_scores: BLUE_WINS }, { winner_id: 2 }, { matches: { 3: { athlete_red_id: 2, phase: "CALLED", red_inspected: 0, blue_inspected: 0 } } }),
 ];
 
 const LOGGED = (id: number, corrected_at: string, previous: object, matchId = 1): Row => ({ id, match_id: matchId, corrected_by: "admin", corrected_at, previous: JSON.stringify(previous) });

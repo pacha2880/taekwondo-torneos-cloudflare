@@ -2,7 +2,7 @@ import { area, EMPTY_AREA, EXHIBITION, FOREIGN_AREA, FOREIGN_CATEGORY, hall, inC
 import { HALF_EMOJI, PRIVATE } from "./athletes.ts";
 import { SECRET_ATHLETE } from "./calls.ts";
 import { badPathId, below, BROKEN_JSON, empty, EXPIRED, FORBIDDEN, inBody, missing, MISSING_TOKEN, NO_TOURNAMENT, notText, problems, tooLong } from "./errors.ts";
-import { createExhibition, deleteExhibition, listExhibitions, seeCandidates, seeCorrections, seeExhibition, seeLive, seeQueue } from "./requests.ts";
+import { correctMatch, createExhibition, deleteExhibition, listExhibitions, seeCandidates, seeCorrections, seeExhibition, seeLive, seeQueue } from "./requests.ts";
 import { athlete, automatic, bracket, type Case, category, detail, loadRound, match, NOW_STORED, points, registration, type Request, round, type Row, type Scene, scene, tournament, withdrawal, withTournament } from "./scene.ts";
 
 const BYE = (winner: number): Row => ({ status: "BYE", winner_id: winner, area_id: null, queue_position: null });
@@ -126,6 +126,7 @@ const creating: Case[] = [
   { id: "newexhibition-35", scene: champions([1, 2]), before: [seeLive(), createExhibition(both(1, 2))], request: seeLive(), status: 200, body: { areas: [{ id: 1, current_match: null, next_matches: [{ id: 1, category_id: null, bracket_name: "Exhibición 1", bracket_rounds: 1, rounds_to_win: 2 }] }, { id: 2, next_matches: [] }] } },
   { id: "newexhibition-36", scene: champions([1, 2]), before: [createExhibition(both(1, 2)), loadRound(1, 1, 5, 3), loadRound(1, 2, 5, 3)], request: seeCandidates(), status: 200, body: [candidate(1, 1, 1), candidate(2, 2, 1)] },
   created("newexhibition-37", champions([1, 2]), { ...both(1, 2), name: ` ${"🥋".repeat(60)} ` }, { name: "🥋".repeat(60) }),
+  badBody("newexhibition-38", { ...both(1, 2), name: "   " }, empty("name", "   ")),
 ];
 
 const NO_EXHIBITION = detail("Llave de exhibición no encontrada");
@@ -181,7 +182,7 @@ const deleting: Case[] = [
   kept("delexhibition-05", twoAreas(points(1), { round_scores: [round(1, 1, 1, 5, 3, 1), round(2, 1, 2, 5, 3, 1)] }), deleteExhibition(EXHIBITION), 409, HAS_ROUNDS),
   removed("delexhibition-06", twoAreas(withdrawal(1, 2)), { matches: queuesAre({ 1: [4, 5], 2: [6] }) }),
   removed("delexhibition-07", twoAreas(withdrawal(1, 2), { match_corrections: [{ id: 1, match_id: 1, corrected_by: "admin", corrected_at: NOW_STORED, previous: "{}" }] })),
-  kept("delexhibition-08", twoAreas(), deleteExhibition(1), 404, NO_EXHIBITION),
+  { ...kept("delexhibition-08", twoAreas(), deleteExhibition(1), 404, NO_EXHIBITION), after: { brackets: { 1: { category_id: 1 } }, matches: { 4: { bracket_id: 1, queue_position: 2 }, 5: { bracket_id: 1, queue_position: 4 } } } },
   kept("delexhibition-09", twoAreas(), deleteExhibition(99), 404, NO_EXHIBITION),
   kept("delexhibition-10", twoAreas({}, {}, "FINISHED"), deleteExhibition(EXHIBITION), 409, NOT_IN_PROGRESS),
   kept("delexhibition-11", twoAreas({}, { round_scores: [round(1, 1, 1, 5, 3, 1)] }, "FINISHED"), deleteExhibition(EXHIBITION), 409, NOT_IN_PROGRESS),
@@ -194,6 +195,7 @@ const deleting: Case[] = [
   { id: "delexhibition-18", scene: twoAreas(OUT_OF_THE_QUEUES, { matches: [{ ...FIRST, ...OUT_OF_THE_QUEUES }, { ...SECOND, ...OUT_OF_THE_QUEUES }, { ...THIRD, ...OUT_OF_THE_QUEUES }, ...pending(1, [4, 1])] }), request: deleteExhibition(EXHIBITION), status: 204, after: { matches: queuesAre({ 1: [4] }) } },
   { id: "delexhibition-19", scene: champions([1, 2], { brackets: [exhibitionOf(1)], matches: [match(1, 1, 0, 1, 2)] }), before: [deleteExhibition()], request: seeCandidates(), status: 200, body: [candidate(1, 1, 0), candidate(2, 2, 0)] },
   { id: "delexhibition-20", scene: twoAreas(withdrawal(1, 2)), before: [deleteExhibition(EXHIBITION)], request: seeCorrections(1), status: 404, body: detail("Combate no encontrado") },
+  { ...removed("delexhibition-21", twoAreas(points(1), { round_scores: [round(1, 1, 1, 5, 3, 1), round(2, 1, 2, 5, 3, 1)] })), before: [correctMatch({ round_scores: [], win_method: "withdrawal", winner_id: 1 })] },
 ];
 
 export const exhibition = [...candidates, ...creating, ...seeing, ...deleting];
