@@ -29,6 +29,7 @@ import { list_tournaments } from "./list_tournaments";
 import { login } from "./login";
 import { open_registration } from "./open_registration";
 import { read_current_user } from "./read_current_user";
+import { record_weigh_in } from "./record_weigh_in";
 import { start_tournament } from "./start_tournament";
 import { undo_forfeit } from "./undo_forfeit";
 import { update_athlete } from "./update_athlete";
@@ -69,6 +70,7 @@ export const operations: Record<string, Operation | undefined> = {
   login,
   open_registration,
   read_current_user,
+  record_weigh_in,
   start_tournament,
   undo_forfeit,
   update_athlete,
