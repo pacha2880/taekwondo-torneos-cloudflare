@@ -6,7 +6,7 @@ import { currentStatus, findTournament, type StoredTournament } from "./tourname
 
 type NamedMatches = ReturnType<typeof addNames>;
 type AreaWithQueue = Area & { queue: ReturnType<typeof scheduleQueue> };
-export type LiveBoard = { tournament: StoredTournament; areas: AreaWithQueue[] };
+export type LiveBoard = { tournament: StoredTournament; matches: NamedMatches; areas: AreaWithQueue[] };
 
 const findBracketIds = (sql: SqlStorage, tournamentId: number) =>
   sql
@@ -24,7 +24,7 @@ function readBoard(sql: SqlStorage, tournamentId: number): LiveBoard {
   const matches: NamedMatches = addNames(sql, showMatchesWithPlace(sql, "bracket_id", findBracketIds(sql, tournamentId)));
   const matchesByArea = Map.groupBy(matches, ({ match }) => match.area_id);
   const areas = showAreasOfTournament(sql, tournamentId).map((area) => ({ ...area, queue: scheduleQueue(matchesByArea.get(area.id) ?? [], area, tournament) }));
-  return { tournament, areas };
+  return { tournament, matches, areas };
 }
 
 export class LiveBoards {
