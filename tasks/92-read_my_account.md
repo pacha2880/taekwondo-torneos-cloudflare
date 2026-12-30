@@ -34,7 +34,7 @@ Y `npm run contract -- read_my_account`.
 
 ## Listo cuando
 
-- `npm run cases` entero pasa: hay casos `outside` en operaciones que ya estaban.
+- `npm run cases` entero pasa: hay casos `outside` en operaciones que ya estaban. Cinco pasan antes de escribir nada, y está bien: outside-08, outside-09, outside-14, outside-16 y outside-17 cuidan que un token malo siga sin entrar.
 - `npm run judge -- read_my_account get_tournament list_category_registrants list_athletes list_clubs read_current_user` pasa.
 - En `test/` está probado que con alguien mirando la pantalla en vivo, que entre una familia nueva no hace leer los combates de nuevo.
 

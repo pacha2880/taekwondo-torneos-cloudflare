@@ -143,6 +143,7 @@ const keys: Case[] = [
   asked("keys-18", 2, [seeMyAccount()], later(60, seeMyAccount(FAMILY, NEW_KEY)), 503, [["clave-1"], "unreachable"]),
   asked("keys-19", 2, [seeMyAccount(), later(60, { ...seeMyAccount(FAMILY, NEW_KEY), status: 503 })], later(61), 200, [["clave-1"], "unreachable"]),
   asked("keys-20", 2, [seeMyAccount(), later(60, seeMyAccount(FAMILY, NEW_KEY))], later(61), 401, [["clave-1"], ["clave-2"]]),
+  asked("keys-23", 2, [seeMyAccount(), later(60, { ...seeMyAccount(FAMILY, NEW_KEY), status: 503 })], later(120), 200, [["clave-1"], "unreachable"]),
   failing("keys-22", "one_broken_key"),
   asked("keys-21", 1, [seeMyAccount()], { ...later(59, seeMyAccount(FAMILY, NEW_KEY)), afterSleeping: true }, 401, [["clave-1"], ["clave-1", "clave-2"]]),
 ];

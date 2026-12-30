@@ -6,6 +6,8 @@ Operación: `unlink_athlete_from_account`
 
 El administrador deja a un atleta sin cuenta. Comparte con `link_athlete_to_account` el cambio y la respuesta.
 
+Con esta ya no queda ninguna operación sin escribir: quita de `test/api.test.ts` la prueba del 501.
+
 ## Leer
 
 - Leer: `rules/accounts.md`
@@ -22,4 +24,4 @@ Y `npm run contract -- unlink_athlete_from_account`.
 
 ## Necesita
 
-La tarea 103.
+Las tareas 92 a 103: es la última.

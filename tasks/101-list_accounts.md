@@ -8,6 +8,8 @@ El administrador busca una cuenta por su correo o su nombre, para vincularle un 
 
 Se busca como en `list_athletes`: comparte esa comparación.
 
+`test/api.test.ts` usa `/accounts` como ejemplo de una operación sin escribir: cámbialo por `DELETE /api/v1/athletes/1/account`, la última que se escribe.
+
 ## Leer
 
 - Leer: `rules/accounts.md`
