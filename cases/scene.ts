@@ -1,7 +1,7 @@
 export type Value = string | number | null;
 export type Row = Record<string, Value>;
 export type Scene = Record<string, Row[]>;
-export type Request = { operation: string; method: string; path: string; body?: string; who: string | null; authorization?: string; contentType?: null };
+export type Request = { operation: string; method: string; path: string; body?: string; who: string | null; authorization?: string; contentType?: string | null; connection?: string };
 export type Case = {
   id: string;
   scene: Scene;
@@ -12,6 +12,7 @@ export type Case = {
   headers?: Record<string, string>;
   absent?: string[];
   after?: Record<string, Record<number, Row>>;
+  passwords?: Record<number, string>;
   firstRound?: string[];
   laterRounds?: string[];
   repeat?: number;
@@ -20,6 +21,10 @@ export type Case = {
 export const NOW = "2026-11-15T14:00:00.000Z";
 export const NOW_STORED = "2026-11-15 14:00:00.000000";
 export const NOW_SHOWN = "2026-11-15T14:00:00Z";
+
+export const ADMIN_PASSWORD = "clave-del-administrador-del-juez";
+export const passwordOf = (username: string) => `clave-de-${username}`;
+export const PASSWORD_MARK = "clave:";
 
 const tournament = (id: number, status: string): Row => ({
   id, name: `Copa ${id}`, date: "2026-11-15", location: "El Alto", status, registration_deadline: "2026-11-14 00:00:00.000000",
@@ -110,4 +115,18 @@ export const seeBracket = (categoryId: number | string = 1, who: string | null =
 export const podiums = (who: string | null = null, id: number | string = 1) => call("list_tournament_podiums", "GET", `/tournaments/${id}/podiums`, who);
 export const ranking = (id: number | string = 1) => call("get_tournament_ranking", "GET", `/tournaments/${id}/ranking`, null);
 export const start = (who: string | null = "admin", id: number = 1) => call("start_tournament", "POST", `/tournaments/${id}/start`, who);
+const FORM = "application/x-www-form-urlencoded";
+export const loginWithBody = (body: string | undefined, contentType: string | null = FORM): Request => ({ ...call("login", "POST", "/auth/login", null, body), contentType });
+export const login = (username: string, password = passwordOf(username)) => loginWithBody(new URLSearchParams({ username, password }).toString());
+export const whoAmI = (who: string | null) => call("read_current_user", "GET", "/auth/me", who);
+export const seeTeam = (who: string | null = "admin") => call("list_team_users", "GET", "/team-users", who);
+export const createUser = (values: object = {}, who: string | null = "admin") => call("create_team_user", "POST", "/team-users", who, { username: "mesa1", password: passwordOf("mesa1"), roles: ["control_table"], ...values });
+export const updateUser = (id: number | string, body: unknown, who: string | null = "admin") => call("update_team_user", "PATCH", `/team-users/${id}`, who, body);
 export const detail = (text: string) => ({ detail: text });
+
+type TeamUser = [username: string, roles: string[], isActive?: boolean];
+export const team = (...users: TeamUser[]): Scene =>
+  scene({
+    team_users: users.map(([username, , isActive = true], index) => ({ id: index + 1, username, password_hash: PASSWORD_MARK + passwordOf(username), is_active: isActive ? 1 : 0 })),
+    team_user_roles: users.flatMap(([, roles], index) => roles.map((role) => ({ user_id: index + 1, role }))),
+  });

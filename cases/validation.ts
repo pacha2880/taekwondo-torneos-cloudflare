@@ -1,10 +1,20 @@
-import { type Case, detail, forfeit, loadRound, podiums, roundWithBody, seeBracket, twoFighters, undo, withdrawal } from "./scene.ts";
+import { type Case, createUser, detail, forfeit, loadRound, podiums, roundWithBody, seeBracket, team, twoFighters, undo, updateUser, withdrawal } from "./scene.ts";
 
 const problem = (type: string, loc: string[], msg: string, input: unknown, ctx?: object) => ({ type, loc, msg, input, ...(ctx ? { ctx } : {}) });
 const red = (type: string, msg: string, input: unknown, ctx?: object) => ({ detail: [problem(type, ["body", "red_points"], msg, input, ctx)] });
 const WHOLE = "Tiene que ser un número entero";
 const METHODS = "Tiene que ser uno de: 'points', 'withdrawal' o 'disqualification'";
 const next = (expected: number, sent: number) => detail(`El round que sigue es el ${expected}, no el ${sent}; recargá el combate`);
+
+const ROLES = "Tiene que ser uno de: 'admin', 'control_table', 'inspector', 'weigh_in' o 'awards'";
+const YES_OR_NO = "Tiene que ser true o false";
+const people = team(["table", ["CONTROL_TABLE"]], ["inactive_table", ["CONTROL_TABLE"], false]);
+const inBody = (type: string, field: string, msg: string, input: unknown, ctx?: object) => problem(type, ["body", field], msg, input, ctx);
+const wrongRole = (position: number, input: unknown) => ({ ...problem("enum", [], ROLES, input, { expected: "'admin', 'control_table', 'inspector', 'weigh_in' or 'awards'" }), loc: ["body", "roles", position] });
+const wrong = (...problems: object[]) => ({ status: 422, body: { detail: problems } });
+const tooShort = (input: string) => inBody("string_too_short", "password", "Tiene que tener al menos 8 caracteres", input, { min_length: 8 });
+const NO_ROLES = inBody("too_short", "roles", "Tiene que tener al menos un elemento", [], { field_type: "List", min_length: 1, actual_length: 0 });
+const NO_NAME = inBody("string_too_short", "username", "No puede quedar vacío", "", { min_length: 1 });
 
 export const validation: Case[] = [
   { id: "validation-01", scene: twoFighters(), request: roundWithBody("{", null), status: 422, body: { detail: [{ type: "json_invalid", msg: "El cuerpo no es un JSON válido", input: {} }] } },
@@ -37,4 +47,27 @@ export const validation: Case[] = [
   { id: "validation-28", scene: twoFighters(), request: forfeit(1, 0), status: 422, body: { detail: [problem("greater_than_equal", ["body", "athlete_id"], "Tiene que ser 1 o más", 0, { ge: 1 })] } },
   { id: "validation-29", scene: twoFighters(), request: loadRound(1, 1, 2147483647, -2147483648), status: 201, body: { red_points: 2147483647, blue_points: -2147483648, round_winner_id: 1 } },
   { id: "validation-30", scene: twoFighters(), request: loadRound(1, 1, -2147483649, 3), status: 422, body: red("greater_than_equal", "Tiene que ser -2147483648 o más", -2147483649, { ge: -2147483648 }) },
+  { id: "validation-31", scene: people, request: createUser({ username: 5 }), ...wrong(inBody("string_type", "username", "Tiene que ser un texto", 5)) },
+  { id: "validation-32", scene: people, request: createUser({ password: null }), ...wrong(inBody("string_type", "password", "Tiene que ser un texto", null)) },
+  { id: "validation-33", scene: people, request: createUser({ username: "" }), ...wrong(NO_NAME) },
+  { id: "validation-52", scene: people, request: createUser({ username: "   " }), ...wrong({ ...NO_NAME, input: "   " }) },
+  { id: "validation-53", scene: people, request: createUser({ username: "mesa\ud800", password: "12345678\ud800" }), ...wrong(inBody("string_type", "username", "Tiene que ser un texto", "mesa\ud800"), inBody("string_type", "password", "Tiene que ser un texto", "12345678\ud800")) },
+  { id: "validation-34", scene: people, request: updateUser(1, { password: "1234567" }), ...wrong(tooShort("1234567")) },
+  { id: "validation-35", scene: people, request: createUser({ password: "🥋".repeat(7) }), ...wrong(tooShort("🥋".repeat(7))) },
+  { id: "validation-36", scene: people, request: createUser({ username: "x".repeat(61) }), ...wrong(inBody("string_too_long", "username", "Puede tener hasta 60 caracteres", "x".repeat(61), { max_length: 60 })) },
+  { id: "validation-37", scene: people, request: updateUser(1, { password: "x".repeat(129) }), ...wrong(inBody("string_too_long", "password", "Puede tener hasta 128 caracteres", "x".repeat(129), { max_length: 128 })) },
+  { id: "validation-38", scene: people, request: createUser({ roles: "awards" }), ...wrong(inBody("list_type", "roles", "Tiene que ser una lista", "awards")) },
+  { id: "validation-39", scene: people, request: updateUser(1, { roles: [] }), ...wrong(NO_ROLES) },
+  { id: "validation-40", scene: people, request: createUser({ roles: Array(6).fill("x") }), ...wrong(inBody("too_long", "roles", "Puede tener hasta 5 elementos", Array(6).fill("x"), { field_type: "List", max_length: 5, actual_length: 6 })) },
+  { id: "validation-41", scene: people, request: createUser({ roles: ["ADMIN", "awards", 1] }), ...wrong(wrongRole(0, "ADMIN"), wrongRole(2, 1)) },
+  { id: "validation-42", scene: people, request: updateUser(1, { roles: ["awards", "awards"] }), ...wrong(inBody("value_error", "roles", "Un rol no puede repetirse", ["awards", "awards"], { error: {} })) },
+  { id: "validation-43", scene: people, request: createUser({ roles: ["awards", "awards", "x"] }), ...wrong(wrongRole(2, "x")) },
+  { id: "validation-44", scene: people, request: updateUser(1, { is_active: " true " }), ...wrong(inBody("bool_parsing", "is_active", YES_OR_NO, " true ")) },
+  { id: "validation-45", scene: people, request: updateUser(1, { is_active: 2 }), ...wrong(inBody("bool_parsing", "is_active", YES_OR_NO, 2)) },
+  { id: "validation-46", scene: people, request: updateUser(1, { is_active: 1.5 }), ...wrong(inBody("bool_type", "is_active", YES_OR_NO, 1.5)) },
+  { id: "validation-47", scene: people, request: updateUser(1, { zeta: 1, is_active: "quizá", alfa: 2 }), ...wrong(inBody("bool_parsing", "is_active", YES_OR_NO, "quizá"), inBody("extra_forbidden", "zeta", "Este campo no existe", 1), inBody("extra_forbidden", "alfa", "Este campo no existe", 2)) },
+  { id: "validation-48", scene: people, request: createUser({ roles: [], password: "corta", username: "" }), ...wrong(NO_NAME, tooShort("corta"), NO_ROLES) },
+  { id: "validation-49", scene: people, request: updateUser(1, { is_active: 0 }), status: 200, body: { is_active: false } },
+  { id: "validation-50", scene: people, request: updateUser(1, { is_active: "OFF" }), status: 200, body: { is_active: false } },
+  { id: "validation-51", scene: people, request: updateUser(2, { is_active: "Yes" }), status: 200, body: { is_active: true } },
 ];

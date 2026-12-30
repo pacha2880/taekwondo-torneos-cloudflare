@@ -1,10 +1,13 @@
+import { randomBytes, scryptSync } from "node:crypto";
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { describe, expect, test } from "vitest";
 import type { Bindings } from "../judge/bindings";
 import type { Game } from "../judge/games";
+import { isExpectedValue, storedValue } from "../judge/passwords";
 import { checkStart } from "../judge/start";
 import { ExpectedTables } from "../judge/tables";
+import { claimsOf, tokenOf } from "../judge/tokens";
 import { DATABASE_NAME } from "../src/index";
 
 const { GAMES: games, GAMES_TO_PLAY } = env as Bindings;
@@ -51,4 +54,30 @@ describe("el juez rechaza un inicio mal hecho", () => {
     test(mistake, async () => {
       expect(await afterRecordedStart(names[0]!, (sql) => sql.exec(query))).not.toBe("bien");
     });
+});
+
+describe("el juez mira cómo se guarda una contraseña", () => {
+  const PASSWORD = "clave-inventada";
+  const hash = (password: string, salt: Buffer, cost = 32768) => scryptSync(password, salt, 32, { N: cost, r: 8, p: 3, maxmem: 64 * 1024 * 1024 }).toString("base64");
+  const stored = (password: string, salt = randomBytes(16), cost = 32768) => ["scrypt", cost, 8, 3, salt.toString("base64"), hash(password, salt, cost)].join("$");
+  const isAccepted = (password: string, received: string) => isExpectedValue(`clave:${password}`, received);
+
+  test("acepta la forma de las reglas", () => expect(isAccepted(PASSWORD, stored(PASSWORD))).toBe(true));
+  test("acepta la que él mismo cargó", () => expect(isAccepted(PASSWORD, storedValue(`clave:${PASSWORD}`) as string)).toBe(true));
+  test("rechaza otra contraseña", () => expect(isAccepted("clave-distinta", stored(PASSWORD))).toBe(false));
+  test("rechaza un cálculo más débil", () => expect(isAccepted(PASSWORD, stored(PASSWORD, randomBytes(16), 16384))).toBe(false));
+  test("rechaza la contraseña sin calcular", () => expect(isAccepted(PASSWORD, PASSWORD)).toBe(false));
+  test("rechaza una sal repetida en otra contraseña", () => {
+    const salt = randomBytes(16);
+    expect(isAccepted(PASSWORD, stored(PASSWORD, salt))).toBe(true);
+    expect(isAccepted("clave-distinta", stored("clave-distinta", salt))).toBe(false);
+  });
+});
+
+test("el juez lee el token de quien inicia sesión y rechaza uno con otra firma", async () => {
+  const secretKey = (env as Bindings).SECRET_KEY;
+  const now = "2026-11-15T14:00:00.500Z";
+  expect(await claimsOf(await tokenOf("table", now, secretKey), now, secretKey)).toEqual({ sub: "table", team: true, starts: 0, lasts: 28800 });
+  expect(await claimsOf(await tokenOf("admin", now, secretKey), now, secretKey)).toEqual({ sub: "admin", team: null, starts: 0, lasts: 28800 });
+  await expect(claimsOf(await tokenOf("foreign_signature", now, secretKey), now, secretKey)).rejects.toThrow();
 });

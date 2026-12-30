@@ -1,5 +1,5 @@
 export type Row = SqlStorageValue[];
-export type TableChanges = { saved?: Record<string, Row[]>; deleted?: Record<string, number[]> };
+export type TableChanges = { saved?: Record<string, Row[]>; deleted?: Record<string, (number | Row)[]> };
 export type Step = {
   operation: string;
   now: string;
@@ -7,6 +7,7 @@ export type Step = {
   path: string;
   who: string | null;
   body?: string;
+  content_type?: string;
   before?: TableChanges;
   changes?: TableChanges;
   response: { status: number; body: unknown };

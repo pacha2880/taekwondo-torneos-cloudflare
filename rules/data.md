@@ -32,3 +32,13 @@ El género es `Masculino` o `Femenino`. Ejemplo: `Única · Cadete · Masculino 
 ## Orden de los textos
 
 Se comparan por el código de cada letra, sin reglas de idioma: `Zorros` va antes que `aguila`, y `aguila` antes que `Águila`.
+
+## Contraseñas
+
+En `password_hash` va el resultado de scrypt con N 32768, r 8 y p 3, de 32 bytes, sobre la contraseña en UTF-8 y una sal al azar de 16 bytes, distinta cada vez que se guarda:
+
+`scrypt$32768$8$3$<sal en base64>$<resultado en base64>`
+
+Al comprobar una contraseña se usan los tres números guardados en esa fila, no los de hoy: así se pueden subir después sin dejar a nadie afuera. Un `password_hash` que no tiene esta forma no coincide con ninguna contraseña.
+
+Las pruebas guardan contraseñas con números más chicos, para no tardar.
