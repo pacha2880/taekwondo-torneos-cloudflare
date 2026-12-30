@@ -1,5 +1,5 @@
 import { IS_FESTIVAL_IN_SQL } from "./festival";
-import { shownOption } from "./stored_values";
+import { shownOption, storedOption } from "./stored_values";
 
 type GradeGroup = {
   id: number;
@@ -56,3 +56,64 @@ export const showStructure = ({ grade_groups, age_divisions }: ReturnType<typeof
   grade_groups: grade_groups.map((group) => ({ ...group, from_grade: shownOption(group.from_grade), to_grade: shownOption(group.to_grade) })),
   age_divisions,
 });
+
+const GENDERS = ["male", "female"] as const;
+
+export function saveWeightLimits(sql: SqlStorage, divisions: { id: number; weight_limits: { male: number[]; female: number[] } }[]) {
+  const limits = divisions.flatMap(({ id, weight_limits }) =>
+    GENDERS.flatMap((gender) => weight_limits[gender].map((upper_limit, position) => ({ age_division_id: id, gender: storedOption(gender), position, upper_limit }))),
+  );
+  sql.exec(
+    `INSERT INTO weight_limits (age_division_id, gender, position, upper_limit)
+    SELECT value ->> 'age_division_id', value ->> 'gender', value ->> 'position', value ->> 'upper_limit' FROM json_each(?) ORDER BY key`,
+    JSON.stringify(limits),
+  );
+}
+
+const ANY_WEIGHT = { min_weight: null, max_weight: null, weight_label: "Todos los pesos" };
+
+const weightJustAbove = (limit: number) => (Math.round(limit * 10) + 1) / 10;
+
+function weightRanges(limits: number[]) {
+  if (!limits.length) return [{ weight_position: 0, ...ANY_WEIGHT }];
+  return [...limits, null].map((max_weight, weight_position) => {
+    const previousLimit = limits[weight_position - 1];
+    if (previousLimit === undefined) return { weight_position, min_weight: null, max_weight, weight_label: `Hasta ${max_weight} kg` };
+    const min_weight = weightJustAbove(previousLimit);
+    return { weight_position, min_weight, max_weight, weight_label: max_weight === null ? `Más de ${previousLimit} kg` : `${min_weight}–${max_weight} kg` };
+  });
+}
+
+function categoriesOf({ grade_groups, age_divisions }: ReturnType<typeof readStructure>) {
+  const groupIds = grade_groups.map(({ id }) => id);
+  const categoriesIn = (discipline: string, divisions: typeof age_divisions, rangesOf: (limits: number[]) => { weight_position: number | null }[]) =>
+    divisions.flatMap(({ id, name, from_age, to_age, has_weight_divisions, weight_limits }) =>
+      (has_weight_divisions ? groupIds : [null]).flatMap((grade_group_id) =>
+        GENDERS.flatMap((gender) =>
+          rangesOf(weight_limits[gender]).map((range) => ({
+            discipline,
+            gender: storedOption(gender),
+            age_label: name,
+            min_age: from_age,
+            max_age: to_age,
+            grade_group_id,
+            age_division_id: id,
+            ...range,
+          })),
+        ),
+      ),
+    );
+  const divisionsWithPoomsae = age_divisions.filter(({ has_weight_divisions }) => has_weight_divisions);
+  return [...categoriesIn("SPARRING", age_divisions, weightRanges), ...categoriesIn("POOMSAE", divisionsWithPoomsae, () => [{ weight_position: null, ...ANY_WEIGHT }])];
+}
+
+export function createCategories(sql: SqlStorage, tournamentId: number) {
+  sql.exec(
+    `INSERT INTO categories (tournament_id, discipline, gender, age_label, min_age, max_age, weight_label, min_weight, max_weight, rounds_to_win, grade_group_id, age_division_id, weight_position)
+    SELECT ?, value ->> 'discipline', value ->> 'gender', value ->> 'age_label', value ->> 'min_age', value ->> 'max_age', value ->> 'weight_label', value ->> 'min_weight', value ->> 'max_weight',
+      2, value ->> 'grade_group_id', value ->> 'age_division_id', value ->> 'weight_position'
+    FROM json_each(?) ORDER BY key`,
+    tournamentId,
+    JSON.stringify(categoriesOf(readStructure(sql, tournamentId))),
+  );
+}
