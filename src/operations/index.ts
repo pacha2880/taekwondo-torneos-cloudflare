@@ -36,6 +36,7 @@ import { health_check } from "./health_check";
 import { list_areas } from "./list_areas";
 import { list_athlete_matches } from "./list_athlete_matches";
 import { list_athletes } from "./list_athletes";
+import { list_awards } from "./list_awards";
 import { list_categories } from "./list_categories";
 import { list_category_registrants } from "./list_category_registrants";
 import { list_club_matches } from "./list_club_matches";
@@ -110,6 +111,7 @@ export const operations: Record<string, Operation | undefined> = {
   list_areas,
   list_athlete_matches,
   list_athletes,
+  list_awards,
   list_categories,
   list_category_registrants,
   list_club_matches,
