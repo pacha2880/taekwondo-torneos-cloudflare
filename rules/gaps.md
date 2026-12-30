@@ -35,3 +35,9 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-w | Se borra el pesaje de quien ya no entró dos veces | se puede, y empieza de cero; no queda registro de los pesos ni de quién lo borró | dejarlo |
 | gap-x | Un peso imposible en la balanza, como 400 kg | se acepta; en una categoría sin máximo queda habilitado | rechazar más de 300 kg |
 | gap-y | El peso de la balanza es muy distinto del declarado | no se avisa y el declarado no cambia | dejarlo |
+| gap-z | Se crea «área 1» y ya existe «Área 1» en el torneo | se aceptan las dos | rechazar la segunda |
+| gap-aa | Se borra un área con un combate suelto de una categoría que tiene otra área | la categoría pasa al área que recibe ese combate, aunque el resto de sus combates siga donde estaba | que la categoría conserve la suya |
+| gap-ab | Con el torneo en curso, se le quita el área a una categoría | sus combates siguen en la cola donde estaban | dejarlo |
+| gap-ac | La hora estimada de un combate ya pasó | sale igual: no se compara con la hora de ahora | dejarlo |
+| gap-ad | Un combate se mueve a otra área y luego se asigna a su categoría el área que ya tenía | no cambia nada: el combate no vuelve | dejarlo: se mueve a mano |
+| gap-ae | Se registra un retiro, se borra el área de ese combate y se deshace el retiro | el combate vuelve a estar pendiente pero sin área: no sale en ninguna cola, no se puede mover y asignar el área a su categoría no lo toma. Se puede pelear igual | que al deshacer vuelva al final de la cola del área de su categoría |
