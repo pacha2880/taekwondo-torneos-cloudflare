@@ -141,6 +141,7 @@ Con `q` solo salen los que tienen ese texto en cualquier parte del nombre o del 
 | athlete-06 | El pesaje | 403, sin ningún dato |
 | athlete-07 | La mesa, y no existe | 403 |
 | athlete-08 | Un usuario del equipo con rol `ADMIN` | 200 |
+| athlete-09 | Su `id` no es el de su club | 200, y `club` es el suyo |
 
 ## Dónde encaja: `list_eligible_categories`
 
