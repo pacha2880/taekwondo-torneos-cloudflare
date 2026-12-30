@@ -195,6 +195,9 @@ const printing: Case[] = [
   refusedTo("scoresheet-15", alone(), seeScoresheet(1, "weigher"), {}),
   refusedTo("scoresheet-16", alone(), seeScoresheet(1, null), {}),
   printed("scoresheet-17", allFought({ athletes: [1, 2, 3, 4].map((id) => ({ ...SECRET_ATHLETE, id, ci: `7654321-${id}A` })) }), { matches: [{ id: 1 }, { id: 2 }, { id: 3 }] }, { absent: PRIVATE }),
+  printed("scoresheet-18", four({ status: "BYE", winner_id: 1, athlete_blue_id: null, area_id: null, queue_position: null }, points(3), {}, { registrations: [1, 3, 4].map((id) => registration(id)) }), {
+    matches: [{ id: 1, status: "bye", winner_id: 1, area_id: null, area_name: null, area_color: null, estimated_start_at: null }, { id: 2 }, { id: 3 }], places: [place(4, 3, 4), place(1, null), place(3, null)],
+  }),
 ];
 
 export const awards = [...listing, ...delivering, ...undelivering, ...printing];

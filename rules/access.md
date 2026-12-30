@@ -75,6 +75,11 @@ Todo 401 lleva la cabecera `WWW-Authenticate: Bearer`.
 | `get_match` | cualquiera; el token se ignora aunque sea inválido |
 | `create_match_correction`, `list_match_corrections`, `list_exhibition_candidates`, `create_exhibition_bracket`, `delete_exhibition_bracket` | `ADMIN` |
 | `list_exhibition_brackets`, `get_exhibition_bracket` | cualquiera; el token es opcional |
+| `record_score`, `mark_absence`, `clear_absence` | `CONTROL_TABLE` o `ADMIN` |
+| `create_poomsae_score_correction`, `list_poomsae_score_corrections` | `ADMIN` |
+| `get_poomsae_ranking` | cualquiera; el token es opcional |
+| `list_awards`, `mark_award_delivered`, `unmark_award_delivered` | `AWARDS` o `ADMIN` |
+| `get_scoresheet` | `CONTROL_TABLE`, `AWARDS` o `ADMIN` |
 | `list_registrations`, `record_weigh_in`, `clear_weigh_in`, `allow_second_weigh_in`, `disqualify_for_weight` | `WEIGH_IN` o `ADMIN` |
 
 | Caso | Situación | Resultado |
@@ -85,7 +90,7 @@ Todo 401 lleva la cabecera `WWW-Authenticate: Bearer`.
 
 ## Torneos en preparación
 
-Un torneo con `status` `DRAFT` responde como si no existiera a quien no es `ADMIN`. Las operaciones de inscripción y pesaje son la excepción: el pesaje ve sus inscripciones y, si intenta pesar, recibe el 409 de `rules/weigh_in.md`.
+Un torneo con `status` `DRAFT` responde como si no existiera a quien no es `ADMIN`. Las operaciones de inscripción y pesaje son la excepción: el pesaje ve sus inscripciones y, si intenta pesar, recibe el 409 de `rules/weigh_in.md`. Las de `rules/awards.md` y las que guardan en `rules/poomsae.md` también responden su 409.
 
 | Caso | Situación | Resultado |
 |---|---|---|

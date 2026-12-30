@@ -137,6 +137,25 @@ Medido el 2026-12-30 al preparar el grupo 7, con el código de ensayo, que no se
 - **Borrar una llave es caro:** por cada combate, SQLite recorre todos los guardados para comprobar que ninguno le apunte, porque `next_match_id` no tiene índice. Son 0,4 % del cupo cada vez, y crece con los torneos guardados. Se borra pocas veces: un índice cambiaría la base ya publicada.
 - **Ver las llaves de exhibición es público.** Mil pedidos con una sola llave son 0,7 % del cupo.
 
+## Poomsae y premiación
+
+Medido el 2026-12-30 al preparar el grupo 8, con el código de ensayo, que no se subió: el torneo de 300 inscritos entre diez guardados, con alguien mirando la pantalla en vivo. Después de cargar un puntaje o entregar un premio, la pantalla no leyó ninguna fila.
+
+| Operación | Filas leídas por pedido |
+|---|---:|
+| `record_score`, en una categoría de 10 | de 32 a 42 |
+| `mark_absence`, `clear_absence` | 7 |
+| `create_poomsae_score_correction` | 42 |
+| `list_poomsae_score_corrections`, con una | 5 |
+| `get_poomsae_ranking`, de 10 | 53 |
+| `list_awards` | 4.073 |
+| `mark_award_delivered` | 283 la que más; las 300 del día, 56.212 |
+| `unmark_award_delivered`, `get_scoresheet`, en una llave de 12 | 144 y 143 |
+
+- **Entregar los 300 premios es 1,1 % del cupo**, si se lee solo la categoría de cada inscripción. Leer el torneo entero en cada entrega sería 24 %.
+- **Lo que pesa es `list_awards`.** Desde el 42,9 % del día con todo lo demás, el 50 % se pasa con unas 85 listas. La pantalla de premiación tiene que pedirla una vez y cambiar cada fila con lo que responde la entrega, no volver a pedirla.
+- **La clasificación es pública.** Mil pedidos son 1,1 % del cupo.
+
 ## Cómo se bajó
 
 Antes, `list_tournament_podiums` y `get_tournament_ranking` recorrían el torneo entero cada vez que alguien los miraba, y las filas leídas llegaban a 7.484.596: 149,7 % del cupo. Pacha aprobó guardarlos ya calculados (2026-12-29).
