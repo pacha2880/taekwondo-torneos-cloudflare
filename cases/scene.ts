@@ -2,7 +2,7 @@ export type Value = string | number | null;
 export type Row = Record<string, Value>;
 export type Scene = Record<string, Row[]>;
 export type Request = { operation: string; method: string; path: string; body?: string; who: string | null; authorization?: string; contentType?: string | null; connection?: string };
-export type AlertService = "accepts" | "rejects" | "redirects" | "unreachable" | "slow";
+export type AlertService = "accepts" | "queues" | "rejects" | "redirects" | "unreachable" | "slow";
 export type ExpectedAlerts = { service?: AlertService; without?: "ALERTS_URL" | "ALERTS_KEY"; sent: object[]; logged?: string[]; absent?: string[] };
 export type Case = {
   id: string;
@@ -19,7 +19,7 @@ export type Case = {
   laterRounds?: string[];
   repeat?: number;
   needs?: string[];
-  missingTable?: string;
+  storageFailure?: Error;
   alerts?: ExpectedAlerts;
 };
 

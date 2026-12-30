@@ -50,15 +50,15 @@ async function send({ method, path, who, body, authorization, contentType, conne
 const UNEXPECTED_ERROR = 500;
 const readExpectedBody = (status: number, text: string) => (status === UNEXPECTED_ERROR ? text : readBody(status, text));
 
-const renameTable = (from: string, to: string) => inStorage(({ sql }) => void sql.exec(`ALTER TABLE ${from} RENAME TO ${to}`));
-
-async function withoutTable<Result>(table: string | undefined, work: () => Promise<Result>) {
-  if (!table) return work();
-  await renameTable(table, "hidden_table");
+async function whileStorageFails<Result>(failure: Error | undefined, work: () => Promise<Result>) {
+  if (!failure) return work();
+  const exec = vi.spyOn(SqlStorage.prototype, "exec").mockImplementation(() => {
+    throw failure;
+  });
   try {
     return await work();
   } finally {
-    await renameTable("hidden_table", table);
+    exec.mockRestore();
   }
 }
 
@@ -73,11 +73,12 @@ async function checkWithAlerts(example: Case) {
   }
 }
 
-async function check({ scene, before = [], request, status, body, headers = {}, absent = [], after = {}, passwords = {}, firstRound, laterRounds, missingTable, alerts }: Case, alertService?: ReturnType<typeof startAlertService>) {
+async function check({ scene, before = [], request, status, body, headers = {}, absent = [], after = {}, passwords = {}, firstRound, laterRounds, storageFailure, alerts }: Case, alertService?: ReturnType<typeof startAlertService>) {
+  vi.setSystemTime(new Date(NOW));
   await inStorage((storage) => put(storage, scene));
   if (before.some(({ connection }) => connection)) await waitForAMinuteWithRoom();
   for (const previous of before) expect((await send(previous)).ok).toBe(true);
-  const response = await withoutTable(missingTable, () => send(request));
+  const response = await whileStorageFails(storageFailure, () => send(request));
   const text = await response.text();
   const sent = `${request.method} ${request.path} ${request.body ?? ""} (${request.authorization ?? request.who ?? "sin token"})`;
   alertService?.checkAnsweredFirst(sent);

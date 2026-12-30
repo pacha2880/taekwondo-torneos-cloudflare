@@ -1,3 +1,4 @@
+import { inspect } from "node:util";
 import { expect, vi } from "vitest";
 import type { AlertService, ExpectedAlerts } from "./scene";
 
@@ -11,8 +12,14 @@ type Received = { address: string; method: string; authorization: string | null;
 
 const wait = (milliseconds: number) => new Promise((resolve) => setTimeout(resolve, milliseconds));
 
+function readable(value: unknown): string {
+  if (value instanceof Error) return [value, value.stack, JSON.stringify(value), ...(value.cause === undefined ? [] : [readable(value.cause)])].join(" ");
+  return typeof value === "string" ? value : inspect(value, { depth: null });
+}
+
 const answers: Record<AlertService, (request: Request) => Promise<Response>> = {
   accepts: async () => Response.json({ ok: true }),
+  queues: async () => new Response(null, { status: 202 }),
   rejects: async () => Response.json({ ok: false }, { status: 401 }),
   redirects: async ({ redirect }) => (redirect === "manual" ? new Response(null, { status: 302, headers: { Location: "https://otra.example/" } }) : Response.json({ ok: true })),
   unreachable: () => Promise.reject(new TypeError("Network connection lost.")),
@@ -28,10 +35,9 @@ export function startAlertService(variables: Variables, { service = "accepts", w
   let answered = 0;
   Object.assign(variables, { ALERTS_URL, ALERTS_KEY });
   if (without) delete variables[without];
-  const note = (...values: unknown[]) => void logged.push(values.map(String).join(" "));
+  const note = (...values: unknown[]) => void logged.push(values.map(readable).join(" "));
   const spies = [
-    vi.spyOn(console, "error").mockImplementation(note),
-    vi.spyOn(console, "warn").mockImplementation(note),
+    ...(["error", "warn", "log", "info", "debug"] as const).map((method) => vi.spyOn(console, method).mockImplementation(note)),
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
       const request = new Request(input, init);
       received.push({ address: request.url, method: request.method, authorization: request.headers.get("Authorization"), type: request.headers.get("Content-Type"), text: await request.text() });

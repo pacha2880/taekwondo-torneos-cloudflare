@@ -33,6 +33,8 @@ Primero se registra el error, como hasta ahora; después sale la alerta. La resp
 | alert-14 | Un pedido rechazado: el club no existe | 404 | ninguna |
 | alert-15 | Falla buscar un atleta por su CI | 500 | dice `list_athletes`; ni el CI ni el mensaje del error |
 | alert-16 | Falla ver el club 7 | 500 | dice `get_club`, sin el 7 |
+| alert-17 | Una operación falla con un `TypeError` | 500 | `Error 500 en la API: TypeError`, y el tipo también en la clave |
+| alert-18 | Falla una operación, está `ALERTS_URL` y falta `ALERTS_KEY` | 500 | ninguna |
 
 ## La alerta de prueba: `send_test_alert`
 
@@ -41,17 +43,21 @@ Solo un `ADMIN`. Espera al servicio y dice si llegó. No lee ni guarda nada del 
 | Caso | Situación | Resultado |
 |---|---|---|
 | alert-01 | El servicio la acepta | 204, sin cuerpo |
+| alert-19 | El servicio la acepta con un 202 | 204 |
+| alert-20 | El pedido trae un cuerpo que no es un JSON | 204: no se mira |
 | alert-02 | Sin token | 401 `No autenticado: falta el token de acceso`, y no sale nada |
 | alert-03 | La mesa | 403 `No tienes permiso para esta acción`, y no sale nada |
 | alert-04 | Falta `ALERTS_URL` | 409 `Las alertas no están configuradas en este servidor` |
 | alert-05 ★ | Está `ALERTS_URL` y falta `ALERTS_KEY` | 409, el mismo texto. La API anterior no arrancaba |
 | alert-06 | El servicio responde 401 | 502 `El servicio de alertas respondió 401` |
 | alert-07 | El servicio responde una redirección | 502 `El servicio de alertas respondió 302` |
-| alert-08 ★ | No se puede llegar al servicio, o no contesta a tiempo | 502 `No se pudo contactar al servicio de alertas`. La API anterior agregaba entre paréntesis el nombre de un error de Python |
+| alert-08 ★ | No se puede llegar al servicio, o no contesta en 10 segundos | 502 `No se pudo contactar al servicio de alertas`. La API anterior agregaba entre paréntesis el nombre de un error de Python |
+
+El caso prueba solo que no se puede llegar. Los 10 segundos se prueban en `test/`.
 
 ## Una versión nueva
 
-La avisa el CI al terminar de publicar, no la API: el Durable Object se duerme y despierta muchas veces al día, y su arranque no dice nada. Es `info`, `Versión <commit> en marcha`, y repetir una publicación no repite el aviso. Si no sale, la publicación vale igual y queda una advertencia en el CI.
+La avisa el CI al terminar de publicar, no la API: el Durable Object se duerme y despierta muchas veces al día, y su arranque no dice nada. Es `info`, `Versión <commit> en marcha`, y lleva `clave` y `cada_minutos` para que repetir una publicación no repita el aviso en 30 días. Si no sale, la publicación vale igual y queda una advertencia en el CI.
 
 ## Lo que no avisa
 
