@@ -35,3 +35,7 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 - La red de la sesión en la nube no abre `developers.cloudflare.com`. La búsqueda web limitada a ese dominio sí trae las cifras (2026-12-29).
 - Las partidas `team-…` son del grupo 1 y las graba la API anterior con `--kind team`. `npm run judge` salta las que no usan la operación pedida. Con las cinco operaciones tardan unos 3 minutos y medio, porque cada contraseña se calcula de verdad; se parten con `-t "partida team-0000[0-1]"` y así hasta `[4-5]` (2026-12-29).
 - En los casos y en las partidas una contraseña guardada se escribe `clave:<contraseña>`. El juez la cambia por un scrypt barato al cargarla y exige el de `rules/data.md` en lo que guarda una operación (2026-12-29).
+
+## Diferencias conocidas que se dejaron así
+
+- En un 422, un número que JavaScript no guarda exacto vuelve redondeado en `input`: `12345678901234567890` sale `12345678901234567000`. El error y su texto están bien. Se probó arreglarlo con `JSON.rawJSON` y se descartó: el lector pasa a rechazar un JSON válido con miles de niveles y complica el validador de todas las operaciones (2026-12-30).
