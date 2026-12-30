@@ -1,7 +1,6 @@
 import { requireRole } from "../access";
 import type { Operation } from "../api";
-import { ATHLETE_COLUMNS, showAthletes, type StoredAthlete } from "../athletes";
-import { compareByLetterCode } from "../text_order";
+import { ATHLETE_COLUMNS, byNameAndId, showAthletes, type StoredAthlete } from "../athletes";
 import { withoutCaseOrAccents } from "../text_search";
 import { optional, text, validate } from "../validation";
 
@@ -17,6 +16,6 @@ export const list_athletes: Operation = async (call) => {
     .exec<StoredAthlete>(`SELECT ${ATHLETE_COLUMNS.join(", ")} FROM athletes`)
     .toArray()
     .filter(({ name, ci }) => [name, ci ?? ""].some((text) => withoutCaseOrAccents(text).includes(searched)))
-    .sort((one, other) => compareByLetterCode(one.name, other.name) || one.id - other.id);
+    .sort(byNameAndId);
   return http.json(showAthletes(sql, athletes));
 };
