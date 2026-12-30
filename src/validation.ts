@@ -15,6 +15,8 @@ export class Refusal {
   ) {}
 }
 
+export const MISSING_FIELD = new Refusal("missing", "Falta este campo");
+
 type Field = { (input: unknown): unknown; valueIfMissing?: unknown };
 type Fields = Record<string, Field>;
 type Values<Checked extends Fields> = { [Name in keyof Checked]: Exclude<ReturnType<Checked[Name]>, Refusal> };
@@ -77,7 +79,7 @@ export function validate<Path extends Fields, Body extends Fields = {}>(http: Co
     for (const [name, field] of Object.entries(fields))
       if (received.has(name)) check("body", name, field, received.get(name));
       else if ("valueIfMissing" in field) values[name] = field.valueIfMissing;
-      else problems.push({ type: "missing", loc: ["body", name], msg: "Falta este campo", input: sent });
+      else problems.push({ ...MISSING_FIELD, loc: ["body", name], input: sent });
   };
 
   for (const [name, field] of Object.entries(path)) check("path", name, field, http.req.param(name));
