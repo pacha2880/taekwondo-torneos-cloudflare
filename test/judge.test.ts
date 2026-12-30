@@ -4,10 +4,12 @@ import { env } from "cloudflare:workers";
 import { describe, expect, test } from "vitest";
 import { type Bindings, readBody } from "../judge/bindings";
 import { firstDifference } from "../judge/differences";
+import { checkExhibition, differenceIgnoringTheDraw, drawsAnExhibition, type DrawnBracket } from "../judge/exhibition";
 import { withoutFreeTexts } from "../judge/free_texts";
 import type { Game } from "../judge/games";
+import { type Message, WatchedStream } from "../judge/live_messages";
 import { isExpectedValue, storedValue } from "../judge/passwords";
-import { checkStart } from "../judge/start";
+import { checkExhibitionDraw, checkStart } from "../judge/start";
 import { ExpectedTables } from "../judge/tables";
 import { claimsOf, tokenOf } from "../judge/tokens";
 import { DATABASE_NAME } from "../src/index";
@@ -58,6 +60,78 @@ describe("el juez rechaza un inicio mal hecho", () => {
     });
 });
 
+const gamesWithExhibitions = (await (await games.fetch("http://games/")).json<string[]>()).filter((name) => name.startsWith("exhibition-"));
+
+async function verdictsOnRecordedExhibitions(name: string, spoil: (sql: SqlStorage) => void = () => {}) {
+  const game = await (await games.fetch(`http://games/${name}`)).json<Game>();
+  const tables = new ExpectedTables(game);
+  const verdicts: string[] = [];
+  for (const step of game.steps) {
+    tables.apply(step.before ?? {});
+    tables.apply(step.changes ?? {});
+    if (!drawsAnExhibition(step)) continue;
+    const answer = step.response.body as DrawnBracket;
+    await runInDurableObject(database, (_, { storage }) => {
+      tables.overwrite(storage);
+      spoil(storage.sql);
+      try {
+        checkExhibitionDraw(storage.sql, answer.id, JSON.parse(step.body!).athlete_ids);
+        checkExhibition(storage.sql, step, answer);
+        verdicts.push("bien");
+      } catch (error) {
+        verdicts.push((error as Error).message);
+      }
+    });
+  }
+  return verdicts;
+}
+
+test("el juez acepta todas las exhibiciones grabadas", async () => {
+  for (const name of gamesWithExhibitions) expect(new Set(["bien", ...(await verdictsOnRecordedExhibitions(name))])).toEqual(new Set(["bien"]));
+});
+
+const SPOILED_GAMES = 5;
+
+describe("el juez rechaza una exhibición mal sorteada", () => {
+  const spoiled: Record<string, string> = {
+    "dos veces el mismo atleta": "UPDATE matches SET athlete_red_id = (SELECT max(athlete_red_id) FROM matches), athlete_blue_id = (SELECT max(athlete_red_id) FROM matches) WHERE bracket_id = (SELECT max(id) FROM brackets)",
+    "un ganador sin pelear": "UPDATE matches SET winner_id = athlete_red_id WHERE status = 'PENDING' AND bracket_id = (SELECT max(id) FROM brackets)",
+    "un combate que lleva a sí mismo": "UPDATE matches SET next_match_id = id",
+    "otro nombre que el de la respuesta": "UPDATE athletes SET name = 'Otra persona'",
+  };
+  for (const [mistake, query] of Object.entries(spoiled))
+    test(mistake, async () => {
+      const verdicts = [];
+      for (const name of gamesWithExhibitions.slice(0, SPOILED_GAMES)) verdicts.push(...(await verdictsOnRecordedExhibitions(name, (sql) => sql.exec(query))));
+      expect(verdicts.length).toBeGreaterThan(0);
+      expect(verdicts).not.toContain("bien");
+    });
+
+  const side = { id: 1, athlete_red_id: 1, athlete_blue_id: 2, winner_id: null, athlete_red_name: "Ana", athlete_blue_name: "Luz", winner_name: null };
+  const difference = (received: object) => differenceIgnoringTheDraw({ id: 1, name: "Gala", matches: [side] }, { id: 1, name: "Gala", matches: [side], ...received });
+
+  test("acepta los lados al revés", () => expect(difference({ matches: [{ ...side, athlete_red_id: 2, athlete_blue_id: 1, athlete_red_name: "Luz", athlete_blue_name: "Ana" }] })).toBeNull());
+  test("rechaza otro nombre de la llave", () => expect(difference({ name: "Otra" })).not.toBeNull());
+  test("rechaza un lado vacío", () => expect(difference({ matches: [{ ...side, athlete_blue_id: null }] })).not.toBeNull());
+  test("rechaza que falte un combate", () => expect(difference({ matches: [] })).not.toBeNull());
+});
+
+test("el juez compara lo que guarda la bitácora como JSON, sin mirar espacios ni orden", async () => {
+  const columns = ["id", "match_id", "corrected_by", "corrected_at", "previous"];
+  const table = (previous: string) => new ExpectedTables({ seed: 0, tournament_id: 1, tables: { match_corrections: { columns, rows: [[1, 1, "admin", "2026-11-15 14:00:00.000000", previous]] } }, steps: [] });
+  const verdict = await runInDurableObject(database, (_, { storage }) => {
+    storage.transactionSync(() => {
+      storage.sql.exec("PRAGMA defer_foreign_keys = ON");
+      storage.sql.exec("DELETE FROM match_corrections");
+      storage.sql.exec("INSERT OR IGNORE INTO brackets (id, size, generated_at) VALUES (999, 2, '2026-11-15 14:00:00.000000')");
+      storage.sql.exec("INSERT OR IGNORE INTO matches (id, bracket_id, round_number, slot, status) VALUES (1, 999, 1, 0, 'PENDING')");
+      storage.sql.exec("INSERT INTO match_corrections VALUES (1, 1, 'admin', '2026-11-15 14:00:00.000000', ?)", '{"winner_id":1,"status":"finished"}');
+    });
+    return { same: table('{"status": "finished", "winner_id": 1}').firstDifference(storage.sql), other: table('{"status": "finished", "winner_id": 2}').firstDifference(storage.sql) };
+  });
+  expect(verdict).toEqual({ same: null, other: expect.stringContaining("previous") });
+});
+
 describe("el juez mira cómo se guarda una contraseña", () => {
   const PASSWORD = "clave-inventada";
   const hash = (password: string, salt: Buffer, cost = 32768) => scryptSync(password, salt, 32, { N: cost, r: 8, p: 3, maxmem: 64 * 1024 * 1024 }).toString("base64");
@@ -84,8 +158,9 @@ test("el juez lee el token de quien inicia sesión y rechaza uno con otra firma"
   await expect(claimsOf(await tokenOf("foreign_signature", now, secretKey), now, secretKey)).rejects.toThrow();
 });
 
-describe("el juez acepta una respuesta sin cuerpo solo en un 204", () => {
+describe("el juez acepta una respuesta sin cuerpo solo en un 204 o un 304", () => {
   test("acepta un 204 vacío", () => expect(readBody(204, "")).toBeNull());
+  test("acepta un 304 vacío", () => expect(readBody(304, "")).toBeNull());
   test("rechaza un 200 vacío", () => expect(() => readBody(200, "")).toThrow());
   test("rechaza un 201 vacío", () => expect(() => readBody(201, "")).toThrow());
 });
@@ -102,4 +177,30 @@ describe("el juez deja libre la explicación de una fecha mal escrita, y nada m�
   test("rechaza otro campo", () => expect(difference({ ...recorded, loc: ["body", "name"] })).not.toBeNull());
   test("compara entero cualquier otro error", () => expect(difference({ ...recorded, type: "enum" }, { ...recorded, type: "enum", ctx: { error: "otro" } })).not.toBeNull());
   test("mira también el segundo error", () => expect(firstDifference(withoutFreeTexts({ detail: [recorded, recorded] }), withoutFreeTexts({ detail: [recorded, { ...recorded, input: "otra" }] }))).not.toBeNull());
+});
+
+describe("el juez compara lo que llega por un stream abierto", () => {
+  const SENT = 'retry: 3000\n\nevent: area\ndata: {"id":1,"next_matches":[]}\n\n';
+  const EXPECTED: Message[] = ["retry: 3000", { event: "area", data: { id: 1, next_matches: [] } }];
+  const verdict = async (body: BodyInit, expected = EXPECTED) => {
+    const stream = new WatchedStream();
+    stream.open(new Response(body));
+    try {
+      await stream.check(expected);
+      await stream.stop();
+      return "bien";
+    } catch (error) {
+      return (error as Error).message;
+    }
+  };
+  const broken = () => new ReadableStream({ pull: (controller) => controller.error(new Error("corte")) });
+
+  test("acepta lo mismo", async () => expect(await verdict(SENT)).toBe("bien"));
+  test("rechaza que falte un mensaje", async () => expect(await verdict("retry: 3000\n\n")).not.toBe("bien"));
+  test("rechaza un mensaje sin su línea vacía", async () => expect(await verdict(SENT.slice(0, -1))).not.toBe("bien"));
+  test("rechaza un mensaje de más", async () => expect(await verdict(`${SENT}: ping\n\n`)).toContain("de más"));
+  test("rechaza otro nombre", async () => expect(await verdict(SENT.replace("event: area", "event: snapshot"))).not.toBe("bien"));
+  test("rechaza otro dato", async () => expect(await verdict(SENT.replace(":1", ":2"))).not.toBe("bien"));
+  test("rechaza un campo de más", async () => expect(await verdict(SENT.replace(":1", ':1,"ci":null'))).not.toBe("bien"));
+  test("rechaza un stream que se corta", async () => expect(await verdict(broken())).toContain("se cortó"));
 });

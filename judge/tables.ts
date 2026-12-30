@@ -1,7 +1,13 @@
 import type { Game, Row, TableChanges } from "./games";
+import { firstDifference as differenceBetween } from "./differences";
 import { isExpectedValue, storedValue } from "./passwords";
 
 type Tables = Map<string, Map<string, Row>>;
+
+const PLACES_OF_THE_DRAW = ["athlete_red_id", "athlete_blue_id", "winner_id"];
+const COLUMN_WITH_JSON = "previous";
+
+const isSameJson = (expected: SqlStorageValue, received: SqlStorageValue) => typeof expected === "string" && typeof received === "string" && differenceBetween(JSON.parse(expected), JSON.parse(received)) === null;
 
 const quoted = (values: readonly unknown[]) => values.map(() => "?").join(", ");
 
@@ -23,7 +29,12 @@ export class ExpectedTables {
     for (const [name, rows] of Object.entries(saved)) for (const row of rows) this.rows.get(name)!.set(this.#key(name, row), row);
   }
 
-  firstDifference(sql: SqlStorage, ignored: string[] = []): string | null {
+  #isExpected(table: string, column: string, expected: SqlStorageValue, received: SqlStorageValue, isDrawn: boolean) {
+    if (isDrawn && table === "matches" && PLACES_OF_THE_DRAW.includes(column)) return (expected === null) === (received === null);
+    return isExpectedValue(expected, received) || (column === COLUMN_WITH_JSON && isSameJson(expected, received));
+  }
+
+  firstDifference(sql: SqlStorage, ignored: string[] = [], drawnBracketId: number | null = null): string | null {
     for (const [name, expected] of this.rows) {
       if (ignored.includes(name)) continue;
       const received = new Map([...sql.exec(`SELECT ${this.columns[name]!.join(", ")} FROM ${name}`).raw()].map((row) => [this.#key(name, row), row]));
@@ -31,7 +42,8 @@ export class ExpectedTables {
         const [left, right] = [expected.get(key), received.get(key)];
         if (!left) return `tabla ${name}: sobra la fila ${key} ${JSON.stringify(right)}`;
         if (!right) return `tabla ${name}: falta la fila ${key} ${JSON.stringify(left)}`;
-        const column = left.findIndex((value, position) => !isExpectedValue(value, right[position]!));
+        const isDrawn = drawnBracketId !== null && left[this.columns[name]!.indexOf("bracket_id")] === drawnBracketId;
+        const column = left.findIndex((value, position) => !this.#isExpected(name, this.columns[name]![position]!, value, right[position]!, isDrawn));
         if (column >= 0)
           return `tabla ${name}, fila ${key}, columna ${this.columns[name]![column]}: se esperaba ${JSON.stringify(left[column])} y quedó ${JSON.stringify(right[column])}`;
       }

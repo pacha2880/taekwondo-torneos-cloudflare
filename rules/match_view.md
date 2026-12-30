@@ -2,7 +2,7 @@
 
 ## Cómo se muestra un combate
 
-`forfeit_match`, `undo_forfeit`, `get_bracket`, `move_match_to_area`, `get_area_queue` y `reorder_area_queue` muestran el combate con esta forma:
+`forfeit_match`, `undo_forfeit`, `get_bracket`, `move_match_to_area`, `get_area_queue`, `reorder_area_queue` y las operaciones de `rules/calls.md`, `rules/corrections.md`, `rules/exhibition.md`, `rules/athlete_matches.md`, `rules/live.md` y `rules/awards.md` muestran el combate con esta forma:
 
 - `round_scores`: los rounds por `round_number`.
 - `in_combat`: `PENDING` con al menos un round.

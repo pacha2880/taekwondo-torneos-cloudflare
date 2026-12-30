@@ -47,6 +47,94 @@ test("un multipart con el tipo en mayúsculas vale", async () => {
   expect(await statusOf(loginWithBody(`${body}--Limite--\r\n`, "MULTIPART/FORM-DATA; BOUNDARY=Limite"))).toBe(200);
 });
 
+const fieldsOfTheTable = { username: "table", password: passwordOf("table") };
+
+const multipartWithParts = (parts: string[]) => loginWithBody(`${parts.map((part) => `--Limite\r\n${part}\r\n`).join("")}--Limite--\r\n`, 'multipart/form-data; boundary="Limite"');
+
+const multipartWithHeaders = (headersOf: (name: string) => string, fields: Record<string, string> = fieldsOfTheTable) =>
+  multipartWithParts(Object.entries(fields).map(([name, value]) => `${headersOf(name)}\r\n\r\n${value}`));
+
+const statusWithPassword = (password: string) => {
+  const { path, method, body, contentType } = multipartWithHeaders((name) => `Content-Disposition: form-data; name=${name}`, { username: "table", password });
+  return runInDurableObject(database, async (_, { storage }) => {
+    storage.sql.exec("DELETE FROM team_users");
+    storage.sql.exec("INSERT INTO team_users VALUES (1, 'table', ?, 1)", storedPassword(password));
+    return (await createApi(storage, env).request(path, { method, body, headers: { "Content-Type": contentType! } })).status;
+  });
+};
+
+test.each<[string, (name: string) => string]>([
+  ["el nombre sin comillas", (name) => `Content-Disposition: form-data; name=${name}`],
+  ["el nombre sin comillas, después del tipo", (name) => `Content-Type: text/plain; charset=utf-8\r\nContent-Disposition: form-data; name=${name}`],
+  ["el nombre entre comillas, después del tipo", (name) => `Content-Type: text/plain; charset=utf-8\r\nContent-Disposition: form-data; name="${name}"`],
+  ["la cabecera en minúsculas y el nombre sin comillas", (name) => `content-disposition: form-data; name=${name}`],
+])("un multipart vale con %s", async (_, headersOf) => {
+  expect(await statusOf(multipartWithHeaders(headersOf))).toBe(200);
+});
+
+test("en un multipart, un nombre entre comillas con un signo igual es otro campo", async () => {
+  const request = multipartWithHeaders((name) => `Content-Disposition: form-data; name="${name}"`, { ...fieldsOfTheTable, "a=username": "nadie" });
+  expect(await statusOf(request)).toBe(200);
+});
+
+test.each(["filename=clave.txt", "filename=clave.txt; filename*=utf-8''clave.txt", 'filename=""'])("en un multipart, un campo con %s es un archivo", async (file) => {
+  const request = multipartWithHeaders((name) => `Content-Disposition: form-data; name=${name}; ${file}`);
+  expect(await answerTo(request)).toMatchObject({ status: 422, body: { detail: [{ type: "string_type" }, { type: "string_type" }] } });
+});
+
+test("lo que sigue al separador final de un multipart no cuenta", async () => {
+  const { body, contentType } = multipartWithHeaders((name) => `Content-Disposition: form-data; name=${name}`);
+  expect(await statusOf(loginWithBody(`${body}${"una línea\r\n".repeat(20)}`, contentType!))).toBe(200);
+});
+
+const REPEATED_HEADER = "Content-Disposition: form-data; name=a\r\n".repeat(20_000);
+
+test.each([
+  ["comillas sin cerrar", `--L\r\nX: "${'\\"'.repeat(1_000_000)}\r\n\r\nx\r\n--L--\r\n`, "boundary=L"],
+  ["miles de cabeceras", `--L\r\n${REPEATED_HEADER}\r\nx\r\n--L--\r\n`, "boundary=L"],
+  ["miles de cabeceras separadas por \\n", `--L\n${REPEATED_HEADER.replaceAll("\r", "")}\nx\n--L--\n`, "boundary=L"],
+  ["miles de cabeceras separadas por \\r", `--L\r\n${REPEATED_HEADER.replaceAll("\n", "")}\r\n\r\nx\r\n--L--\r\n`, "boundary=L"],
+  ["miles de cabeceras tras un separador en medio de una línea", `\r\n\r\nxx--L\r\n${REPEATED_HEADER}\r\nx\r\n--L--\r\n`, "boundary=L"],
+  ["miles de cabeceras y otro boundary entre comillas", `\r\n--L\r\n${REPEATED_HEADER}\r\nx\r\n--L--\r\n`, 'x="; boundary=Z"; boundary=L'],
+  ["un boundary enorme que casi coincide", `\n--${"a".repeat(29_999)}b`.repeat(30), `boundary=${"a".repeat(30_000)}`],
+  ["cientos de miles de parámetros", `--L\r\nContent-Disposition: form-data; name="a"${";a=1".repeat(500_000)}\r\n\r\nx\r\n--L--\r\n`, "boundary=L"],
+  ["miles de cabeceras y una barra en el boundary", `\r\n--LM\r\n${REPEATED_HEADER}\r\nx\r\n--LM--\r\n`, 'boundary="L\\M"'],
+])("un multipart con %s se responde enseguida", async (_, body, boundary) => {
+  const start = performance.now();
+  expect(await statusOf(loginWithBody(body, `multipart/form-data; ${boundary}`))).toBeOneOf([400, 422]);
+  expect(performance.now() - start).toBeLessThan(500);
+});
+
+test.each([
+  [256, 200],
+  [257, 400],
+])("un multipart con un boundary de %i letras responde %i", async (length, status) => {
+  const { body } = multipartWithHeaders((name) => `Content-Disposition: form-data; name="${name}"`);
+  const boundary = "L".repeat(length);
+  expect(await statusOf(loginWithBody(body!.replaceAll("--Limite", `--${boundary}`), `multipart/form-data; boundary=${boundary}`))).toBe(status);
+});
+
+test.each([
+  [30_000, 200],
+  [40_000, 400],
+])("un multipart con %i letras de cabeceras en un campo responde %i", async (length, status) => {
+  const withLength = (header: string) => `${header}${"x".repeat(length - header.length)}`;
+  expect(await statusOf(multipartWithHeaders((name) => withLength(`Content-Disposition: form-data; name="${name}"\r\nX: `)))).toBe(status);
+});
+
+test("en un multipart, el separador en medio de un valor es parte del valor", async () => {
+  const password = "x--Limite\r\nContent-Disposition: form-data; name=a\r\n\r\nb";
+  expect(await statusWithPassword(password)).toBe(200);
+});
+
+test.each([" clave ", "clave\r\n", "clave\r", "\r\n\r\nclave"])("en un multipart, la contraseña %j llega con sus espacios y saltos", async (password) => {
+  expect(await statusWithPassword(password)).toBe(200);
+});
+
+test("una contraseña que parece una cabecera llega tal cual en un multipart", async () => {
+  expect(await statusWithPassword("Content-Disposition: form-data; name=ñ")).toBe(200);
+});
+
 const missing = (name: string) => ({ type: "missing", loc: ["body", name], msg: "Falta este campo", input: null });
 
 test.each([

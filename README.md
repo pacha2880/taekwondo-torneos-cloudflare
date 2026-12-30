@@ -32,6 +32,10 @@ Los errores 500 y cada versión nueva avisan a Telegram a través de `pacha-hub`
 
 La clave es propia de este servidor. Se crea en el repo `pacha-hub`, con el cliente `taekwondo-cloudflare` y el canal `alertas-tkd`.
 
+## Los correos de cierre
+
+Al cerrar las inscripciones, cada cuenta recibe la lista de sus atletas y el organizador una copia. Salen por Brevo cuando GitHub tiene los secretos `BREVO_API_KEY`, `MAIL_FROM` (un remitente verificado en Brevo) y, para la copia, `ORGANIZER_EMAIL`. El CI los pasa a Cloudflare al publicar. Sin ellos, los correos quedan retenidos en la bandeja y todo lo demás funciona. Para apagarlos después hay que borrarlos en los dos lados, como las alertas.
+
 ## Lo que decides tú
 
 [rules/gaps.md](rules/gaps.md) tiene los casos que nadie había definido. Ninguno frena las tareas.

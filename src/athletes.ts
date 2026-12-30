@@ -1,5 +1,6 @@
 import { GENDERS, SHOWN_GRADES } from "./category_structure";
 import { date } from "./dates";
+import { withSingleSpaces } from "./outer_spaces";
 import { Problem } from "./problems";
 import { shownOption } from "./stored_values";
 import { withoutCaseOrAccents } from "./text_search";
@@ -63,7 +64,7 @@ export function requireFreeCi(sql: SqlStorage, ci: string | null, ownerId: numbe
   if (owners.some(({ id }) => id !== ownerId)) throw new Problem(409, "Ya existe un atleta con ese CI");
 }
 
-const comparableName = (name: string) => withoutCaseOrAccents(name).trim().split(/\s+/).join(" ");
+const comparableName = (name: string) => withSingleSpaces(withoutCaseOrAccents(name));
 
 const findSimilarIds = (sql: SqlStorage, { id, name, ci, birth_date }: StoredAthlete) =>
   sql

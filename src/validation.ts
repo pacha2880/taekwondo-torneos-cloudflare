@@ -1,4 +1,5 @@
 import type { Context } from "hono";
+import { withoutOuterSpaces } from "./outer_spaces";
 import { type FieldProblem, Problem } from "./problems";
 
 const LEAST_INTEGER = -2147483648;
@@ -62,7 +63,8 @@ function readWholeNumber(input: unknown) {
   if (typeof input === "boolean") return Number(input);
   if (typeof input === "number") return Number.isInteger(input) ? input : new Refusal("int_from_float", NOT_WHOLE);
   if (typeof input !== "string") return new Refusal("int_type", NOT_WHOLE);
-  return WHOLE_NUMBER_AS_TEXT.test(input.trim()) ? Number(input.replaceAll("_", "")) : new Refusal("int_parsing", NOT_WHOLE);
+  const written = withoutOuterSpaces(input);
+  return WHOLE_NUMBER_AS_TEXT.test(written) ? Number(written.replaceAll("_", "")) : new Refusal("int_parsing", NOT_WHOLE);
 }
 
 export const integer =
@@ -78,7 +80,7 @@ export const integer =
 function readDecimalNumber(input: unknown) {
   if (typeof input === "number" || typeof input === "boolean") return Number(input);
   if (typeof input !== "string") return new Refusal("float_type", NOT_A_NUMBER);
-  const written = input.trim();
+  const written = withoutOuterSpaces(input);
   if (NOT_FINITE_AS_TEXT.test(written)) return /nan/i.test(written) ? NaN : Number(`${written.startsWith("-") ? "-" : ""}Infinity`);
   return DECIMAL_NUMBER_AS_TEXT.test(written) ? Number(written.replaceAll("_", "")) : new Refusal("float_parsing", NOT_A_NUMBER);
 }
@@ -108,7 +110,7 @@ export const text =
   ({ minimum, maximum, trimmed = false }: { minimum: number; maximum: number; trimmed?: boolean }) =>
   (input: unknown) => {
     if (typeof input !== "string" || !input.isWellFormed()) return NOT_A_TEXT;
-    const value = trimmed ? input.trim() : input;
+    const value = trimmed ? withoutOuterSpaces(input) : input;
     const length = [...value].length;
     if (length < minimum) return new Refusal("string_too_short", minimum === 1 ? "No puede quedar vacío" : `Tiene que tener al menos ${minimum} caracteres`, { min_length: minimum });
     if (length > maximum) return new Refusal("string_too_long", `Puede tener hasta ${maximum} caracteres`, { max_length: maximum });
@@ -132,15 +134,23 @@ export function yesOrNo(input: unknown) {
 }
 
 export const list =
-  <Item>(item: (input: unknown) => Item | Refusal | InnerRefusals, { canBeEmpty = true, maximum = Infinity } = {}) =>
+  <Item>(item: (input: unknown) => Item | Refusal | InnerRefusals, { minimum = 0, maximum = Infinity } = {}) =>
   (input: unknown) => {
     if (!Array.isArray(input)) return new Refusal("list_type", "Tiene que ser una lista");
     const sizes = { field_type: "List", actual_length: input.length };
-    if (!canBeEmpty && !input.length) return new Refusal("too_short", "Tiene que tener al menos un elemento", { ...sizes, min_length: 1 });
     if (input.length > maximum) return new Refusal("too_long", `Puede tener hasta ${maximum} elementos`, { ...sizes, max_length: maximum });
     const items = input.map((sent) => item(sent));
     const refused = items.flatMap((value, position) => refusedAt(position, value, input[position]));
-    return refused.length ? new InnerRefusals(refused) : (items as Item[]);
+    if (refused.length) return new InnerRefusals(refused);
+    if (input.length < minimum) return new Refusal("too_short", `Tiene que tener al menos ${minimum === 1 ? "un elemento" : `${minimum} elementos`}`, { ...sizes, min_length: minimum });
+    return items as Item[];
+  };
+
+export const withoutRepeating =
+  <Item>(items: (input: unknown) => Item[] | Refusal | InnerRefusals, refusal: string) =>
+  (input: unknown) => {
+    const values = items(input);
+    return Array.isArray(values) && new Set(values).size < values.length ? new Refusal("value_error", refusal, { error: {} }) : values;
   };
 
 export const object =
@@ -158,6 +168,11 @@ export const unchangedIfNull = <Value>(field: (input: unknown) => Value) => opti
 export const orNull = <Value>(field: (input: unknown) => Value) => (input: unknown) => (input === null ? null : field(input));
 
 export const optionalOrNull = <Value>(field: (input: unknown) => Value) => optional(orNull(field), undefined);
+
+export function requireFilled(changes: Record<string, unknown>, namesThatCanBeEmpty: string[] = []) {
+  const emptied = Object.entries(changes).filter(([name, value]) => value === null && !namesThatCanBeEmpty.includes(name));
+  if (emptied.length) throw new Problem(422, `Estos campos no pueden quedar vacíos: ${emptied.map(([name]) => name).join(", ")}`);
+}
 
 export const decodeKeepingFirstMark = (bytes: ArrayBuffer) => new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes);
 
