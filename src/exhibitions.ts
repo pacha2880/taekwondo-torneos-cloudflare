@@ -36,3 +36,6 @@ export function findExhibition(sql: SqlStorage, bracketId: number, requester: Re
   if (!found || !canSeeTournament(found.status, requester)) throw new Problem(404, "Llave de exhibición no encontrada");
   return found;
 }
+
+export const findExhibitionsOfTournament = (sql: SqlStorage, tournamentId: number) =>
+  sql.exec<StoredBracket>(`SELECT ${BRACKET_COLUMNS} FROM brackets WHERE category_id IS NULL AND tournament_id = ? ORDER BY id`, tournamentId).toArray();
