@@ -2,7 +2,8 @@ import { verify } from "hono/jwt";
 import type { Call } from "./api";
 import { Problem } from "./problems";
 
-export type Role = "ADMIN" | "CONTROL_TABLE" | "INSPECTOR" | "WEIGH_IN" | "AWARDS";
+export const ROLES = ["ADMIN", "CONTROL_TABLE", "INSPECTOR", "WEIGH_IN", "AWARDS"] as const;
+export type Role = (typeof ROLES)[number];
 export type Requester = { username: string; roles: Role[] };
 
 const ACCEPTED_CLOCK_DIFFERENCE_SECONDS = 30;
