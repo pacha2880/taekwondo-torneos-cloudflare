@@ -26,7 +26,13 @@ type Field = { (input: unknown): unknown; valueIfMissing?: unknown };
 type Fields = Record<string, Field>;
 type Values<Checked extends Fields> = { [Name in keyof Checked]: Exclude<ReturnType<Checked[Name]>, Refusal | ItemRefusals> };
 
-function readWholeNumber(input: unknown) {
+const keepSentDigits = (_: string, value: unknown, { source }: { source?: string }) =>
+  typeof value === "number" && Math.abs(value) > Number.MAX_SAFE_INTEGER ? JSON.rawJSON(source!) : value;
+
+const readSentDigits = (input: unknown) => (JSON.isRawJSON(input) ? Number(input.rawJSON) : input);
+
+function readWholeNumber(sent: unknown) {
+  const input = readSentDigits(sent);
   if (typeof input === "boolean") return Number(input);
   if (typeof input === "number") return Number.isInteger(input) ? input : new Refusal("int_from_float", NOT_WHOLE);
   if (typeof input !== "string") return new Refusal("int_type", NOT_WHOLE);
@@ -67,7 +73,8 @@ export const text =
 const YES = ["1", "true", "t", "yes", "y", "on"];
 const NO = ["0", "false", "f", "no", "n", "off"];
 
-export function yesOrNo(input: unknown) {
+export function yesOrNo(sent: unknown) {
+  const input = readSentDigits(sent);
   if (typeof input === "boolean") return input;
   if (typeof input !== "string" && !Number.isInteger(input)) return new Refusal("bool_type", "Tiene que ser true o false");
   const answer = String(input).toLowerCase();
@@ -101,7 +108,7 @@ export async function readBody(http: Context): Promise<unknown> {
   if (text === "") return null;
   if (!JSON_CONTENT.test(http.req.header("Content-Type") ?? "")) return text;
   try {
-    return JSON.parse(text);
+    return JSON.parse(text, keepSentDigits);
   } catch (error) {
     const position = Number(/position (\d+)/.exec((error as Error).message)?.[1] ?? text.length);
     throw new Problem(422, [{ type: "json_invalid", loc: ["body", position], msg: "El cuerpo no es un JSON válido", input: {}, ctx: { error: "JSON mal formado" } }]);
@@ -121,7 +128,7 @@ export function validate<Path extends Fields, Body extends Fields = {}>(http: Co
 
   const checkBody = (sent: unknown, fields: Body, rejectsOthers: boolean) => {
     if (sent === null) return problems.push({ type: "missing", loc: ["body"], msg: "Falta el cuerpo de la petición", input: null });
-    if (typeof sent !== "object" || Array.isArray(sent)) return problems.push({ type: "model_attributes_type", loc: ["body"], msg: "Tiene que ser un objeto JSON", input: sent });
+    if (typeof sent !== "object" || JSON.isRawJSON(sent) || Array.isArray(sent)) return problems.push({ type: "model_attributes_type", loc: ["body"], msg: "Tiene que ser un objeto JSON", input: sent });
     const received = new Map(Object.entries(sent));
     for (const [name, field] of Object.entries(fields))
       if (received.has(name)) check("body", name, field, received.get(name));
