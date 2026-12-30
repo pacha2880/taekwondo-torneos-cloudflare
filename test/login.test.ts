@@ -17,13 +17,16 @@ const database = env.DATABASE.getByName(DATABASE_NAME);
 const { team_users } = team(["table", ["CONTROL_TABLE"]], ["inactive_table", ["CONTROL_TABLE"], false]);
 const REAL_COST = { N: 32768, r: 8, p: 3 };
 
-const statusOf = ({ path, method, body, contentType }: Request) =>
+const answerTo = ({ path, method, body, contentType }: Request) =>
   runInDurableObject(database, async (_, { storage }) => {
     storage.sql.exec("DELETE FROM team_users");
     for (const row of team_users!) storage.sql.exec("INSERT INTO team_users VALUES (?, ?, ?, ?)", ...[row.id!, row.username!, row.password_hash!, row.is_active!].map(storedValue));
     vi.mocked(scryptSync).mockClear();
-    return (await createApi(storage, env).request(path, { method, body, headers: { "Content-Type": contentType! } })).status;
+    const response = await createApi(storage, env).request(path, { method, body, headers: { "Content-Type": contentType! } });
+    return { status: response.status, body: await response.json<{ detail: unknown }>() };
   });
+
+const statusOf = async (request: Request) => (await answerTo(request)).status;
 
 test.each([
   ["no existe", login("nadie")],
@@ -42,6 +45,17 @@ test("el administrador entra con su contraseña", async () => {
 test("un multipart con el tipo en mayúsculas vale", async () => {
   const body = ["username", "password"].map((name) => `--Limite\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${name === "username" ? "table" : passwordOf("table")}\r\n`).join("");
   expect(await statusOf(loginWithBody(`${body}--Limite--\r\n`, "MULTIPART/FORM-DATA; BOUNDARY=Limite"))).toBe(200);
+});
+
+const missing = (name: string) => ({ type: "missing", loc: ["body", name], msg: "Falta este campo", input: null });
+
+test.each([
+  ["vacío", "", 422, [missing("username"), missing("password")]],
+  ["sin ningún campo", "--Limite--\r\n", 422, [missing("username"), missing("password")]],
+  ["que no es un formulario", "a", 400, "No se pudo leer el formulario"],
+  ["vacío que no dice su boundary", "", 400, "No se pudo leer el formulario", "multipart/form-data"],
+])("un multipart %s", async (_, body, status, detail, contentType = "multipart/form-data; boundary=Limite") => {
+  expect(await answerTo(loginWithBody(body, contentType))).toEqual({ status, body: { detail } });
 });
 
 test("una contraseña guardada se reconoce, y otra no", () => {
