@@ -83,6 +83,7 @@ const calling: Case[] = [
   called("call-20", three(), callMatch(2, "table", "{")),
   refused("call-21", three(), callMatch("abc"), 422, problems(badPathId("match_id", "abc"))),
   notCalled("call-22", three({ status: "NO_CONTEST", athlete_red_id: null, athlete_blue_id: null, area_id: null, queue_position: null }), CALL_OVER),
+  notCalled("call-23", three(points(1), { round_scores: inCombat(2) }), CALL_OVER),
 ];
 
 const SHOWN_FRESH = { phase: "pending", red_inspected: false, blue_inspected: false };
@@ -96,7 +97,7 @@ const undoing: Case[] = [
   uncalled("uncall-02", three(READY)),
   notUncalled("uncall-03", three(), UNDO_NOT_CALLED),
   notUncalled("uncall-04", three(READY, { round_scores: inCombat(2) }), "El combate ya tiene rounds cargados: no se puede deshacer el llamado", READY),
-  notUncalled("uncall-05", three({ ...READY, ...points(1) }), "El combate ya terminó: no se puede deshacer el llamado", READY),
+  notUncalled("uncall-05", three({ ...READY, ...points(1) }, { round_scores: inCombat(2) }), "El combate ya terminó: no se puede deshacer el llamado", READY),
   notUncalled("uncall-06", three(CALLED, {}, "FINISHED"), UNDO_OUT_OF_TIME, CALLED),
   notUncalled("uncall-07", three({}, {}, "REGISTRATION_OPEN"), UNDO_OUT_OF_TIME),
   refused("uncall-08", three(CALLED), undoCall(99), 404, NO_MATCH, CALLED),
@@ -105,6 +106,7 @@ const undoing: Case[] = [
   { ...called("uncall-12", three(READY)), before: [undoCall()] },
   refused("uncall-13", three(CALLED), undoCall("abc"), 422, problems(badPathId("match_id", "abc")), CALLED),
   uncalled("uncall-14", three(CALLED), undoCall(2, "admin")),
+  notUncalled("uncall-15", three({}, { round_scores: inCombat(2) }), "El combate ya tiene rounds cargados: no se puede deshacer el llamado"),
 ];
 
 const BLUE_ONLY: Row = { phase: "CALLED", red_inspected: 0, blue_inspected: 1 };
@@ -131,7 +133,7 @@ const inspecting: Case[] = [
   inspected("inspect-13", JUST_CALLED, { red_inspected: true, phase: "ready", winner_id: 1 }, CALLED),
   notInspected("inspect-14", three(), BOTH, 409, detail("El combate no fue llamado: no se puede marcar la inspección"), FRESH),
   notInspected("inspect-15", three(READY, { round_scores: inCombat(2) }), { red_inspected: false }, 409, detail("El combate ya tiene rounds cargados: no se puede marcar la inspección"), READY),
-  notInspected("inspect-16", three({ ...READY, ...points(1) }), { red_inspected: false }, 409, detail("El combate ya terminó: no se puede marcar la inspección"), READY),
+  notInspected("inspect-16", three({ ...READY, ...points(1) }, { round_scores: inCombat(2) }), { red_inspected: false }, 409, detail("El combate ya terminó: no se puede marcar la inspección"), READY),
   notInspected("inspect-17", three(JUST_CALLED, {}, "FINISHED"), BOTH, 409, detail("Solo se puede marcar la inspección con el torneo en curso")),
   refused("inspect-18", three(JUST_CALLED), inspectMatch(BOTH, "inspector", 99), 404, NO_MATCH, JUST_CALLED),
   inspected("inspect-19", JUST_CALLED, BOTH, READY, "admin"),
@@ -142,6 +144,7 @@ const inspecting: Case[] = [
   { ...refused("inspect-25", three(JUST_CALLED), { ...inspectMatch(BOTH), body: "" }, 422, problems({ type: "missing", loc: ["body"], msg: "Falta el cuerpo de la petición" }), JUST_CALLED) },
   notInspected("inspect-26", three({}, {}, "REGISTRATION_OPEN"), BOTH, 409, detail("Solo se puede marcar la inspección con el torneo en curso"), FRESH),
   { ...inspected("inspect-27", JUST_CALLED, BOTH, READY), scene: three({ ...JUST_CALLED, bracket_id: EXHIBITION }) },
+  notInspected("inspect-28", three({}, { round_scores: inCombat(2) }), BOTH, 409, detail("El combate ya tiene rounds cargados: no se puede marcar la inspección"), FRESH),
 ];
 
 export const calls = [...seeing, ...calling, ...undoing, ...inspecting];

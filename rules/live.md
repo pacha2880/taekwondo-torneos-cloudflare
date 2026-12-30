@@ -51,6 +51,7 @@ El torneo no existe, o está en preparación y no lo pide un `ADMIN`: 404 `Torne
 | live-30 | Un `id` que no es un número | 422 `int_parsing` |
 | live-31 | Se miró, y después cambió el nombre del torneo | sale el nuevo |
 | live-32 | La miró un `ADMIN` en preparación, y se abrieron las inscripciones | 200 sin token |
+| live-33 | Se miró, cambió el nombre de un atleta y después se llamó un combate de otra llave | salen las dos cosas |
 
 ## Los cambios al momento: `stream_live_board`
 
@@ -100,6 +101,7 @@ Cada mensaje es `event: <nombre>` y, en la línea siguiente, `data: <JSON en una
 | stream-28 | Atletas con datos privados, sin token | no sale ninguno, ni al abrir ni después |
 | stream-29 | Dos en combate, y el actual termina por retiro | un `area`, con el otro como actual |
 | stream-30 | Un cambio un segundo antes de los 30 minutos | llega, y se cierra a los 30 minutos igual |
+| stream-31 | Se mira el segundo de dos torneos, y cambia uno y después el otro | solo llega el cambio del segundo |
 
 La API anterior se aparta en tres cosas:
 

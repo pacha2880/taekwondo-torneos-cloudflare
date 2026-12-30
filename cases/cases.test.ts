@@ -126,6 +126,7 @@ async function check({ scene, before = [], request, status, body, headers = {}, 
   const received = watched && response.ok ? null : await withReadableToken(readExpectedBody(response.status, text), NOW);
   expect({ status: response.status, body: withPrintableTexts(received) }, sent).toMatchObject({ status, ...(body === undefined ? {} : { body: withPrintableTexts(body) }) });
   for (const [name, value] of Object.entries(headers)) expect(response.headers.get(name), `${sent}: cabecera ${name}`).toBe(value.replace(LAST_ETAG, lastEtag));
+  expect(response.headers.get("ETag") ?? '"no lleva"', `${sent}: un ETag va entre comillas`).toMatch(/^"[^"]+"$/);
   for (const hidden of absent) expect(text, `${sent}: no tiene que salir ${hidden}`).not.toContain(hidden);
   if (alerts) await alertService?.check(sent, text, alerts);
   await inStorage((storage) => {

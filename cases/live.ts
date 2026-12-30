@@ -76,6 +76,7 @@ const photo: Case[] = [
   { id: "live-30", scene: oneQueue(), request: seeLive("abc"), status: 422, body: problems(badPathId("tournament_id", "abc")) },
   shown("live-31", oneQueue(), { tournament_name: "Copa Nueva" }, { before: [seeLive(), editTournament({ name: "Copa Nueva" })] }),
   shown("live-32", hall([], { tournaments: [tournament(1, "DRAFT", { date: "2026-12-01", registration_deadline: "2026-11-20 00:00:00.000000" }), tournament(OTHER_TOURNAMENT, "IN_PROGRESS")] }), { status: "registration_open" }, { before: [seeLive(1, "admin"), openRegistration()] }),
+  shown("live-33", hall([queued(1, 1, 1, 1), queued(2, 2, 2, 1, { athlete_red_id: 3 })], { athletes: [athlete(1, 1), athlete(2, 2), athlete(3, 3)] }), board(shownArea(1, [{ id: 1, phase: "called" }]), shownArea(2, [{ id: 2, athlete_red_name: "Nombre nuevo" }])), { before: [seeLive(), editAthlete({ name: "Nombre nuevo" }, { id: 3 }), callMatch(1)] }),
 ];
 
 const RETRY = "retry: 3000";
@@ -136,6 +137,10 @@ const stream: Case[] = [
   { ...watched("stream-28", hall(pending(1, [1, 1]), { athletes: [SECRET_ATHLETE, athlete(2, 2)] }), board(shownArea(1, ids(1))), after(callMatch(1), areaChanged(1, [{ id: 1, athlete_red_name: "Atleta 1" }]))), absent: PRIVATE },
   watched("stream-29", hall(pending(1, [1, 1], [2, 1]), { round_scores: inCombat(1, 2) }), board(shownArea(1, ids(2), { id: 1 })), after(forfeit(1, 1), areaChanged(1, [], { id: 2 }))),
   watched("stream-30", oneQueue(), board(shownArea(1, ids(1, 2))), wait(1799, ...Array<string>(119).fill(PING)), after(callMatch(1), areaChanged(1, ids(1, 2))), { seconds: 1, receives: [], closes: true }),
+  {
+    ...watched("stream-31", hall([queued(1, 1, 1, 1), queued(9, FOREIGN_CATEGORY, FOREIGN_AREA, 1)], { brackets: [bracket(8), bracket(2, { id: FOREIGN_CATEGORY, category_id: FOREIGN_CATEGORY, tournament_id: OTHER_TOURNAMENT })] }), { tournament_id: 2, areas: [shownArea(FOREIGN_AREA, ids(9))] }, after(callMatch(1)), after(callMatch(9), areaChanged(FOREIGN_AREA, [{ id: 9, phase: "called" }]))),
+    request: watchLive(OTHER_TOURNAMENT),
+  },
 ];
 
 export const live = [...photo, ...stream];

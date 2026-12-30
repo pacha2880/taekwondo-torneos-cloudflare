@@ -63,6 +63,7 @@ El pedido no lleva cuerpo; si llega uno, se ignora.
 | call-20 | Llega un JSON roto como cuerpo | 200: se ignora |
 | call-21 | Un `id` que no es un número | 422 `int_parsing` |
 | call-22 | Sin combate: no quedó nadie para pelear | 409 `El combate ya terminó: no se puede llamar` |
+| call-23 | Terminado, con sus rounds | 409, igual: se mira antes que los rounds |
 
 ## Deshacer el llamado: `undo_match_call`
 
@@ -74,7 +75,7 @@ La fase vuelve a `PENDING` y las dos marcas se borran. Fuera de curso: `Solo se 
 | uncall-02 | Listo | 200, igual |
 | uncall-03 | No fue llamado | 409 `El combate no fue llamado` |
 | uncall-04 | Listo y con un round | 409 `El combate ya tiene rounds cargados: no se puede deshacer el llamado` |
-| uncall-05 | Terminado, con la fase guardada en listo | 409 `El combate ya terminó: no se puede deshacer el llamado` |
+| uncall-05 | Terminado, con sus rounds y la fase guardada en listo | 409 `El combate ya terminó: no se puede deshacer el llamado` |
 | uncall-06 | Torneo finalizado | 409, fuera de curso |
 | uncall-07 | Torneo en pesaje, sin llamar | 409, fuera de curso |
 | uncall-08 | No existe | 404 `Combate no encontrado` |
@@ -84,6 +85,7 @@ La fase vuelve a `PENDING` y las dos marcas se borran. Fuera de curso: `Solo se 
 | uncall-12 | Se deshace y se llama de nuevo | 200, y empieza sin marcas |
 | uncall-13 | Un `id` que no es un número | 422 `int_parsing` |
 | uncall-14 | El administrador | 200 |
+| uncall-15 | Con un round, y no fue llamado | 409, el de los rounds |
 
 ## Marcar la inspección: `set_match_inspection`
 
@@ -108,7 +110,7 @@ Fuera de curso: `Solo se puede marcar la inspección con el torneo en curso`. Lo
 | inspect-13 | Llegan también `phase` y `winner_id` | se ignoran |
 | inspect-14 | No fue llamado | 409, el texto propio |
 | inspect-15 | Listo y con un round | 409 `El combate ya tiene rounds cargados: no se puede marcar la inspección` |
-| inspect-16 | Terminado | 409 `El combate ya terminó: no se puede marcar la inspección` |
+| inspect-16 | Terminado, con sus rounds | 409 `El combate ya terminó: no se puede marcar la inspección` |
 | inspect-17 | Torneo finalizado | 409, fuera de curso |
 | inspect-18 | No existe | 404 `Combate no encontrado` |
 | inspect-19 | El administrador | 200 |
@@ -120,3 +122,4 @@ Fuera de curso: `Solo se puede marcar la inspección con el torneo en curso`. Lo
 | inspect-25 | Sin cuerpo | 422 `missing`, `Falta el cuerpo de la petición` |
 | inspect-26 | Torneo en pesaje, sin llamar | 409, fuera de curso |
 | inspect-27 | De exhibición | 200 |
+| inspect-28 | Con un round, y no fue llamado | 409, el de los rounds |

@@ -19,8 +19,8 @@ Van por área, por número en la cola y por `id`. Al final, los que no tienen á
 | mymatch-04 | Un pase directo y un ganado sin pelear, sin área | solo el segundo, con el área, el número, la fase y la hora nulos |
 | mymatch-05 | Se retiró de uno, y otro quedó sin nadie para pelear | los dos |
 | mymatch-06 | Uno de exhibición | sale, con el nombre de su llave y sin categoría |
-| mymatch-07 | También pelea en otro torneo | no sale ahí |
-| mymatch-08 | Los del otro torneo | solo ese |
+| mymatch-07 | También pelea en otro torneo, en una categoría y en una exhibición | esos no salen |
+| mymatch-08 | Lo mismo, y se pide el otro torneo | salen solo esos dos |
 | mymatch-09 | Inscrito, y el torneo no empezó | lista vacía |
 | mymatch-10 | No tiene combates | lista vacía |
 | mymatch-11 | Va tercero y quinto en la cola, detrás de uno en combate, uno terminado y otros ajenos | la hora estimada cuenta toda la cola, no solo los suyos |
@@ -46,7 +46,7 @@ Van por área, por número en la cola y por `id`. Al final, los que no tienen á
 |---|---|---|
 | clubmatch-01 | Uno entre dos del club, uno de cada lado contra otro club, y uno ajeno | los tres suyos, cada uno una vez, con sus clubes y su hora estimada |
 | clubmatch-02 | Un pase directo, un ganado sin pelear, uno terminado y uno de exhibición | todos menos el pase directo |
-| clubmatch-03 | Sus atletas pelean también en otro torneo | no sale ahí |
+| clubmatch-03 | Sus atletas pelean también en otro torneo, en una categoría y en una exhibición | esos no salen |
 | clubmatch-04 | Nadie del club tiene combates | lista vacía |
 | clubmatch-05 | Un club sin atletas | lista vacía |
 | clubmatch-06 | El torneo no existe | 404 `Torneo no encontrado` |

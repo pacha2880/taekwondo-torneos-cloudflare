@@ -8,6 +8,7 @@ import { athlete, automatic, bracket, type Case, match, points, registration, ro
 const STARTING = { tournaments: [tournament(1, "IN_PROGRESS", { matches_start_at: "2026-11-15 13:00:00.000000" }), tournament(OTHER_TOURNAMENT, "IN_PROGRESS")] };
 const NO_AREA_YET: Row = { area_id: null, queue_position: null };
 const FOREIGN_BRACKET = 9;
+const FOREIGN_EXHIBITION = 10;
 const four = [athlete(1, 1), athlete(2, 2), athlete(3, 1), athlete(4, 3)];
 const between = (id: number, red: number | null, blue: number | null, area_id: number | null, queue_position: number | null, values: Row = {}): Row => queued(id, 1, area_id, queue_position, { athlete_red_id: red, athlete_blue_id: blue, ...values });
 const people = (matches: Row[], more: Scene = {}, status?: string) => hall(matches, { athletes: four, ...more }, status);
@@ -15,7 +16,7 @@ const ids = (...matchIds: number[]) => matchIds.map((id) => ({ id }));
 const shown = (id: string, scene: Scene, body: object[], request = seeAthleteMatches()): Case => ({ id, scene, request, status: 200, body });
 const missing = (id: string, scene: Scene, body: object, request: Case["request"]): Case => ({ id, scene, request, status: 404, body });
 const inTwoTournaments = (matches: Row[]) =>
-  people([...matches, between(9, 1, 3, FOREIGN_AREA, 1, { bracket_id: FOREIGN_BRACKET })], { brackets: [bracket(8), bracket(2, { id: FOREIGN_BRACKET, category_id: FOREIGN_CATEGORY, tournament_id: OTHER_TOURNAMENT })] });
+  people([...matches, between(9, 1, 3, FOREIGN_AREA, 1, { bracket_id: FOREIGN_BRACKET }), between(10, 1, 3, null, null, { bracket_id: FOREIGN_EXHIBITION })], { brackets: [bracket(8), bracket(2, { id: FOREIGN_BRACKET, category_id: FOREIGN_CATEGORY, tournament_id: OTHER_TOURNAMENT }), bracket(2, { id: FOREIGN_EXHIBITION, category_id: null, tournament_id: OTHER_TOURNAMENT, name: "Exhibición 1" })] });
 
 const ofAthlete: Case[] = [
   {
@@ -40,7 +41,7 @@ const ofAthlete: Case[] = [
   shown("mymatch-05", people([between(1, 1, 2, null, null, { status: "NO_CONTEST" }), between(2, 1, 2, 1, 1, withdrawal(2, 1))]), [{ id: 2, status: "walkover", forfeited_athlete_id: 1 }, { id: 1, status: "no_contest", winner_id: null }]),
   shown("mymatch-06", people(pending(1, [1, 1], [2, EXHIBITION])), [{ id: 1, category_id: 1 }, { id: 2, category_id: null, bracket_name: "Exhibición 1", rounds_to_win: 2, bracket_rounds: 1 }]),
   shown("mymatch-07", inTwoTournaments([between(1, 1, 2, 1, 1)]), ids(1)),
-  shown("mymatch-08", inTwoTournaments([between(1, 1, 2, 1, 1)]), ids(9), seeAthleteMatches(1, null, OTHER_TOURNAMENT)),
+  shown("mymatch-08", inTwoTournaments([between(1, 1, 2, 1, 1)]), ids(9, 10), seeAthleteMatches(1, null, OTHER_TOURNAMENT)),
   shown("mymatch-09", people([], { registrations: [registration(1)] }, "REGISTRATION_OPEN"), []),
   shown("mymatch-10", people(pending(1, [1, 1])), [], seeAthleteMatches(4)),
   shown("mymatch-11", people([between(1, 2, 3, 1, 1), between(2, 2, 3, 1, 2, points(2)), between(3, 1, 2, 1, 3), between(4, 2, 3, 1, 4), between(5, 1, 3, 1, 5)], { ...STARTING, round_scores: inCombat(1) }), [{ id: 3, estimated_start_at: "2026-11-15T13:40:00Z" }, { id: 5, estimated_start_at: "2026-11-15T14:00:00Z" }]),
