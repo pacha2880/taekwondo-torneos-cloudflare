@@ -64,3 +64,25 @@ test("un número de la ruta mal escrito responde 422 con su lugar", async () => 
     body: { detail: [{ type: "int_parsing", loc: ["path", "category_id"], msg: "Tiene que ser un número entero", input: "abc" }] },
   });
 });
+
+const sendRound = async (contentType: string) => {
+  const { method, path, body } = loadRound(1, 1, 5, 3);
+  return ask(path, { method, body: body!, headers: { Authorization: `Bearer ${await signed({})}`, "Content-Type": contentType } });
+};
+
+test.each(["application/json", "Application/JSON", "application/json;charset=utf-8", "application/json ; charset=utf-8", "application/problem+json", "application/json-patch+json"])(
+  "un cuerpo %s se lee como JSON",
+  async (contentType) => {
+    expect(await sendRound(contentType)).toMatchObject({ status: 404, body: { detail: "Combate no encontrado" } });
+  },
+);
+
+test.each(["application/json-seq", "application/json.v1", "application/problem+json-seq", "application/json, text/plain", "application/jsonp", "text/json"])(
+  "un cuerpo %s no es application/json",
+  async (contentType) => {
+    expect(await sendRound(contentType)).toMatchObject({
+      status: 422,
+      body: { detail: [{ type: "model_attributes_type", loc: ["body"], msg: "Tiene que ser un objeto JSON", input: loadRound(1, 1, 5, 3).body }] },
+    });
+  },
+);
