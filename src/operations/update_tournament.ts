@@ -1,6 +1,6 @@
 import { requireRole } from "../access";
 import type { Operation } from "../api";
-import { scheduleAfterChangingTournament } from "../closing_rounds";
+import { saveAndScheduleRound } from "../closing_rounds";
 import { date, momentWithZone } from "../dates";
 import { Problem } from "../problems";
 import { currentStatus, findTournament, isPast, newNameOrLocation, showTournament, type StoredTournament } from "../tournament";
@@ -72,13 +72,12 @@ export const update_tournament: Operation = async (call) => {
   await requireRole(call, "ADMIN");
   const { tournament_id, ...changes } = validate(http, { tournament_id: integer() }, { sent, rejectsOthers: true, fields: FIELDS });
 
-  const updated = storage.transactionSync(() => {
+  const updated = await saveAndScheduleRound(storage, env, () => {
     const tournament = findTournament(sql, tournament_id);
     requireFilled(changes, NAMES_THAT_CAN_BE_EMPTY);
     requireAllowed(sql, tournament_id, tournament, changes);
     saveChanges(sql, tournament_id, changes);
     return findTournament(sql, tournament_id);
   });
-  await scheduleAfterChangingTournament(storage, env);
   return http.json(showTournament(updated));
 };

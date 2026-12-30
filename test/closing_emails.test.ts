@@ -2,6 +2,7 @@ import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { afterEach, expect, test, vi } from "vitest";
 import { hall, pending } from "../cases/areas";
+import { closeRegistration, editTournament, openRegistration, retryOutbox } from "../cases/requests";
 import { athlete, registration, type Row, type Scene, scene, tournament } from "../cases/scene";
 import { sentBy } from "../judge/bindings";
 import { createApi } from "../src/api";
@@ -179,4 +180,26 @@ test("una vuelta con un torneo que cierra después del límite deja puesta la pr
     await run();
     expect(logged).not.toHaveBeenCalled();
     expect(await storage.getAlarm()).toBe(LATEST_ALARM);
+  }));
+
+const inTwoDays = Date.now() + 48 * HOUR;
+const yearsAhead = { date: "2099-12-31", registration_deadline: stored(inTwoDays) };
+const heldEmail = { id: 1, tournament_id: 1, account_id: 1, to_email: "familia@torneo.example", subject: "Asunto", body: "Texto", status: "HELD", attempts: 0, created_at: stored(0) };
+
+test.each([
+  ["abrir las inscripciones", openRegistration(), familyOfOne({ tournaments: [tournament(1, "DRAFT", yearsAhead)] })],
+  ["cerrar las inscripciones", closeRegistration(), familyOfOne({ tournaments: [tournament(1, "REGISTRATION_OPEN", yearsAhead)] })],
+  ["editar un torneo", editTournament({ name: "Otro nombre" }), familyOfOne({ tournaments: [tournament(1, "REGISTRATION_OPEN", yearsAhead)] })],
+  ["reintentar los correos", retryOutbox(), familyOfOne({ outbox_emails: [heldEmail] })],
+])("si no se puede poner la alarma, no queda nada guardado: %s", (name, { method, path, body }, from) =>
+  inADatabase(`sin alarma al ${name}`, from, async ({ storage }) => {
+    const readSaved = () => ["tournaments", "outbox_emails"].map((table) => storage.sql.exec(`SELECT * FROM ${table}`).toArray());
+    const before = readSaved();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    answering(accepted);
+    vi.spyOn(Object.getPrototypeOf(storage) as DurableObjectStorage, "setAlarm").mockRejectedValue(new Error("falla inventada"));
+    const headers = { Authorization: (await sentBy("admin", new Date().toISOString()))!, "Content-Type": "application/json" };
+    const answer = await createApi(storage, { ...env, ...SETTINGS }).request(path, { method, headers, body });
+    expect(answer.status).toBe(500);
+    expect(readSaved()).toEqual(before);
   }));
