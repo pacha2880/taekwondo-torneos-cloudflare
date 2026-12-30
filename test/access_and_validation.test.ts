@@ -2,7 +2,7 @@ import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { sign } from "hono/jwt";
 import { beforeAll, expect, test, vi } from "vitest";
-import { loadRound, NOW, seeBracket, twoFighters } from "../cases/scene";
+import { loadRound, NOW, roundWithBody, seeBracket, twoFighters, updateUser } from "../cases/scene";
 import type { Bindings } from "../judge/bindings";
 import { createApi } from "../src/api";
 import { DATABASE_NAME } from "../src/index";
@@ -63,4 +63,42 @@ test("un número de la ruta mal escrito responde 422 con su lugar", async () => 
     status: 422,
     body: { detail: [{ type: "int_parsing", loc: ["path", "category_id"], msg: "Tiene que ser un número entero", input: "abc" }] },
   });
+});
+
+const askForText = async (path: string, method: string, body: string) => {
+  const headers = { Authorization: `Bearer ${await signed({ sub: "admin", team: undefined })}`, "Content-Type": "application/json" };
+  return runInDurableObject(database, async (_, { storage }) => (await createApi(storage, env).request(path, { method, headers, body })).text());
+};
+const problemsOf = (text: string) => JSON.parse(text).detail.map(({ type, loc }: { type: string; loc: unknown[] }) => [type, ...loc]);
+
+test.each([
+  ["el mayor entero que JavaScript guarda exacto", "9007199254740991", "less_than_equal"],
+  ["el siguiente que no guarda exacto", "9007199254740993", "less_than_equal"],
+  ["un entero de 20 cifras", "12345678901234567890", "less_than_equal"],
+  ["un entero negativo de 20 cifras", "-12345678901234567890", "greater_than_equal"],
+])("el input de un 422 es %s, tal como llegó", async (_, number, type) => {
+  const { path, method } = roundWithBody("");
+  const wrongNumber = await askForText(path, method, `{"round_number":1,"red_points":${number},"blue_points":3}`);
+  expect(problemsOf(wrongNumber)).toEqual([[type, "body", "red_points"]]);
+  expect(wrongNumber).toContain(`"input":${number}}`);
+
+  const incomplete = await askForText(path, method, `{"round_number":1,"red_points":${number}}`);
+  expect(problemsOf(incomplete)).toEqual([[type, "body", "red_points"], ["missing", "body", "blue_points"]]);
+  expect(incomplete).toContain(`"input":{"round_number":1,"red_points":${number}}`);
+
+  const notAnObject = await askForText(path, method, number);
+  expect(problemsOf(notAnObject)).toEqual([["model_attributes_type", "body"]]);
+  expect(notAnObject).toContain(`"input":${number}}`);
+
+  const { path: userPath, method: patch } = updateUser(1, {});
+  const others = await askForText(userPath, patch, `{"is_active":${number},"password":${number},"roles":[${number}],"otro":${number}}`);
+  expect(problemsOf(others)).toEqual([["string_type", "body", "password"], ["enum", "body", "roles", 0], ["bool_parsing", "body", "is_active"], ["extra_forbidden", "body", "otro"]]);
+  expect(others.split(`"input":${number}}`)).toHaveLength(5);
+});
+
+test("un número que no entra en JavaScript también vuelve tal como llegó", async () => {
+  const { path, method } = roundWithBody("");
+  const text = await askForText(path, method, '{"round_number":1,"red_points":1e400,"blue_points":3}');
+  expect(problemsOf(text)).toEqual([["int_from_float", "body", "red_points"]]);
+  expect(text).toContain('"input":1e400}');
 });
