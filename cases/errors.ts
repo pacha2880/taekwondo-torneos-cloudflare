@@ -8,6 +8,8 @@ export const NO_TOURNAMENT = detail("Torneo no encontrado");
 export const NO_CATEGORY = detail("Categoría no encontrada");
 export const NO_CLUB = detail("Club no encontrado");
 export const NO_ATHLETE = detail("Atleta no encontrado");
+export const NO_REGISTRATION = detail("Inscripción no encontrada");
+export const NOT_OPEN = detail("Las inscripciones no están abiertas");
 export const CI_TAKEN = detail("Ya existe un atleta con ese CI");
 export const REGISTRANTS_ARE_SECRET = detail("La lista de inscritos se publica al cerrar las inscripciones");
 
@@ -17,6 +19,7 @@ export const inBody = (type: string, field: string | (string | number)[], msg: s
 });
 export const below = (field: string | (string | number)[], minimum: number, input: unknown) => inBody("greater_than_equal", field, `Tiene que ser ${minimum} o más`, input, { ge: minimum });
 export const above = (field: string | (string | number)[], maximum: number, input: unknown) => inBody("less_than_equal", field, `Tiene que ser ${maximum} o menos`, input, { le: maximum });
+export const badPathId = (field: string, input: string) => ({ type: "int_parsing", loc: ["path", field], msg: "Tiene que ser un número entero", input });
 export const missing = (field: string | (string | number)[], input: unknown) => inBody("missing", field, "Falta este campo", input);
 export const empty = (field: string, input: string) => inBody("string_too_short", field, "No puede quedar vacío", input, { min_length: 1 });
 export const notText = (field: string, input: unknown) => inBody("string_type", field, "Tiene que ser un texto", input);

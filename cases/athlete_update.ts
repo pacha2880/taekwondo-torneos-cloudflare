@@ -3,7 +3,7 @@ import { BROKEN_JSON, badCi, CI_TAKEN, empty, FORBIDDEN, MISSING_TOKEN, NO_ATHLE
 import { editAthlete, listCategories } from "./requests.ts";
 import { athlete, type Case, category, detail, NOW_STORED, points, ranking, registration, type Row, type Scene, scene, tournament, twoFighters } from "./scene.ts";
 
-const NEXT_WEEK = "2026-11-22 14:00:00.000000";
+export const NEXT_WEEK = "2026-11-22 14:00:00.000000";
 const NO_LISTS = { similar_athlete_ids: [], moved_registrations: [], withdrawn_category_ids: [] };
 const SECRET_STORED = { name: "Mateo Quispe", ci: "7654321-1A", birth_date: "2013-03-07", gender: "MALE", grade: "KUP_10", weight_kg: 41.3, height_cm: 163, club_id: 1, account_id: 1 };
 const edited = (id: string, body: object, stored: Row, shown: object = stored): Case => ({
@@ -42,8 +42,8 @@ const editing: Case[] = [
 ];
 
 const CONFIRMED = { query: "?confirm_withdrawal=true" };
-const LIGHT = 1, HEAVY = 2, FEMALE = 3, POOMSAE = 4, FEMALE_POOMSAE = 5, FESTIVAL = 6;
-const IN_SECOND = 10;
+export const LIGHT = 1, HEAVY = 2, FEMALE = 3, POOMSAE = 4, FEMALE_POOMSAE = 5, FESTIVAL = 6;
+export const IN_SECOND = 10;
 const offeredBy = (id: number): Row[] => {
   const offset = (id - 1) * IN_SECOND;
   const own = { tournament_id: id, grade_group_id: id, age_division_id: id * 2 };
@@ -54,7 +54,7 @@ const offeredBy = (id: number): Row[] => {
     category(offset + POOMSAE, poomsae), category(offset + FEMALE_POOMSAE, { ...poomsae, gender: "FEMALE" }), category(offset + FESTIVAL, { ...anyWeight, grade_group_id: null, age_division_id: id * 2 - 1, age_label: "Festival", min_age: 0, max_age: 9 }),
   ];
 };
-const running = (statuses: string[], registrations: Row[], changes: Row = {}, more: Scene = {}): Scene =>
+export const running = (statuses: string[], registrations: Row[], changes: Row = {}, more: Scene = {}): Scene =>
   scene({
     ...FAMILY,
     tournaments: statuses.map((status, index) => tournament(index + 1, status === "OVERDUE" ? "REGISTRATION_OPEN" : status, { registration_deadline: status === "REGISTRATION_OPEN" ? NEXT_WEEK : NOW_STORED })),
@@ -64,7 +64,7 @@ const running = (statuses: string[], registrations: Row[], changes: Row = {}, mo
     athletes: [{ ...athlete(1, 1), ...changes }, athlete(2, 2)],
     registrations, ...more,
   });
-const enrolled = (id: number, category_id: number, values: Row = {}): Row => registration(id, { athlete_id: 1, category_id, weigh_in_status: "PENDING", ...values });
+export const enrolled = (id: number, category_id: number, values: Row = {}): Row => registration(id, { athlete_id: 1, category_id, weigh_in_status: "PENDING", ...values });
 const weighed = { weigh_in_status: "CLEARED", first_weight_kg: 40.6, second_weight_kg: 40 };
 const inLight = (status: string, values: Row = {}, changes: Row = {}) => running([status], [enrolled(1, LIGHT, values)], changes);
 

@@ -25,3 +25,11 @@ export const listAthletes = (query = "", who: Who = "admin") => call("list_athle
 export const seeAthlete = (id: Id = 1, who: Who = "admin") => call("get_athlete", "GET", `/athletes/${id}`, who);
 export const seeWhereFits = (query = "?tournament_id=1", who: Who = "admin", id: Id = 1) => call("list_eligible_categories", "GET", `/athletes/${id}/eligible-categories${query}`, who);
 export const editAthlete = (body: unknown, { id = 1, query = "", who = "admin" }: { id?: Id; query?: string; who?: Who } = {}) => call("update_athlete", "PATCH", `/athletes/${id}${query}`, who, body);
+export const enroll = (body: unknown = { athlete_id: 1, category_id: 1 }, who: Who = "admin") => call("create_registration", "POST", "/registrations", who, body);
+export const listRegistrations = (query = "", who: Who = "weigher") => call("list_registrations", "GET", `/registrations${query}`, who);
+export const changeCategory = (body: unknown, who: Who = "admin", id: Id = 1) => call("update_registration_category", "PATCH", `/registrations/${id}`, who, body);
+export const withdraw = (id: Id = 1, who: Who = "admin") => call("delete_registration", "DELETE", `/registrations/${id}`, who);
+export const weigh = (body: unknown, who: Who = "weigher", id: Id = 1) => call("record_weigh_in", "POST", `/registrations/${id}/weigh-in`, who, body);
+export const clearWeighIn = (id: Id = 1, who: Who = "weigher") => call("clear_weigh_in", "DELETE", `/registrations/${id}/weigh-in`, who);
+export const allowSecondWeighIn = (id: Id = 1, who: Who = "weigher", body?: string) => call("allow_second_weigh_in", "POST", `/registrations/${id}/second-weigh-in`, who, body);
+export const disqualify = (id: Id = 1, who: Who = "weigher", body?: string) => call("disqualify_for_weight", "POST", `/registrations/${id}/disqualify`, who, body);
