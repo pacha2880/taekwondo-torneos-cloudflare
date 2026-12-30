@@ -1,6 +1,6 @@
 # Cupos gratis en un día de torneo
 
-**Con 600 teléfonos mirando entra: el cupo más usado son las filas leídas, con el 39 %.** Los seis quedan debajo del 50 %.
+**Con 600 teléfonos mirando entra: el cupo más usado son las filas leídas, con el 39 %, y el 42 % con la pantalla en vivo.** Los seis quedan debajo del 50 %. Las cuentas de abajo que parten de «39,3 %» no suman todavía ese 2,5 %.
 
 Medido el 2026-12-29 con un torneo inventado de 300 inscritos. Las filas por pedido son medidas; cuánta gente mira y cuántas veces es un supuesto, y el total del día es la multiplicación.
 

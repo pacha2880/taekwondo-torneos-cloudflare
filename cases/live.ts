@@ -6,6 +6,7 @@ import { assignArea, callMatch, createArea, createClub, deleteArea, editArea, ed
 import { athlete, automatic, bracket, type Case, category, forfeit, LAST_ETAG, type LiveMessage, loadRound, match, points, registration, round, type Row, type Scene, start, tournament, undo, type WatchedMoment } from "./scene.ts";
 
 const NINE = "2026-11-15 13:00:00.000000";
+const AT_THE_DEADLINE = "2026-11-15T15:00:00.000Z";
 const startingAtNine = (values: Row = {}): Scene => ({ tournaments: [tournament(1, "IN_PROGRESS", { matches_start_at: NINE, ...values }), tournament(OTHER_TOURNAMENT, "IN_PROGRESS")] });
 const at = (time: string) => ({ estimated_start_at: `2026-11-15T${time}Z` });
 const ids = (...matchIds: number[]) => matchIds.map((id) => ({ id }));
@@ -52,7 +53,7 @@ const photo: Case[] = [
   shown("live-06", hall([], { areas: [area(1, { name: "Tatami B" }), area(2, { name: "Tatami A", color: "#43a047" })], categories: [], brackets: [] }), { areas: [{ id: 1, name: "Tatami B" }, { id: 2, name: "Tatami A", color: "#43a047" }] }),
   shown("live-07", hall([], { tournaments: [tournament(1, "REGISTRATION_OPEN", { registration_deadline: "2026-11-15 14:00:00.001000" }), tournament(OTHER_TOURNAMENT, "IN_PROGRESS")] }), { ...board(shownArea(1)), status: "registration_open" }),
   shown("live-08", hall([], { tournaments: [tournament(1, "REGISTRATION_OPEN", { registration_deadline: "2026-11-15 14:00:00.000000" }), tournament(OTHER_TOURNAMENT, "IN_PROGRESS")] }), { status: "weigh_in" }),
-  shown("live-09", hall([], { tournaments: [tournament(1, "REGISTRATION_OPEN", { registration_deadline: "2026-11-15 15:00:00.000000" }), tournament(OTHER_TOURNAMENT, "IN_PROGRESS")] }), { status: "weigh_in" }, { before: [seeLive()], request: { ...askingAgain(LAST_ETAG), at: "2026-11-15T15:00:00.000Z" } }),
+  shown("live-09", hall([], { tournaments: [tournament(1, "REGISTRATION_OPEN", { registration_deadline: "2026-11-15 15:00:00.000000" }), tournament(OTHER_TOURNAMENT, "IN_PROGRESS")] }), { status: "weigh_in" }, { before: [seeLive()], request: { ...askingAgain(LAST_ETAG), at: AT_THE_DEADLINE } }),
   shown("live-10", hall([queued(1, 1, 1, 1, points(1))], {}, "FINISHED"), { ...board(shownArea(1)), status: "finished" }),
   shown("live-11", hall(pending(1, [1, EXHIBITION]), { registrations: [registration(1, { weigh_in_status: "DISQUALIFIED" })] }), board(shownArea(1, [{ id: 1, category_id: null, bracket_name: "Exhibición 1", bracket_rounds: 1, rounds_to_win: 2, athlete_red_disqualified: false }]))),
   shown("live-12", hall([queued(1, 1, 1, 1), queued(9, FOREIGN_CATEGORY, FOREIGN_AREA, 1)], { brackets: [bracket(8), bracket(2, { id: FOREIGN_CATEGORY, category_id: FOREIGN_CATEGORY, tournament_id: OTHER_TOURNAMENT })] }), { tournament_id: 2, tournament_name: "Copa 2", areas: [shownArea(FOREIGN_AREA, ids(9))] }, { request: seeLive(OTHER_TOURNAMENT), before: [seeLive()] }),
@@ -141,6 +142,10 @@ const stream: Case[] = [
     ...watched("stream-31", hall([queued(1, 1, 1, 1), queued(9, FOREIGN_CATEGORY, FOREIGN_AREA, 1)], { brackets: [bracket(8), bracket(2, { id: FOREIGN_CATEGORY, category_id: FOREIGN_CATEGORY, tournament_id: OTHER_TOURNAMENT })] }), { tournament_id: 2, areas: [shownArea(FOREIGN_AREA, ids(9))] }, after(callMatch(1)), after(callMatch(9), areaChanged(FOREIGN_AREA, [{ id: 9, phase: "called" }]))),
     request: watchLive(OTHER_TOURNAMENT),
   },
+  watched(
+    "stream-32", hall([], { tournaments: [tournament(1, "REGISTRATION_OPEN", { registration_deadline: "2026-11-15 15:00:00.000000" }), tournament(OTHER_TOURNAMENT, "IN_PROGRESS")] }), { status: "registration_open" },
+    after({ ...seeLive(), at: AT_THE_DEADLINE }), after({ ...NOTHING_VISIBLE, at: AT_THE_DEADLINE }, snapshot({ status: "weigh_in" })),
+  ),
 ];
 
 export const live = [...photo, ...stream];

@@ -4,7 +4,7 @@ Quién puede llamar cada operación está en `rules/access.md`; la forma de los 
 
 Las dos operaciones son públicas y miran un solo torneo. Traen los combates donde el atleta, o alguien del club, **ya está** de un lado: el de la ronda siguiente aparece cuando llega. Entran los de categoría y los de exhibición, pendientes y terminados. Los pases directos no; los ganados sin pelear y los que quedaron sin nadie para pelear, sí. Antes de iniciar no hay ninguno.
 
-Van por área, por número en la cola y por `id`. Al final, los que no tienen área, por ronda y por `id`.
+Van por área, por número en la cola, por ronda y por `id`. Al final, los que no tienen área, por ronda y por `id`.
 
 1. El torneo no existe, o está en preparación y no lo pide un `ADMIN`: 404 `Torneo no encontrado`.
 2. El atleta o el club no existe: 404 `Atleta no encontrado` o `Club no encontrado`.
@@ -39,6 +39,7 @@ Van por área, por número en la cola y por `id`. Al final, los que no tienen á
 | mymatch-24 | Token vencido | 401 `El token venció; inicia sesión de nuevo` |
 | mymatch-25 | Los dos `id` mal escritos | 422 con los dos errores, primero el del torneo |
 | mymatch-26 | Atleta con CI, fecha de nacimiento, peso y estatura, sin token | no sale ninguno de los cuatro |
+| mymatch-27 | Tres con el mismo número en la misma área | por ronda y después por `id` |
 
 ## De un club: `list_club_matches`
 

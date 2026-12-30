@@ -7,7 +7,7 @@ Operación: `list_athlete_matches`
 Un atleta, o su familia, ve sus combates con área, número, hora estimada y resultado.
 
 - Salen de `src/live_boards.ts`, que ya tiene todos los combates del torneo en memoria, también los que no tienen área. No hagas otra consulta de combates: es pública y la van a pedir muchos teléfonos.
-- El orden y qué combates entran van en un solo lugar: la tarea 67 usa lo mismo con otro filtro. Un combate guarda los clubes de sus dos atletas.
+- El orden y qué combates entran van en un solo lugar, y con el número repetido no es el de la foto (mymatch-27): la tarea 67 usa lo mismo con otro filtro. Un combate guarda los clubes de sus dos atletas.
 - El 404 del torneo va antes que el del atleta.
 
 ## Leer
@@ -27,4 +27,4 @@ Y `npm run contract -- list_athlete_matches`.
 
 ## Necesita
 
-La tarea 65.
+La tarea 64.

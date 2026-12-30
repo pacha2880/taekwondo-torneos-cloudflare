@@ -7,7 +7,7 @@ Operación: `stream_live_board`
 Quien mira la pantalla recibe cada cambio sin pedir nada. El objeto guarda en memoria las conexiones abiertas y les escribe después de cada pedido, si algo cambió. Lo que se midió en Cloudflare está en `GROUPS.md`, «Grupo 6».
 
 - Crear: `src/live_streams.ts`. Cada conexión recuerda la última foto que se le mandó y compara contra la nueva. Si alguien no terminó de leer lo anterior (`desiredSize` en 0), no se le acumula nada: al leer recibe lo último, de una vez.
-- Mirar si algo cambió va en `src/api.ts`, después de **todo** pedido, también `health_check` y los rechazados. Sin nadie mirando no hace nada.
+- Mirar si algo cambió va en `src/api.ts`, después de **todo** pedido, también `health_check` y los rechazados. Sin nadie mirando, o si `total_changes()` sigue igual desde el último aviso, no hace nada: la hora sola puede cambiar el estado de la foto, y eso no se avisa (stream-32).
 - **Si avisar falla, el pedido que guardó responde igual.** El error se registra y se avisa como los demás, y se cierran las conexiones: `EventSource` vuelve solo.
 - **Volver a leer solo la llave que cambió.** Un round, un retiro, un llamado o una inspección tocan los combates de una llave y nunca los números de la cola. Que esas seis operaciones guarden con una función de `src/live_boards.ts` que hace el `transactionSync` y anota el combate, si antes de guardar la memoria estaba al día. La foto siguiente lee solo los combates de esa llave. Cualquier otro cambio sigue tirando todo. Sin esto, cada round lee unas 2.300 filas en lugar de unas 130.
 - Los 15 segundos y los 30 minutos van con `setTimeout`: los casos adelantan ese reloj. A los 30 minutos se cierra sin un `: ping` de más.

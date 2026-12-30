@@ -102,6 +102,7 @@ Cada mensaje es `event: <nombre>` y, en la línea siguiente, `data: <JSON en una
 | stream-29 | Dos en combate, y el actual termina por retiro | un `area`, con el otro como actual |
 | stream-30 | Un cambio un segundo antes de los 30 minutos | llega, y se cierra a los 30 minutos igual |
 | stream-31 | Se mira el segundo de dos torneos, y cambia uno y después el otro | solo llega el cambio del segundo |
+| stream-32 | Vence la fecha límite de inscripción, alguien pide la foto y después se crea un club | nada, y un `snapshot` con `weigh_in` |
 
 La API anterior se aparta en tres cosas:
 

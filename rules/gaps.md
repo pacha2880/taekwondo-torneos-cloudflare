@@ -41,9 +41,9 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-ac | La hora estimada de un combate ya pasó | sale igual: no se compara con la hora de ahora | dejarlo |
 | gap-ad | Un combate se mueve a otra área y luego se asigna a su categoría el área que ya tenía | no cambia nada: el combate no vuelve | dejarlo: se mueve a mano |
 | gap-ae | Se registra un retiro, se borra el área de ese combate y se deshace el retiro | el combate vuelve a estar pendiente pero sin área: no sale en ninguna cola, no se puede mover y asignar el área a su categoría no lo toma. Se puede pelear igual | que al deshacer vuelva al final de la cola del área de su categoría |
-| gap-af | Se carga un round de un combate que nadie llamó ni inspeccionó | se acepta, y la fase queda como estaba | dejarlo: la inspección no frena la mesa |
-| gap-ag | Se llama a un atleta que ya está llamado o peleando en otro combate | se acepta y no avisa | dejarlo: lo ve la mesa |
-| gap-ah | Se deshace el llamado de un combate ya inspeccionado | se borran las dos marcas y no queda registro | dejarlo |
-| gap-ai | Dos combates en curso en la misma área | la pantalla muestra como actual el primero de la cola; el otro sale entre los siguientes | dejarlo |
-| gap-aj | Con la pantalla abierta, vence la fecha límite de inscripción y nadie guarda nada | no llega ningún aviso; sale con el próximo cambio | dejarlo: antes de iniciar no hay combates que mirar |
-| gap-ak | Se le quita el permiso a un `ADMIN` que tiene abierta la pantalla de un torneo en preparación | la sigue viendo hasta 30 minutos | dejarlo: no trae ningún dato privado |
+| gap-ag | Se carga un round de un combate que nadie llamó ni inspeccionó | se acepta, y la fase queda como estaba | dejarlo: la inspección no frena la mesa |
+| gap-ah | Se llama a un atleta que ya está llamado o peleando en otro combate | se acepta y no avisa | dejarlo: lo ve la mesa |
+| gap-ai | Se deshace el llamado de un combate ya inspeccionado | se borran las dos marcas y no queda registro | dejarlo |
+| gap-aj | Dos combates en curso en la misma área | la pantalla muestra como actual el primero de la cola; el otro sale entre los siguientes | dejarlo |
+| gap-ak | Con la pantalla abierta, vence la fecha límite de inscripción y nadie guarda nada | no llega ningún aviso; sale con el próximo cambio | dejarlo: antes de iniciar no hay combates que mirar |
+| gap-al | Se le quita el permiso a un `ADMIN` que tiene abierta la pantalla de un torneo en preparación | la sigue viendo hasta 30 minutos | dejarlo: no trae ningún dato privado |

@@ -60,6 +60,7 @@ const ofAthlete: Case[] = [
   { id: "mymatch-24", scene: people([]), request: seeAthleteMatches(1, "expired"), status: 401, body: EXPIRED },
   { id: "mymatch-25", scene: people([]), request: seeAthleteMatches("abc", null, "x"), status: 422, body: problems(badPathId("tournament_id", "x"), badPathId("athlete_id", "abc")) },
   { ...shown("mymatch-26", hall(pending(1, [1, 1]), { athletes: [SECRET_ATHLETE, athlete(2, 2)] }), [{ athlete_red_name: "Atleta 1" }]), absent: PRIVATE },
+  shown("mymatch-27", people([between(1, 1, 2, 1, 5, { round_number: 2, slot: 0 }), between(2, 1, 2, 1, 5), between(3, 1, 2, 1, 5)]), ids(2, 3, 1)),
 ];
 
 const ofClub: Case[] = [
