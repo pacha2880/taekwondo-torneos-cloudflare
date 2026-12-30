@@ -17,6 +17,8 @@ type FoughtMatch = Place & {
   athlete_red_id: number | null;
   athlete_blue_id: number | null;
   forfeited_athlete_id: number | null;
+  area_id: number | null;
+  tournament_id: number | null;
   tournament_status: string | null;
   rounds_to_win: number;
   last_round_number: number;
@@ -27,8 +29,8 @@ const sideInNextMatch = (slot: number) => (slot % 2 === 0 ? "athlete_red_id" : "
 export function findMatch(sql: SqlStorage, matchId: number) {
   const match = sql
     .exec<FoughtMatch>(
-      `SELECT matches.id, bracket_id, slot, next_match_id, matches.status, athlete_red_id, athlete_blue_id, forfeited_athlete_id,
-        tournaments.status AS tournament_status,
+      `SELECT matches.id, bracket_id, slot, next_match_id, matches.status, athlete_red_id, athlete_blue_id, forfeited_athlete_id, matches.area_id,
+        brackets.tournament_id, tournaments.status AS tournament_status,
         coalesce(rounds_to_win, 2) AS rounds_to_win,
         (SELECT coalesce(max(round_number), 0) FROM round_scores WHERE match_id = matches.id) AS last_round_number
       FROM matches

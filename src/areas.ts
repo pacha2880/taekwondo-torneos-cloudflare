@@ -23,3 +23,7 @@ export function findArea(sql: SqlStorage, areaId: number) {
 export function requireFreeAreaName(sql: SqlStorage, tournamentId: number, name: string, ownId: number | null = null) {
   if (sql.exec("SELECT id FROM areas WHERE tournament_id = ? AND name = ? AND id IS NOT ?", tournamentId, name, ownId).toArray().length) throw new Problem(409, "Ya hay un área con ese nombre en el torneo");
 }
+
+export function requireAreaOfTournament(sql: SqlStorage, areaId: number, tournamentId: number | null) {
+  if (!sql.exec("SELECT id FROM areas WHERE id = ? AND tournament_id = ?", areaId, tournamentId).toArray().length) throw new Problem(422, "El área no existe en este torneo");
+}
