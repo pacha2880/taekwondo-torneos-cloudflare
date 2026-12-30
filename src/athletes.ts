@@ -2,10 +2,10 @@ import { GENDERS, SHOWN_GRADES } from "./category_structure";
 import { date } from "./dates";
 import { withSingleSpaces } from "./outer_spaces";
 import { Problem } from "./problems";
-import { shownOption } from "./stored_values";
+import { shownOption, storedOption } from "./stored_values";
 import { compareByLetterCode } from "./text_order";
 import { withoutCaseOrAccents } from "./text_search";
-import { integer, oneOf, orNull, Refusal, text } from "./validation";
+import { type Accepted, integer, oneOf, optional, orNull, Refusal, text } from "./validation";
 import { weight } from "./weight";
 
 export type StoredAthlete = {
@@ -45,6 +45,10 @@ export const ATHLETE_FIELDS = {
   club_id: integer(1),
 };
 
+export const NEW_ATHLETE_FIELDS = { ...ATHLETE_FIELDS, ci: optional(ATHLETE_FIELDS.ci, null), height_cm: optional(ATHLETE_FIELDS.height_cm, null) };
+
+type NewAthlete = { [Name in keyof typeof NEW_ATHLETE_FIELDS]: Accepted<(typeof NEW_ATHLETE_FIELDS)[Name]> };
+
 export const ATHLETE_COLUMNS = ["id", "name", "ci", "birth_date", "gender", "grade", "weight_kg", "height_cm", "club_id", "account_id"];
 
 export const byNameAndId = (one: StoredAthlete, other: StoredAthlete) => compareByLetterCode(one.name, other.name) || one.id - other.id;
@@ -64,9 +68,9 @@ export function showAthletes(sql: SqlStorage, athletes: StoredAthlete[]) {
   return athletes.map((athlete) => ({ ...athlete, gender: shownOption(athlete.gender), grade: shownOption(athlete.grade), club: clubById.get(athlete.club_id)! }));
 }
 
-export function requireFreeCi(sql: SqlStorage, ci: string | null, ownerId: number | null) {
+export function requireFreeCi(sql: SqlStorage, ci: string | null, ownerId: number | null, refusal = "Ya existe un atleta con ese CI") {
   const owners = sql.exec<{ id: number }>("SELECT id FROM athletes WHERE ci = ?", ci).toArray();
-  if (owners.some(({ id }) => id !== ownerId)) throw new Problem(409, "Ya existe un atleta con ese CI");
+  if (owners.some(({ id }) => id !== ownerId)) throw new Problem(409, refusal);
 }
 
 const comparableName = (name: string) => withSingleSpaces(withoutCaseOrAccents(name));
@@ -85,3 +89,21 @@ export const showSavedAthlete = (sql: SqlStorage, athlete: StoredAthlete, moved_
   moved_registrations,
   withdrawn_category_ids,
 });
+
+export function saveNewAthlete(sql: SqlStorage, { name, ci, birth_date, gender, grade, weight_kg, height_cm, club_id }: NewAthlete, accountId: number | null) {
+  const athlete = sql
+    .exec<StoredAthlete>(
+      `INSERT INTO athletes (name, ci, birth_date, gender, grade, weight_kg, height_cm, club_id, account_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING ${ATHLETE_COLUMNS.join(", ")}`,
+      name,
+      ci,
+      birth_date,
+      storedOption(gender),
+      storedOption(grade),
+      weight_kg,
+      height_cm,
+      club_id,
+      accountId,
+    )
+    .one();
+  return showSavedAthlete(sql, athlete, [], []);
+}
