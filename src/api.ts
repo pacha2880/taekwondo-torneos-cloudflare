@@ -1,10 +1,12 @@
 import { Hono, type Context } from "hono";
 import routes from "../contract/routes.json";
 import { alertUnexpectedError } from "./alerts";
+import { allowOtherOrigins } from "./cors";
 import { LiveBoards } from "./live_boards";
 import { LiveStreams } from "./live_streams";
 import { operations } from "./operations";
 import { Problem } from "./problems";
+import { refuseTooGreatBody } from "./request_body";
 
 export type Call = { http: Context; storage: DurableObjectStorage; env: Env; liveBoards: LiveBoards; liveStreams: LiveStreams };
 export type Operation = (call: Call) => Response | Promise<Response>;
@@ -19,6 +21,8 @@ export function createApi(storage: DurableObjectStorage, env: Env, finishAfterRe
     console.error(error);
     finishAfterResponding(alertUnexpectedError(env, error, operation));
   };
+  api.use(allowOtherOrigins(env));
+  api.on(["POST", "PUT", "PATCH", "DELETE"], "*", refuseTooGreatBody);
   api.use(async (http, next) => {
     await next();
     liveStreams.announceChangesOrClose((error) => report(error, http.get("operation")));

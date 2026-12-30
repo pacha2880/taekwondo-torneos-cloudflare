@@ -24,7 +24,7 @@ Los roles salen siempre en orden alfabético: `admin`, `awards`, `control_table`
 
 Recibe un formulario con `username` y `password`. La cabecera `Authorization` no se mira.
 
-Antes que nada, incluso de leer el formulario, se cuenta el pedido: una misma conexión puede hacer 30 por minuto, entre buenos y malos. El que pasa el tope recibe 429 `Demasiados intentos. Espera un minuto y vuelve a probar`. La conexión es la cabecera `CF-Connecting-IP`, que en producción pone Cloudflare y nadie puede falsear; un pedido sin ella no se cuenta. De una dirección IPv6 cuentan solo los primeros 64 bits, porque una misma conexión puede cambiar los demás en cada pedido. La cuenta de Cloudflare es aproximada: puede dejar pasar alguno de más o cortar un poco antes.
+Después del tope de tamaño de `rules/service.md` y antes de leer el formulario, se cuenta el pedido: una misma conexión puede hacer 30 por minuto, entre buenos y malos. El que pasa el tope recibe 429 `Demasiados intentos. Espera un minuto y vuelve a probar`. La conexión es la cabecera `CF-Connecting-IP`, que en producción pone Cloudflare y nadie puede falsear; un pedido sin ella no se cuenta. De una dirección IPv6 cuentan solo los primeros 64 bits, porque una misma conexión puede cambiar los demás en cada pedido. La cuenta de Cloudflare es aproximada: puede dejar pasar alguno de más o cortar un poco antes.
 
 1. Si `username` es igual al del administrador, solo vale `ADMIN_PASSWORD`. No se busca en `team_users`.
 2. Si no, se busca en `team_users`. Tiene que estar activo y la contraseña tiene que coincidir.

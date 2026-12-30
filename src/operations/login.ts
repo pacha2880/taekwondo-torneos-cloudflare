@@ -4,6 +4,7 @@ import { findActiveTeamUser, readTeamRoles, type Role } from "../access";
 import type { Call, Operation } from "../api";
 import { isSamePassword, PASSWORD_OF_NOBODY } from "../passwords";
 import { Problem } from "../problems";
+import { readBytes } from "../request_body";
 import { shownRoles } from "../stored_values";
 import { decodeKeepingFirstMark, MISSING_FIELD, NOT_A_TEXT, Refusal } from "../validation";
 
@@ -72,12 +73,12 @@ function readMultipart(body: ArrayBuffer, boundary: string) {
 
 async function readForm(http: Context): Promise<FormData | URLSearchParams> {
   const contentType = http.req.header("Content-Type") ?? "";
-  if (URL_ENCODED_CONTENT.test(contentType)) return readUrlEncodedKeepingFirstCharacter(await http.req.arrayBuffer());
+  if (URL_ENCODED_CONTENT.test(contentType)) return readUrlEncodedKeepingFirstCharacter(await readBytes(http));
   if (!MULTIPART_CONTENT.test(contentType)) return new URLSearchParams();
   const [, quoted, unquoted] = BOUNDARY.exec(contentType) ?? [];
   const boundary = quoted || unquoted;
   if (!boundary || boundary.length > LONGEST_BOUNDARY) throw unreadableForm();
-  return readMultipart(await http.req.arrayBuffer(), boundary);
+  return readMultipart(await readBytes(http), boundary);
 }
 
 function readText(form: FormData | URLSearchParams, name: string) {

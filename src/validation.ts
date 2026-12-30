@@ -1,6 +1,7 @@
 import type { Context } from "hono";
 import { withoutOuterSpaces } from "./outer_spaces";
 import { type FieldProblem, Problem } from "./problems";
+import { readBytes } from "./request_body";
 
 const LEAST_INTEGER = -2147483648;
 const GREATEST_INTEGER = 2147483647;
@@ -177,7 +178,7 @@ export function requireFilled(changes: Record<string, unknown>, namesThatCanBeEm
 export const decodeKeepingFirstMark = (bytes: ArrayBuffer) => new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes);
 
 export async function readBody(http: Context): Promise<unknown> {
-  const bytes = await http.req.arrayBuffer();
+  const bytes = await readBytes(http);
   if (!bytes.byteLength) return null;
   const text = decodeKeepingFirstMark(bytes);
   if (!JSON_CONTENT.test(http.req.header("Content-Type") ?? "")) return text;

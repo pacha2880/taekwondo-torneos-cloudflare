@@ -58,7 +58,6 @@ Medido el 2026-12-30 con Workers de prueba en la cuenta pacha2881, ya borrados: 
 - **Pedidos:** 600 personas durante 10 horas, reconectando cada 30 minutos, son 12.000: 12 % del cupo. Un aviso no gasta pedidos.
 - **Duración:** se cobra por el objeto despierto, no por persona. `QUOTA.md` ya cuenta las 10 horas.
 - **Al publicar con gente mirando, el objeto sigue 5 minutos con el código viejo.** El CI espera 30 segundos: saldría en rojo. La tarea de `stream_live_board` tiene que sumar `"code_update_strategy": { "mode": "immediate" }` dentro de `durable_objects`, en `wrangler.jsonc`. Probado: corta a todos, y a los 5 segundos responde el código nuevo ([documentación](https://developers.cloudflare.com/durable-objects/deployments/durable-objects-code-updates/)).
-- **Un navegador todavía no puede usarla desde otra dirección:** falta CORS (PR 89), que también tiene que admitir la cabecera `If-None-Match` y dejar leer `ETag`, como la API anterior.
 - **Puede cortarse antes de los 30 minutos.** De siete conexiones largas, una se cerró a los 5 y no se supo por qué. `EventSource` vuelve solo a los 3 s y recibe todo de nuevo.
 
 **Grupo 9, correos de cierre: la [alarma](https://developers.cloudflare.com/durable-objects/api/alarms/) del Durable Object, puesta a la hora de la próxima vuelta.** Si no hay nada que hacer no hay alarma, y el objeto duerme.

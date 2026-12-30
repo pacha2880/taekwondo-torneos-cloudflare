@@ -90,14 +90,14 @@ test("lo que sigue al separador final de un multipart no cuenta", async () => {
 const REPEATED_HEADER = "Content-Disposition: form-data; name=a\r\n".repeat(20_000);
 
 test.each([
-  ["comillas sin cerrar", `--L\r\nX: "${'\\"'.repeat(1_000_000)}\r\n\r\nx\r\n--L--\r\n`, "boundary=L"],
+  ["comillas sin cerrar", `--L\r\nX: "${'\\"'.repeat(450_000)}\r\n\r\nx\r\n--L--\r\n`, "boundary=L"],
   ["miles de cabeceras", `--L\r\n${REPEATED_HEADER}\r\nx\r\n--L--\r\n`, "boundary=L"],
   ["miles de cabeceras separadas por \\n", `--L\n${REPEATED_HEADER.replaceAll("\r", "")}\nx\n--L--\n`, "boundary=L"],
   ["miles de cabeceras separadas por \\r", `--L\r\n${REPEATED_HEADER.replaceAll("\n", "")}\r\n\r\nx\r\n--L--\r\n`, "boundary=L"],
   ["miles de cabeceras tras un separador en medio de una línea", `\r\n\r\nxx--L\r\n${REPEATED_HEADER}\r\nx\r\n--L--\r\n`, "boundary=L"],
   ["miles de cabeceras y otro boundary entre comillas", `\r\n--L\r\n${REPEATED_HEADER}\r\nx\r\n--L--\r\n`, 'x="; boundary=Z"; boundary=L'],
   ["un boundary enorme que casi coincide", `\n--${"a".repeat(29_999)}b`.repeat(30), `boundary=${"a".repeat(30_000)}`],
-  ["cientos de miles de parámetros", `--L\r\nContent-Disposition: form-data; name="a"${";a=1".repeat(500_000)}\r\n\r\nx\r\n--L--\r\n`, "boundary=L"],
+  ["cientos de miles de parámetros", `--L\r\nContent-Disposition: form-data; name="a"${";a=1".repeat(240_000)}\r\n\r\nx\r\n--L--\r\n`, "boundary=L"],
   ["miles de cabeceras y una barra en el boundary", `\r\n--LM\r\n${REPEATED_HEADER}\r\nx\r\n--LM--\r\n`, 'boundary="L\\M"'],
 ])("un multipart con %s se responde enseguida", async (_, body, boundary) => {
   const start = performance.now();

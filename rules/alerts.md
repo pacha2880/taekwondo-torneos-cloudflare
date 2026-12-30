@@ -69,7 +69,7 @@ El caso prueba solo que no se puede llegar. Los 10 segundos se prueban en `test/
 
 ## Una versión nueva
 
-La avisa el CI al terminar de publicar, no la API: el Durable Object se duerme y despierta muchas veces al día, y su arranque no dice nada. Es `info`, `Versión <commit> en marcha`, y lleva `clave` y `cada_minutos` para que repetir una publicación no repita el aviso en 30 días. Si no sale, la publicación vale igual y queda una advertencia en el CI.
+La avisa el CI al terminar de publicar, no la API: el Durable Object se duerme y despierta muchas veces al día, y su arranque no dice nada. Es `info`, `Versión <versión> en marcha`, con la de `rules/service.md`, y lleva `clave` y `cada_minutos` para que repetir una publicación no repita el aviso en 30 días. Si no sale, la publicación vale igual y queda una advertencia en el CI.
 
 ## Lo que no avisa
 
