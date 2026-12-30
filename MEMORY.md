@@ -40,3 +40,4 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 ## Diferencias conocidas que se dejaron así
 
 - En un 422, un número que JavaScript no guarda exacto vuelve redondeado en `input`: `12345678901234567890` sale `12345678901234567000`. El error y su texto están bien. Se probó arreglarlo con `JSON.rawJSON` y se descartó: el lector pasa a rechazar un JSON válido con miles de niveles y complica el validador de todas las operaciones (2026-12-30).
+- En `update_team_user`, los errores `extra_forbidden` de campos cuyo nombre es un número, como `"2"`, salen primero y de menor a mayor, no en el orden en que llegaron como pide validation-47. JavaScript ordena así las claves de un objeto. Los errores son los mismos; para respetar el orden habría que leer el JSON a mano en todas las operaciones (2026-12-30).
