@@ -3,9 +3,17 @@ import { Problem } from "./problems";
 import { shownOption, shownTime, storedNow } from "./stored_values";
 import { text } from "./validation";
 
-const tournamentNotFound = () => new Problem(404, "Torneo no encontrado");
+export const tournamentNotFound = () => new Problem(404, "Torneo no encontrado");
 
-export type StoredTournament = { id: number; date: string; status: string; registration_deadline: string | null; matches_start_at: string | null };
+export type StoredTournament = {
+  id: number;
+  name: string;
+  date: string;
+  status: string;
+  registration_deadline: string | null;
+  matches_start_at: string | null;
+  match_duration_minutes: number;
+};
 
 export const TOURNAMENT_COLUMNS = `id, name, date, location, status, registration_deadline, matches_start_at, match_duration_minutes, correction_window_minutes,
   points_gold, points_silver, points_bronze, points_without_fight, points_festival`;

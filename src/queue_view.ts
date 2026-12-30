@@ -1,7 +1,7 @@
 import type { findArea } from "./areas";
 import { categoryName } from "./category_name";
 import { ROUNDS_TO_WIN_IN_SQL } from "./match_progress";
-import { showMatchesWithPlace } from "./match_view";
+import { type MatchWithPlace, showMatchesWithPlace } from "./match_view";
 import { shownTime, storedMinutesAfter } from "./stored_values";
 
 type StoredBracket = {
@@ -45,26 +45,36 @@ function readClubNames(sql: SqlStorage, clubIds: (number | null)[]) {
   return new Map<number | null, string>(clubs.map(({ id, name }) => [id, name]));
 }
 
-function estimateStarts(sql: SqlStorage, tournamentId: number, queue: { isPending: boolean; finished_at: string | null }[]) {
-  const { matches_start_at, match_duration_minutes } = sql.exec<Schedule>("SELECT matches_start_at, match_duration_minutes FROM tournaments WHERE id = ?", tournamentId).one();
+function estimateStarts({ matches_start_at, match_duration_minutes }: Schedule, queue: MatchWithPlace[]) {
   if (matches_start_at === null) return queue.map(() => null);
-  const lastFinish = queue.flatMap(({ finished_at }) => finished_at ?? []).sort().at(-1);
+  const lastFinish = queue.flatMap(({ place }) => place.finished_at ?? []).sort().at(-1);
   let waiting = 0;
-  return queue.map(({ isPending }) => (isPending ? shownTime(storedMinutesAfter(lastFinish ?? matches_start_at, match_duration_minutes * waiting++)) : null));
+  return queue.map(({ match }) => (match.status === "pending" ? shownTime(storedMinutesAfter(lastFinish ?? matches_start_at, match_duration_minutes * waiting++)) : null));
+}
+
+export function addNames(sql: SqlStorage, matches: MatchWithPlace[]) {
+  const brackets = readBrackets(sql, matches.map(({ place }) => place.bracket_id));
+  const clubNames = readClubNames(sql, matches.flatMap(({ place }) => [place.red_club_id, place.blue_club_id]));
+  return matches.map(({ match, place }) => ({
+    place,
+    match: {
+      ...match,
+      ...brackets.get(place.bracket_id)!,
+      athlete_red_club_name: clubNames.get(place.red_club_id) ?? null,
+      athlete_blue_club_name: clubNames.get(place.blue_club_id) ?? null,
+    },
+  }));
+}
+
+type NamedMatch = ReturnType<typeof addNames>[number];
+
+export function scheduleQueue(matches: NamedMatch[], area: { name: string; color: string }, schedule: Schedule) {
+  const queue = matches.toSorted((one, other) => one.match.queue_position! - other.match.queue_position! || one.match.id - other.match.id);
+  const starts = estimateStarts(schedule, queue);
+  return queue.map(({ match }, position) => ({ ...match, area_name: area.name, area_color: area.color, estimated_start_at: starts[position]! }));
 }
 
 export function showQueue(sql: SqlStorage, area: ReturnType<typeof findArea>) {
-  const queue = showMatchesWithPlace(sql, "area_id", area.id).sort((one, other) => one.match.queue_position! - other.match.queue_position! || one.match.id - other.match.id);
-  const brackets = readBrackets(sql, queue.map(({ place }) => place.bracket_id));
-  const clubNames = readClubNames(sql, queue.flatMap(({ place }) => [place.red_club_id, place.blue_club_id]));
-  const starts = estimateStarts(sql, area.tournament_id, queue.map(({ match, place }) => ({ isPending: match.status === "pending", finished_at: place.finished_at })));
-  return queue.map(({ match, place }, position) => ({
-    ...match,
-    ...brackets.get(place.bracket_id)!,
-    athlete_red_club_name: clubNames.get(place.red_club_id) ?? null,
-    athlete_blue_club_name: clubNames.get(place.blue_club_id) ?? null,
-    area_name: area.name,
-    area_color: area.color,
-    estimated_start_at: starts[position],
-  }));
+  const schedule = sql.exec<Schedule>("SELECT matches_start_at, match_duration_minutes FROM tournaments WHERE id = ?", area.tournament_id).one();
+  return scheduleQueue(addNames(sql, showMatchesWithPlace(sql, "area_id", area.id)), area, schedule);
 }

@@ -1,10 +1,11 @@
 import { Hono, type Context } from "hono";
 import routes from "../contract/routes.json";
 import { alertUnexpectedError } from "./alerts";
+import { LiveBoards } from "./live_boards";
 import { operations } from "./operations";
 import { Problem } from "./problems";
 
-export type Call = { http: Context; storage: DurableObjectStorage; env: Env };
+export type Call = { http: Context; storage: DurableObjectStorage; env: Env; liveBoards: LiveBoards };
 export type Operation = (call: Call) => Response | Promise<Response>;
 
 const honoPath = (contractPath: string) => contractPath.replace(/\{(\w+)\}/g, ":$1");
@@ -13,13 +14,14 @@ const acceptedMethods = [...Map.groupBy(routes, ({ path }) => path)].map(([path,
 
 export function createApi(storage: DurableObjectStorage, env: Env, finishAfterResponding: (work: Promise<void>) => void = () => {}) {
   const api = new Hono<{ Variables: { operation: string } }>();
+  const liveBoards = new LiveBoards(storage.sql);
   for (const { operation, method, path } of routes) {
     const implementation = operations[operation];
     api.on(method, honoPath(path), (http, next) => {
       const isHeadServedAsGet = http.req.method !== method;
       if (isHeadServedAsGet) return next();
       http.set("operation", operation);
-      return implementation ? implementation({ http, storage, env }) : http.json({ detail: "Esta operación todavía no está disponible" }, 501);
+      return implementation ? implementation({ http, storage, env, liveBoards }) : http.json({ detail: "Esta operación todavía no está disponible" }, 501);
     });
   }
   for (const [path, methods] of acceptedMethods) {

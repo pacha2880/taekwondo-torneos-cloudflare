@@ -1,7 +1,7 @@
 import { Problem } from "./problems";
 import { text, textMatching } from "./validation";
 
-type Area = { id: number; tournament_id: number; name: string; color: string };
+export type Area = { id: number; tournament_id: number; name: string; color: string };
 type AreaWithStatus = Area & { status: string };
 
 export const areaNotFound = () => new Problem(404, "Área no encontrada");
