@@ -31,6 +31,7 @@ import { list_athlete_matches } from "./list_athlete_matches";
 import { list_athletes } from "./list_athletes";
 import { list_categories } from "./list_categories";
 import { list_category_registrants } from "./list_category_registrants";
+import { list_club_matches } from "./list_club_matches";
 import { list_clubs } from "./list_clubs";
 import { list_eligible_athletes } from "./list_eligible_athletes";
 import { list_eligible_categories } from "./list_eligible_categories";
@@ -91,6 +92,7 @@ export const operations: Record<string, Operation | undefined> = {
   list_athletes,
   list_categories,
   list_category_registrants,
+  list_club_matches,
   list_clubs,
   list_eligible_athletes,
   list_eligible_categories,
