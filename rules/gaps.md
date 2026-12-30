@@ -57,8 +57,8 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-at | Se entrega un premio, y después se corrige el resultado | sigue entregado, aunque su lugar sea otro, y nada avisa | dejarlo: la mesa lo ve en la lista |
 | gap-au | Se borra un puntaje de poomsae y la mesa carga otro | empieza un plazo nuevo para corregir | dejarlo: solo un administrador lo borra |
 | gap-av | Se corrige un puntaje de poomsae sin cambiarlo | se acepta, y queda en la bitácora | dejarlo |
+| gap-aw | El acta de una categoría de poomsae | no hay: responde 422 | dejarlo: la clasificación ya trae los datos |
 | gap-ax | Brevo está caído más de unos minutos | cada minuto gasta un intento del primer correo pendiente: a los 5 queda `failed` y sigue el próximo | esperar más entre un intento y otro |
 | gap-ay | Un correo salió y el servidor se corta antes de anotarlo | sale de nuevo | dejarlo: repetido es mejor que perdido |
 | gap-az | Se inscribe o se retira a alguien después del cierre | nadie recibe otro correo | dejarlo |
 | gap-ba | Un torneo termina sin que se hayan entregado los premios | se puede finalizar, y se siguen entregando | dejarlo |
-| gap-aw | El acta de una categoría de poomsae | no hay: responde 422 | dejarlo: la clasificación ya trae los datos |

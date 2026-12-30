@@ -93,13 +93,13 @@ const retrying: Case[] = [
 ];
 
 const draft = (values: Row = {}, more: Scene = {}) => onlyOne({ tournaments: [cup(1, "DRAFT", { registration_deadline: LATER, ...values })], ...more });
-const schedules = (id: string, from: Scene, request: Request, nextWake: string | null, before: Request[] = []): Case => ({ id, scene: from, needs: ["retry_outbox"], before, request, settings: {}, status: 200, nextWake });
+const schedules = (id: string, from: Scene, request: Request, nextWake: string, before: Request[] = []): Case => ({ id, scene: from, needs: ["retry_outbox"], before, request, settings: {}, status: 200, nextWake });
 
 const scheduling: Case[] = [
   schedules("closing-01", draft(), openRegistration(), AT_THE_DEADLINE),
   schedules("closing-02", draft(), closeRegistration(), NOW, [openRegistration()]),
   schedules("closing-03", draft(), editTournament({ registration_deadline: "2026-11-18T10:00:00.5-04:00" }), "2026-11-18T14:00:00.500Z", [openRegistration()]),
-  schedules("closing-04", draft(), editTournament({ registration_deadline: "2026-11-18T10:00:00-04:00" }), null),
+  schedules("closing-04", draft({}, { tournaments: [cup(1, "DRAFT", { registration_deadline: LATER }), cup(2, "DRAFT", { registration_deadline: "2026-11-18 16:00:00.000000" })] }), editTournament({ registration_deadline: "2026-11-17T10:00:00-04:00" }), "2026-11-18T16:00:00.000Z", [openRegistration(2)]),
   schedules("closing-05", draft({}, { tournaments: [cup(1, "DRAFT", { registration_deadline: "2026-11-16 15:00:00.000000" }), cup(2, "REGISTRATION_OPEN", { registration_deadline: LATER }), cup(3, "FINISHED", { closing_emails_queued_at: NOW_STORED })] }), openRegistration(), AT_THE_DEADLINE),
   schedules("closing-06", draft({}, { tournaments: [cup(1, "DRAFT", { registration_deadline: LATER }), cup(2, "REGISTRATION_OPEN", { registration_deadline: "2026-11-15 15:30:00.000000" })] }), openRegistration(), AT_THE_DEADLINE),
   schedules("closing-54", draft({ registration_deadline: "2026-11-15 15:00:00.000500" }), openRegistration(), "2026-11-15T15:00:00.001Z"),
@@ -160,6 +160,7 @@ const writing: Case[] = [
     "closing-26", onlyOne({ tournaments: [cup(1, "REGISTRATION_OPEN"), cup(2, "REGISTRATION_OPEN")] }), [now([], { settings: { ORGANIZER_EMAIL: `${"o".repeat(250)}@torneo.example` }, alerts: [NOT_WRITTEN], nextWake: A_MINUTE_LATER }), { at: A_MINUTE_LATER, settings: NO_COPY, sends: toAccounts(1), nextWake: null }],
     [queued(1, "sent")], { after: { tournaments: { 1: { closing_emails_queued_at: "2026-11-15 14:01:00.000000" }, 2: { closing_emails_queued_at: NOW_STORED } } } },
   ),
+  seen("closing-56", onlyOne({ accounts: [account(1, { name: "" })] }), [now([to(addressOf(1), familyText("Hola,", line("Atleta 1"))), to(ORGANIZER, copyText(`Sin nombre <${addressOf(1)}>\n${line("Atleta 1")}`))], { settings: {} })], [queued(1, "sent"), COPY]),
   seen("closing-27", onlyOne(), [now([], { settings: { ...NO_COPY, ...NO_KEY_SET } }), { at: A_MINUTE_LATER, settings: NO_COPY, sends: [] }], [queued(1, "held")]),
 ];
 
@@ -193,7 +194,7 @@ const sending: Case[] = [
   seen("closing-47", outbox([...sentTimes(300), email(301, "PENDING", { account_id: null })]), [now([], { nextWake: MIDNIGHT }), { at: MIDNIGHT, settings: NO_COPY, sends: toAccounts(301), nextWake: null }], numbered(301, (id) => queued(id, "sent"))),
   seen("closing-48", outbox([...sentTimes(300, "2026-11-14 23:59:59.999000"), email(301, "PENDING", { account_id: null })]), [now(toAccounts(301))], numbered(301, (id) => queued(id, "sent"))),
   seen("closing-49", outbox([...sentTimes(150), ...numbered(150, (id) => email(150 + id, "SENT", { tournament_id: 2, account_id: null, sent_at: NOW_STORED })), email(301, "PENDING", { account_id: null })]), [now([], { nextWake: MIDNIGHT })], [...numbered(150, () => ({ status: "sent" })), queued(301, "pending")]),
-  seen("closing-50", pending(1), [now(toAccounts(1), { settings: { ...NO_COPY, MAIL_FROM: "avisos@torneo.example" }, sends: [{ sender: { email: "avisos@torneo.example" } }] })], [queued(1, "sent")]),
+  seen("closing-50", pending(1), [now([{ sender: { email: "avisos@torneo.example" } }], { settings: { ...NO_COPY, MAIL_FROM: "avisos@torneo.example" } })], [queued(1, "sent")]),
   seen("closing-51", pending(1, { attempts: 4 }), [now(toAccounts(1), { settings: { ...NO_COPY, ALERTS_URL: null }, answers: failure(400, "no") })], [queued(1, "failed")]),
   seen("closing-52", pending(1), [now([], { settings: { ...NO_COPY, ...NO_KEY_SET } })], [queued(1, "pending", { attempts: 0 })]),
   seen("closing-53", outbox([email(2, "PENDING"), email(1, "PENDING", { tournament_id: 2 }), email(3, "PENDING", { account_id: 1, to_email: "correo-de-antes@familia.example" })]), [now([...toAccounts(1, 2), to("correo-de-antes@familia.example", "Texto 3")])], [{ id: 2 }, { id: 3, status: "sent" }]),

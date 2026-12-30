@@ -156,6 +156,20 @@ Medido el 2026-12-30 al preparar el grupo 8, con el código de ensayo, que no se
 - **Lo que pesa es `list_awards`.** Desde el 42,9 % del día con todo lo demás, el 50 % se pasa con unas 145 listas. La pantalla de premiación tiene que pedirla una vez y cambiar cada fila con lo que responde la entrega, no volver a pedirla.
 - **La clasificación es pública.** Mil pedidos son 1,1 % del cupo.
 
+## Cierre y correos
+
+Medido el 2026-12-30 al preparar el grupo 9, con el código de ensayo, que no se subió: 300 inscritos de 150 cuentas en 46 categorías, y 200 combates.
+
+| Qué | Filas leídas | Filas escritas |
+|---|---:|---:|
+| `finish_tournament` | 421 | 1 |
+| `list_outbox`, de 151 correos | 152 | 0 |
+| La vuelta que arma los 151 correos y envía 40 | 4.170 | 494 |
+| Las tres vueltas que envían los demás | 518 a 626 cada una | 40 o menos cada una |
+
+- **Todo el cierre es 0,1 % de las filas leídas** y 0,6 % de las escritas, y pasa días antes del torneo.
+- Enviar un correo no cambia la pantalla en vivo: si no lo dice, alguien mirando hace leer todo de nuevo después de cada vuelta.
+
 ## Cómo se bajó
 
 Antes, `list_tournament_podiums` y `get_tournament_ranking` recorrían el torneo entero cada vez que alguien los miraba, y las filas leídas llegaban a 7.484.596: 149,7 % del cupo. Pacha aprobó guardarlos ya calculados (2026-12-29).

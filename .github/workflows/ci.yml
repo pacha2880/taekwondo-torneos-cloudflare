@@ -97,3 +97,6 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ALERTS_URL: ${{ secrets.ALERTS_URL }}
           ALERTS_KEY: ${{ secrets.ALERTS_KEY }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          ORGANIZER_EMAIL: ${{ secrets.ORGANIZER_EMAIL }}

@@ -81,7 +81,7 @@ La API anterior miraba cada 60 segundos. La nueva pone la alarma del Durable Obj
 | closing-01 | Se abren las inscripciones | en la fecha límite |
 | closing-02 | Un administrador las cierra | ahora |
 | closing-03 | Abiertas, se cambia la fecha límite | en la nueva |
-| closing-04 | En preparación, se cambia la fecha límite | ninguna. En rojo ya pasa: cuida lo de hoy |
+| closing-04 | Se le pone una fecha límite más próxima a otro que está en preparación | en la del que ya está abierto |
 | closing-05 | Se abre uno, y otro cierra antes | en la del otro |
 | closing-06 | Se abre uno, y otro cierra después | en la del que se abre |
 | closing-54 | La fecha límite tiene millonésimas de segundo | en el primer milisegundo en que ya venció |
@@ -134,6 +134,7 @@ Festival dice `Combate`. **Privacidad:** no llevan CI, fecha de nacimiento, peso
 | closing-09 | Un administrador cerró las inscripciones | se arma y sale |
 | closing-10 | Varios atletas y categorías, y la copia | el orden y los textos de arriba |
 | closing-11 | Cuenta sin nombre | `Hola,`; en la copia, `Sin nombre` |
+| closing-56 | Cuenta con el nombre vacío | igual |
 | closing-12 | Una cuenta inactiva y otra activa | la inactiva no recibe, pero sale en la copia |
 | closing-13 | Solo una cuenta inactiva | solo la copia |
 | closing-14 | Ningún atleta tiene cuenta | ningún correo, y el torneo queda armado |

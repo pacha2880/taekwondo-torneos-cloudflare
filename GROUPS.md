@@ -12,7 +12,7 @@ Las 84 operaciones que quedan después del piloto, en el orden en que se hacen. 
 | 6. Llamado y pantalla en vivo | `get_match`, `call_match_to_inspection`, `undo_match_call`, `set_match_inspection`, `get_live_board`, `stream_live_board`, `list_athlete_matches`, `list_club_matches` | preparado |
 | 7. Correcciones y exhibición | `create_match_correction`, `list_match_corrections`, `list_exhibition_candidates`, `create_exhibition_bracket`, `list_exhibition_brackets`, `get_exhibition_bracket`, `delete_exhibition_bracket` | preparado |
 | 8. Poomsae y premiación | `record_score`, `mark_absence`, `clear_absence`, `create_poomsae_score_correction`, `list_poomsae_score_corrections`, `get_poomsae_ranking`, `list_awards`, `mark_award_delivered`, `unmark_award_delivered`, `get_scoresheet` | preparado |
-| 9. Cierre y correos | `finish_tournament`, `list_outbox`, `retry_outbox` | sin preparar |
+| 9. Cierre y correos | `finish_tournament`, `list_outbox`, `retry_outbox`, y los correos de cierre | preparado |
 | Alertas (tarea 49, antes del grupo 5) | `send_test_alert`, y el aviso de cada error 500 | preparado |
 | 10. Cuentas de las familias | `read_my_account`, `list_my_athletes`, `create_my_athlete`, `read_my_athlete`, `update_my_athlete`, `list_my_athlete_eligible_categories`, `list_my_registrations`, `create_my_registration`, `delete_my_registration`, `list_accounts`, `update_account`, `link_athlete_to_account`, `unlink_athlete_from_account` | sin preparar |
 
@@ -22,17 +22,7 @@ Se resuelve al preparar el grupo, con la documentación oficial a la vista y una
 
 | Grupo | La API anterior | Qué averiguar |
 |---|---|---|
-| 9 | un vigilante revisa cada 60 s qué correos de cierre salen | cómo despertar solo cuando hace falta |
 | 10 | valida tokens de Google con claves que cambian | dónde se guardan esas claves para no pedirlas en cada pedido |
-
-## Lo que ningún contrato dice
-
-El grupo 9 trae además dos alertas de la API anterior, que el juez no ve porque solo compara respuestas y datos guardados. Sus filas van en `rules/alerts.md` y salen como la de un error 500, sin el correo, el nombre ni el texto de nadie:
-
-- **El servicio de correos rechaza la clave.** El correo queda retenido.
-- **Un correo de cierre agota sus intentos.** Un administrador puede reintentarlo.
-
-Un intento que falla y se va a repetir solo se registra: no pide hacer nada.
 
 ## Lo que ya se resolvió
 
@@ -74,3 +64,12 @@ Medido el 2026-12-30 con Workers de prueba en la cuenta pacha2881, ya borrados: 
 - **Al publicar con gente mirando, el objeto sigue 5 minutos con el código viejo.** El CI espera 30 segundos: saldría en rojo. La tarea de `stream_live_board` tiene que sumar `"code_update_strategy": { "mode": "immediate" }` dentro de `durable_objects`, en `wrangler.jsonc`. Probado: corta a todos, y a los 5 segundos responde el código nuevo ([documentación](https://developers.cloudflare.com/durable-objects/deployments/durable-objects-code-updates/)).
 - **Un navegador todavía no puede usarla desde otra dirección:** falta CORS (PR 89), que también tiene que admitir la cabecera `If-None-Match` y dejar leer `ETag`, como la API anterior.
 - **Puede cortarse antes de los 30 minutos.** De siete conexiones largas, una se cerró a los 5 y no se supo por qué. `EventSource` vuelve solo a los 3 s y recibe todo de nuevo.
+
+**Grupo 9, correos de cierre: la [alarma](https://developers.cloudflare.com/durable-objects/api/alarms/) del Durable Object, puesta a la hora de la próxima vuelta.** Si no hay nada que hacer no hay alarma, y el objeto duerme.
+
+- Hay una sola alarma por objeto: poner otra reemplaza la anterior, y no se repite sola. Si `alarm()` lanza un error, Cloudflare la repite hasta 6 veces y después la olvida. Por eso la vuelta atrapa sus errores y siempre deja puesta la próxima.
+- Una vuelta puede correr dos veces. Cada correo se anota apenas sale, así que a lo sumo se repite uno.
+- El plan gratis deja hacer [50 pedidos afuera](https://developers.cloudflare.com/workers/platform/limits/) por vuelta. Con 40 correos queda lugar para las alertas.
+- Una vuelta puede durar [15 minutos](https://developers.cloudflare.com/durable-objects/platform/limits/). Cuarenta correos de 10 segundos son menos de 7, y al primero que no contesta se corta.
+- Cada alarma cuenta como un pedido, y ponerla, como [una fila escrita](https://developers.cloudflare.com/durable-objects/platform/pricing/).
+- No hizo falta probarla en Cloudflare: todo eso está documentado, y no depende de una medida como las contraseñas o la pantalla en vivo. En el ensayo local, una alarma de verdad sonó sola y armó los correos. Las cifras se leyeron el 2026-12-30 en una búsqueda limitada a ese dominio.

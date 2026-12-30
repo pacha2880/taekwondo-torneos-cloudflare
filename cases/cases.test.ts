@@ -3,7 +3,7 @@ import { env, exports } from "cloudflare:workers";
 import { expect, test, vi } from "vitest";
 import { ControlledAlarm } from "../judge/alarm";
 import { type Bindings, readBody, sentBy, withReadableToken } from "../judge/bindings";
-import { EmailService } from "../judge/email_service";
+import { EmailService, type SentEmail } from "../judge/email_service";
 import type { Game } from "../judge/games";
 import { LiveMessages } from "../judge/live_messages";
 import { isExpectedValue, storedValue } from "../judge/passwords";
@@ -108,6 +108,7 @@ async function wakeUp({ at = NOW, settings, answers, sends, alerts = [], nextWak
   const moment = `vuelta de las ${at}`;
   const sent = emails.takeSent();
   expect(sent, `${moment}: correos que salen`).toMatchObject(sends);
+  for (const [position, { sender }] of (sends as Partial<SentEmail>[]).entries()) if (sender) expect(sent[position]!.sender, `${moment}: quién envía`).toEqual(sender);
   await emails.checkAlerts((received) => expect(received, `${moment}: alertas`).toEqual(alerts));
   expect(emails.takeProblemsAndLeaks([...privateTexts, ...sent.map(({ to }) => to[0]!.email)]), moment).toEqual([]);
   checkNextWake(nextWake, moment);
