@@ -1,7 +1,7 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { expect, test } from "vitest";
-import { callMatch, correctMatch, inspectMatch, listAwards, recordScore, seeAthleteMatches, seeClubMatches, seeLive, watchLive } from "../cases/requests";
+import { callMatch, correctMatch, deliverAward, inspectMatch, listAwards, recordScore, seeAthleteMatches, seeClubMatches, seeLive, watchLive } from "../cases/requests";
 import { sentBy } from "../judge/bindings";
 import { athlete, bracket, category, forfeit, loadRound, podiums, ranking, registration, type Request as Sent, type Row, scene, seeBracket, start, tournament, undo } from "../cases/scene";
 import { createApi } from "../src/api";
@@ -449,4 +449,27 @@ test("ver la premiación de un torneo lee lo que dice QUOTA.md", async () => {
   });
 
   expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ shown: 300, read: 2420 });
+});
+
+test("con alguien mirando, entregar un premio en una llave de 12 lee lo que dice QUOTA.md, y la pantalla nada", async () => {
+  const seen = await withTenStartedTournaments("entregar un premio", async (ask, storage) => {
+    const stopWatching = await watchTheBoard(ask);
+    const { id, loser } = storage.sql
+      .exec<{ id: number; loser: number }>(
+        `SELECT matches.id, registrations.id AS loser FROM matches
+        JOIN brackets ON brackets.id = bracket_id
+        JOIN registrations ON athlete_id = athlete_blue_id AND registrations.category_id = brackets.category_id
+        WHERE brackets.category_id = ? AND status = 'PENDING' AND athlete_red_id IS NOT NULL LIMIT 1`,
+        CATEGORY_OF_TWELVE,
+      )
+      .one();
+    for (const round of [1, 2]) await ask(loadRound(id, round, 5, 3));
+    await ask(seeLive());
+    const delivery = (await ask(deliverAward(loser, "admin"))).read;
+    const board = (await ask(seeLive())).read;
+    await stopWatching();
+    return { delivery, board };
+  });
+
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ delivery: 170, board: 0 });
 });

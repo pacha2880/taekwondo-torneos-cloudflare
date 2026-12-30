@@ -1,4 +1,6 @@
 import { type BracketMatch, type Entry, findMedalists, findResults, loserOf, rankByScore } from "./medals";
+import { requireStarted } from "./published_results";
+import { findRegistration } from "./registrations";
 import { shownTime } from "./stored_values";
 
 type Results = ReturnType<typeof findResults>[number];
@@ -35,7 +37,7 @@ export function showAwards(sql: SqlStorage, column: "id" | "tournament_id", valu
   const categories = findResults(sql, column, value);
   const athletes = findMedalists(sql, categories.flatMap(({ entries }) => entries.map(({ athlete_id }) => athlete_id)));
 
-  const showAward = (entry: Entry, results: Results) => {
+  const show = (entry: Entry, results: Results) => {
     const { registration_id, athlete_id, award_delivered_at, award_delivered_by } = entry;
     const { name, club_name } = athletes.get(athlete_id)!;
     return {
@@ -52,6 +54,17 @@ export function showAwards(sql: SqlStorage, column: "id" | "tournament_id", valu
     };
   };
   return categories.flatMap((results) =>
-    results.entries.map((entry) => showAward(entry, results)).sort((one, other) => (one.place_min ?? Number.MAX_VALUE) - (other.place_min ?? Number.MAX_VALUE)),
+    results.entries.map((entry) => show(entry, results)).sort((one, other) => (one.place_min ?? Number.MAX_VALUE) - (other.place_min ?? Number.MAX_VALUE)),
   );
 }
+
+export function findRegistrationToAward(sql: SqlStorage, registrationId: number) {
+  const registration = findRegistration(sql, registrationId);
+  requireStarted(registration.status);
+  return registration;
+}
+
+export const showAward = (sql: SqlStorage, { id, category_id }: { id: number; category_id: number }) => showAwards(sql, "id", category_id).find(({ registration_id }) => registration_id === id)!;
+
+export const saveDelivery = (sql: SqlStorage, registrationId: number, deliveredAt: string | null, deliveredBy: string | null) =>
+  sql.exec("UPDATE registrations SET award_delivered_at = ?, award_delivered_by = ? WHERE id = ?", deliveredAt, deliveredBy, registrationId);
