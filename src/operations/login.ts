@@ -13,8 +13,10 @@ const IPV6_GROUPS_OF_ONE_CONNECTION = 4;
 const URL_ENCODED_CONTENT = /^application\/x-www-form-urlencoded\s*(;|$)/i;
 const MULTIPART_CONTENT = /^multipart\/form-data\s*(;|$)/i;
 const BOUNDARY = /;\s*boundary=(?:"([^"]*)"|([^;\s]*))/i;
-const PART_HEADERS = /^(?:.+\r\n)+/;
-const QUOTED_TEXT_OR_UNQUOTED_VALUE = /"(?:\\.|[^"\\])*"|=([^\s";]+)/g;
+const UNQUOTED_FIELD_NAME = /^(content-disposition: *form-data; *name=)([^\s";]+)/im;
+const BLANK_LINE = /\n\r?\n/;
+const LINE_BREAK = /\r\n?|\n/;
+const MOST_HEADERS_PER_FIELD = 8;
 
 const readUrlEncodedKeepingFirstCharacter = (body: ArrayBuffer) => new URLSearchParams(`&${decodeKeepingFirstMark(body)}`);
 
@@ -38,12 +40,20 @@ async function countAttempt({ http, env }: Call) {
   if (!success) throw new Problem(429, "Demasiados intentos. Espera un minuto y vuelve a probar");
 }
 
-const quoteValues = (headers: string) => headers.replace(QUOTED_TEXT_OR_UNQUOTED_VALUE, (found, unquoted?: string) => (unquoted === undefined ? found : `="${unquoted}"`));
+const unreadableForm = () => new Problem(400, "No se pudo leer el formulario");
+
+function quoteFieldName(part: string) {
+  const headersEnd = part.search(BLANK_LINE);
+  if (headersEnd < 0) return part;
+  const headers = part.slice(0, headersEnd);
+  if (headers.split(LINE_BREAK).length - 1 > MOST_HEADERS_PER_FIELD) throw unreadableForm();
+  return headers.replace(UNQUOTED_FIELD_NAME, '$1"$2"') + part.slice(headersEnd);
+}
 
 function quoteFieldNames(body: ArrayBuffer, boundary: string) {
-  const delimiter = `--${boundary}\r\n`;
-  const parts = Buffer.from(body).toString("latin1").split(delimiter);
-  return Buffer.from(parts.map((part) => part.replace(PART_HEADERS, quoteValues)).join(delimiter), "latin1");
+  const delimiter = `\n--${boundary}`;
+  const parts = `\n${Buffer.from(body).toString("latin1")}`.split(delimiter);
+  return Buffer.from(parts.map(quoteFieldName).join(delimiter).slice(1), "latin1");
 }
 
 async function readForm(http: Context): Promise<FormData | URLSearchParams> {
@@ -56,7 +66,7 @@ async function readForm(http: Context): Promise<FormData | URLSearchParams> {
   try {
     return await new Response(quoteFieldNames(body, quoted ?? unquoted ?? ""), { headers: { "Content-Type": contentType } }).formData();
   } catch (error) {
-    if (error instanceof TypeError) throw new Problem(400, "No se pudo leer el formulario");
+    if (error instanceof TypeError) throw unreadableForm();
     throw error;
   }
 }

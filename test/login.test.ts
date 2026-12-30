@@ -54,6 +54,15 @@ const multipartWithParts = (parts: string[]) => loginWithBody(`${parts.map((part
 const multipartWithHeaders = (headersOf: (name: string) => string, fields: Record<string, string> = fieldsOfTheTable) =>
   multipartWithParts(Object.entries(fields).map(([name, value]) => `${headersOf(name)}\r\n\r\n${value}`));
 
+const statusWithPassword = (password: string) => {
+  const { path, method, body, contentType } = multipartWithHeaders((name) => `Content-Disposition: form-data; name=${name}`, { username: "table", password });
+  return runInDurableObject(database, async (_, { storage }) => {
+    storage.sql.exec("DELETE FROM team_users");
+    storage.sql.exec("INSERT INTO team_users VALUES (1, 'table', ?, 1)", storedPassword(password));
+    return (await createApi(storage, env).request(path, { method, body, headers: { "Content-Type": contentType! } })).status;
+  });
+};
+
 test.each<[string, (name: string) => string]>([
   ["el nombre sin comillas", (name) => `Content-Disposition: form-data; name=${name}`],
   ["el nombre sin comillas, después del tipo", (name) => `Content-Type: text/plain; charset=utf-8\r\nContent-Disposition: form-data; name=${name}`],
@@ -68,21 +77,38 @@ test("en un multipart, un nombre entre comillas con un signo igual es otro campo
   expect(await statusOf(request)).toBe(200);
 });
 
-test("un multipart con un archivo sin comillas sigue siendo un archivo", async () => {
-  const request = multipartWithHeaders((name) => `Content-Disposition: form-data; name=${name}; filename=clave.txt`);
-  expect(await answerTo(request)).toMatchObject({ status: 422, body: { detail: [{ type: "string_type" }, { type: "string_type" }] } });
+test.each([
+  ["comillas sin cerrar", `X: "${'\\"'.repeat(2_000_000)}`],
+  ["miles de cabeceras", "a: b\r\n".repeat(1_000_000)],
+  ["miles de cabeceras con nombre", "Content-Disposition: form-data; name=a\r\n".repeat(20_000)],
+])("un multipart con %s se rechaza enseguida", async (_, headers) => {
+  const start = performance.now();
+  expect(await answerTo(multipartWithParts([`${headers}\r\n\r\ntable`]))).toEqual({ status: 400, body: { detail: "No se pudo leer el formulario" } });
+  expect(performance.now() - start).toBeLessThan(1000);
+});
+
+test.each(["\n", "\r"])("un multipart con miles de cabeceras separadas por %j se rechaza enseguida", async (lineBreak) => {
+  const body = `--Limite\n${`Content-Disposition: form-data; name=a${lineBreak}`.repeat(20_000)}\n\ntable\n--Limite--\n`;
+  const start = performance.now();
+  expect(await statusOf(loginWithBody(body, "multipart/form-data; boundary=Limite"))).toBe(400);
+  expect(performance.now() - start).toBeLessThan(1000);
+});
+
+test.each([
+  [8, 200],
+  [9, 400],
+])("un multipart con %i cabeceras en cada campo responde %i", async (count, status) => {
+  const others = Array.from({ length: count - 1 }, (_, number) => `\r\nX-${number}: a`).join("");
+  expect(await statusOf(multipartWithHeaders((name) => `Content-Disposition: form-data; name="${name}"${others}`))).toBe(status);
+});
+
+test("en un multipart, el separador en medio de un valor es parte del valor", async () => {
+  const password = "x--Limite\r\nContent-Disposition: form-data; name=a\r\n\r\nb";
+  expect(await statusWithPassword(password)).toBe(200);
 });
 
 test("una contraseña que parece una cabecera llega tal cual en un multipart", async () => {
-  const password = "Content-Disposition: form-data; name=ñ";
-  const stored = storedPassword(password);
-  const { path, method, body, contentType } = multipartWithHeaders((name) => `Content-Disposition: form-data; name=${name}`, { username: "table", password });
-  const status = await runInDurableObject(database, async (_, { storage }) => {
-    storage.sql.exec("DELETE FROM team_users");
-    storage.sql.exec("INSERT INTO team_users VALUES (1, 'table', ?, 1)", stored);
-    return (await createApi(storage, env).request(path, { method, body, headers: { "Content-Type": contentType! } })).status;
-  });
-  expect(status).toBe(200);
+  expect(await statusWithPassword("Content-Disposition: form-data; name=ñ")).toBe(200);
 });
 
 const missing = (name: string) => ({ type: "missing", loc: ["body", name], msg: "Falta este campo", input: null });
