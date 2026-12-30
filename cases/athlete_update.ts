@@ -1,4 +1,4 @@
-import { badGender, FAMILY, HALF_EMOJI, PRIVATE, SECRET_SHOWN, secretScene } from "./athletes.ts";
+import { badGender, FAMILY, HALF_EMOJI, PRIVATE, SECRET_SHOWN, secretScene, weigherScene } from "./athletes.ts";
 import { BROKEN_JSON, badCi, CI_TAKEN, empty, FORBIDDEN, MISSING_TOKEN, NO_ATHLETE, NO_CLUB, notText, problems } from "./errors.ts";
 import { editAthlete, listCategories } from "./requests.ts";
 import { athlete, type Case, category, detail, NOW_STORED, points, ranking, registration, type Row, type Scene, scene, tournament, twoFighters } from "./scene.ts";
@@ -31,6 +31,7 @@ const editing: Case[] = [
     body: problems({ type: "int_parsing", loc: ["path", "athlete_id"], msg: "Tiene que ser un número entero", input: "abc" }, { type: "bool_parsing", loc: ["query", "confirm_withdrawal"], msg: "Tiene que ser true o false", input: "si" }, badCi("1234"), badGender("otro")),
   },
   { id: "editathlete-14", scene: secretScene, request: editAthlete({ name: "Otro" }, { who: "table" }), status: 403, body: FORBIDDEN, absent: PRIVATE, after: secretUnchanged },
+  { id: "editathlete-22", scene: weigherScene, request: editAthlete({ name: "Otro" }, { who: "weigher" }), status: 403, body: FORBIDDEN, absent: PRIVATE, after: secretUnchanged },
   { id: "editathlete-15", scene: secretScene, request: editAthlete({ name: "Otro" }, { who: null }), status: 401, body: MISSING_TOKEN, absent: PRIVATE, after: secretUnchanged },
   { id: "editathlete-16", scene: secretScene, request: editAthlete({ height_cm: 164 }, { who: "chief" }), status: 200, body: { ...SECRET_SHOWN, height_cm: 164 } },
   { id: "editathlete-17", scene: withAnother({ birth_date: "2013-03-07" }), request: editAthlete({ name: "ana perez" }), status: 200, body: { name: "ana perez", similar_athlete_ids: [2] } },
