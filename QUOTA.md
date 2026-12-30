@@ -143,17 +143,17 @@ Medido el 2026-12-30 al preparar el grupo 8, con el código de ensayo, que no se
 
 | Operación | Filas leídas por pedido |
 |---|---:|
-| `record_score`, en una categoría de 10 | de 32 a 42 |
+| `record_score`, en una categoría de 10 | de 31 a 41, medido con el código publicado en `test/quota.test.ts` |
 | `mark_absence`, `clear_absence` | 7 |
 | `create_poomsae_score_correction` | 42 |
 | `list_poomsae_score_corrections`, con una | 5 |
 | `get_poomsae_ranking`, de 10 | 53 |
-| `list_awards` | 4.073 |
-| `mark_award_delivered` | 283 la que más; las 300 del día, 56.212 |
+| `list_awards`, medido con el código publicado en `test/quota.test.ts` | 2.420 |
+| `mark_award_delivered`, en una llave de 12, medido con el código publicado en `test/quota.test.ts` | 170 |
 | `unmark_award_delivered`, `get_scoresheet`, en una llave de 12 | 144 y 143 |
 
-- **Entregar los 300 premios es 1,1 % del cupo**, si se lee solo la categoría de cada inscripción. Leer el torneo entero en cada entrega sería 24 %.
-- **Lo que pesa es `list_awards`.** Desde el 42,9 % del día con todo lo demás, el 50 % se pasa con unas 85 listas. La pantalla de premiación tiene que pedirla una vez y cambiar cada fila con lo que responde la entrega, no volver a pedirla.
+- **Entregar los 300 premios es 1 % del cupo**, si se lee solo la categoría de cada inscripción. Leer el torneo entero en cada entrega sería 14,5 %.
+- **Lo que pesa es `list_awards`.** Desde el 42,9 % del día con todo lo demás, el 50 % se pasa con unas 145 listas. La pantalla de premiación tiene que pedirla una vez y cambiar cada fila con lo que responde la entrega, no volver a pedirla.
 - **La clasificación es pública.** Mil pedidos son 1,1 % del cupo.
 
 ## Cómo se bajó

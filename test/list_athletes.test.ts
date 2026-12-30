@@ -38,6 +38,17 @@ test.each([
   ["Strauß", "strauss"],
   ["STRAUẞ", "strauss"],
   ["ΟΔΟΣ", "οδοσ"],
+  ["Işık", "isık"],
+  ["Iñaki", "inaki"],
+  ["İnci", "inci"],
 ])("%s se compara como %s", (written, compared) => {
   expect(withoutCaseOrAccents(written)).toBe(compared);
+});
+
+test("la ı sin punto es otra letra: buscar una no trae la otra", async () => {
+  await runInDurableObject(database, (_, { storage: { sql } }) =>
+    sql.exec("INSERT INTO athletes (id, name, birth_date, gender, grade, weight_kg, club_id) VALUES (2, 'Ipek Inventada', '2014-01-01', 'FEMALE', 'KUP_10', 40, 1), (3, 'ıpek Inventada', '2014-01-01', 'FEMALE', 'KUP_10', 40, 1)"),
+  );
+  expect(await search("ipek")).toEqual([2]);
+  expect(await search("ıpek")).toEqual([3]);
 });
