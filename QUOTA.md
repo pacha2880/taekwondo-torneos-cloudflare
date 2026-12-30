@@ -76,12 +76,12 @@ Medido el 2026-12-30 al preparar el grupo 4, con el código de ensayo, que no se
 | `update_registration_category` | 63 |
 | `record_weigh_in`, `clear_weigh_in`, `allow_second_weigh_in`, `disqualify_for_weight` | 19 |
 | `delete_registration` | 4 |
-| `list_registrations` de una categoría | 15 |
-| `list_registrations` de un torneo | 1.105 |
-| `list_registrations` sin filtros | 9.358, con 2.701 inscripciones |
+| `list_registrations` de una categoría con 5 inscritos | 22, medido con el código publicado en `test/quota.test.ts` |
+| `list_registrations` de un torneo | 1.112, medido igual |
+| `list_registrations` sin filtros | 9.485, con 2.700 inscripciones, medido igual |
 
 - Inscribir a 300 y pesarlos una vez lee unas 31.500 filas: 0,6 % del cupo. Cada una de esas operaciones escribe 4 filas o menos.
-- **Lo que pesa es la lista.** Si la pantalla la pide entera tras cada uno de 300 pesajes, son 331.500 filas: 6,6 % del cupo. En el día del torneo, que ya usa 39,3 %, el 50 % se pasa con unos 480 pedidos de la lista entera. Conviene pedirla por categoría.
+- **Lo que pesa es la lista.** Si la pantalla la pide entera tras cada uno de 300 pesajes, son 333.600 filas: 6,7 % del cupo. En el día del torneo, que ya usa 39,3 %, el 50 % se pasa con unos 480 pedidos de la lista entera. Conviene pedirla por categoría.
 - Sin filtros recorre las inscripciones de todos los torneos, y crece con los años. La aplicación tiene que mandar el torneo.
 
 ## Cómo se bajó

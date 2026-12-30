@@ -43,10 +43,10 @@ export const ATHLETE_FIELDS = {
   club_id: integer(1),
 };
 
-export const ATHLETE_COLUMNS = "id, name, ci, birth_date, gender, grade, weight_kg, height_cm, club_id, account_id";
+export const ATHLETE_COLUMNS = ["id", "name", "ci", "birth_date", "gender", "grade", "weight_kg", "height_cm", "club_id", "account_id"];
 
 export function findAthlete(sql: SqlStorage, athleteId: number) {
-  const athlete = sql.exec<StoredAthlete>(`SELECT ${ATHLETE_COLUMNS} FROM athletes WHERE id = ?`, athleteId).toArray()[0];
+  const athlete = sql.exec<StoredAthlete>(`SELECT ${ATHLETE_COLUMNS.join(", ")} FROM athletes WHERE id = ?`, athleteId).toArray()[0];
   if (!athlete) throw new Problem(404, "Atleta no encontrado");
   return athlete;
 }
