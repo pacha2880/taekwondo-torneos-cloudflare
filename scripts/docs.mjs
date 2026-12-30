@@ -39,7 +39,7 @@ for (const task of filesIn("tasks/done", ".md")) {
   if (operation && !written.has(operation)) problems.push(`${task}: está en done y la operación ${operation} no está en src/operations/index.ts`);
 }
 
-for (const task of filesIn("tasks", ".md")) {
+for (const task of filesIn("tasks", ".md").filter((file) => !file.startsWith("tasks/done/"))) {
   const reading = [...read(task).matchAll(/^- Leer: `([^`]+)`/gm)].map(([, file]) => file);
   const bytes = reading.filter((file) => existsSync(file)).reduce((total, file) => total + Buffer.byteLength(read(file)), 0);
   if (bytes > MOST_BYTES_TO_READ_FOR_A_TASK) problems.push(`${task}: manda leer ${bytes} bytes y el tope es ${MOST_BYTES_TO_READ_FOR_A_TASK}`);
