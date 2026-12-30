@@ -1,7 +1,7 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { expect, test } from "vitest";
-import { callMatch, correctMatch, inspectMatch, seeAthleteMatches, seeClubMatches, seeLive, watchLive } from "../cases/requests";
+import { callMatch, correctMatch, inspectMatch, listAwards, seeAthleteMatches, seeClubMatches, seeLive, watchLive } from "../cases/requests";
 import { sentBy } from "../judge/bindings";
 import { athlete, bracket, category, forfeit, loadRound, podiums, ranking, registration, type Request as Sent, type Row, scene, seeBracket, start, tournament, undo } from "../cases/scene";
 import { createApi } from "../src/api";
@@ -418,4 +418,13 @@ test("con alguien mirando, corregir un combate de una llave de 12 lee lo que dic
   });
 
   expect(read, "si el gasto cambió, actualiza también QUOTA.md").toBe(204);
+});
+
+test("ver la premiación de un torneo lee lo que dice QUOTA.md", async () => {
+  const seen = await withTenStartedTournaments("ver la premiación", async (ask) => {
+    const { response, read } = await ask(listAwards(1, "admin"));
+    return { shown: (await response.json<unknown[]>()).length, read };
+  });
+
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ shown: 300, read: 2420 });
 });
