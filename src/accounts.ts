@@ -58,7 +58,7 @@ export function findAthleteOfAccount(sql: SqlStorage, athleteId: number, account
   return athlete;
 }
 
-export function saveIfActive(sql: SqlStorage, accountId: number, isActive: boolean) {
+export function saveWhetherActive(sql: SqlStorage, accountId: number, isActive: boolean) {
   const account = sql.exec<StoredAccount>(`UPDATE accounts SET is_active = ? WHERE id = ? RETURNING ${ACCOUNT_COLUMNS}`, Number(isActive), accountId).toArray()[0];
   if (!account) throw accountNotFound();
   return showAccount(account);
