@@ -14,7 +14,7 @@ const URL_ENCODED_CONTENT = /^application\/x-www-form-urlencoded\s*(;|$)/i;
 const MULTIPART_CONTENT = /^multipart\/form-data\s*(;|$)/i;
 const BOUNDARY = /;\s*boundary=/i;
 
-const readUrlEncodedKeepingFirstQuestionMark = (body: string) => new URLSearchParams(`&${body}`);
+const readUrlEncodedKeepingFirstCharacter = (body: ArrayBuffer) => new URLSearchParams(`&${new TextDecoder("utf-8", { ignoreBOM: true }).decode(body)}`);
 
 const splitGroups = (part: string) => (part === "" ? [] : part.split(":"));
 
@@ -38,7 +38,7 @@ async function countAttempt({ http, env }: Call) {
 
 async function readForm(http: Context): Promise<FormData | URLSearchParams> {
   const contentType = http.req.header("Content-Type") ?? "";
-  if (URL_ENCODED_CONTENT.test(contentType)) return readUrlEncodedKeepingFirstQuestionMark(await http.req.text());
+  if (URL_ENCODED_CONTENT.test(contentType)) return readUrlEncodedKeepingFirstCharacter(await http.req.arrayBuffer());
   if (!MULTIPART_CONTENT.test(contentType)) return new URLSearchParams();
   const body = await http.req.arrayBuffer();
   if (!body.byteLength && BOUNDARY.test(contentType)) return new URLSearchParams();
