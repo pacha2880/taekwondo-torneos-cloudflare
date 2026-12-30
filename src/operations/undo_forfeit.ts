@@ -1,6 +1,6 @@
 import { requireRole } from "../access";
 import type { Operation } from "../api";
-import { findMatch, hasRoundsToWin, reopenMatch } from "../match_progress";
+import { findMatch, hasRoundsToWin, reopenMatch, wasFought } from "../match_progress";
 import { showMatches } from "../match_view";
 import { Problem } from "../problems";
 import { integer, validate } from "../validation";
@@ -18,7 +18,7 @@ export const undo_forfeit: Operation = async (call) => {
     if ([match.athlete_red_id, match.athlete_blue_id].some((athleteId) => hasRoundsToWin(sql, match, athleteId)))
       throw new Problem(409, "Los rounds cargados ya le dan la victoria por puntos a un lado: no hay un retiro para deshacer");
     const nextMatch = match.next_match_id === null ? null : findMatch(sql, match.next_match_id);
-    if (nextMatch && (nextMatch.status !== "PENDING" || nextMatch.last_round_number > 0))
+    if (nextMatch && wasFought(nextMatch))
       throw new Problem(409, "El ganador ya avanzó y su siguiente combate ya se resolvió o tiene rounds: no se puede deshacer el retiro");
 
     reopenMatch(sql, match);
