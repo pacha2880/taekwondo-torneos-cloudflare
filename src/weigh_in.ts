@@ -11,7 +11,7 @@ const SITUATIONS: Record<string, string> = {
   NO_SHOW: "no se presentó",
 };
 
-export function findRegistrationToWeigh(sql: SqlStorage, registrationId: number, admittedStatuses: string[]) {
+export function findRegistrationAtWeighIn(sql: SqlStorage, registrationId: number, admittedStatuses: string[]) {
   const registration = findRegistration(sql, registrationId);
   const { weigh_in_status } = registration;
   if (currentStatus(registration) !== "WEIGH_IN") throw new Problem(409, "El pesaje solo se carga con el torneo en pesaje");

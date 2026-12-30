@@ -3,7 +3,7 @@ import type { Operation } from "../api";
 import { isWeightWithin } from "../eligibility";
 import { showRegistration } from "../registrations";
 import { integer, readBody, validate } from "../validation";
-import { findRegistrationToWeigh } from "../weigh_in";
+import { findRegistrationAtWeighIn } from "../weigh_in";
 import { weightOnTheScale } from "../weight";
 
 export const record_weigh_in: Operation = async (call) => {
@@ -14,7 +14,7 @@ export const record_weigh_in: Operation = async (call) => {
   const { registration_id, weight_kg } = validate(http, { registration_id: integer() }, { sent, fields: { weight_kg: weightOnTheScale } });
 
   const weighed = storage.transactionSync(() => {
-    const registration = findRegistrationToWeigh(sql, registration_id, ["PENDING", "SECOND_ALLOWED"]);
+    const registration = findRegistrationAtWeighIn(sql, registration_id, ["PENDING", "SECOND_ALLOWED"]);
     const { column, statusIfOutside } =
       registration.weigh_in_status === "PENDING"
         ? { column: "first_weight_kg", statusIfOutside: "FAILED_FIRST" }
