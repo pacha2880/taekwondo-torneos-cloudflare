@@ -17,7 +17,8 @@ const requested = judging.JUDGED_OPERATIONS ? judging.JUDGED_OPERATIONS.split(",
 const names = await (await judging.GAMES.fetch("http://games/")).json<string[]>();
 const kindOf = (name: string) => name.replace(/\d+\.json\.gz$/, "");
 const firstOfEachKind = (count: number) => Object.values(Object.groupBy(names, kindOf)).flatMap((ofOneKind) => ofOneKind!.slice(0, count));
-const chosen = judging.GAMES_TO_PLAY === "all" ? names : firstOfEachKind(Number(judging.GAMES_TO_PLAY));
+const [part, parts] = judging.GAMES_PART.split("/").map(Number) as [number, number];
+const chosen = (judging.GAMES_TO_PLAY === "all" ? names : firstOfEachKind(Number(judging.GAMES_TO_PLAY))).filter((_, position) => position % parts === part - 1);
 const database = env.DATABASE.getByName(DATABASE_NAME);
 const DRAWN_TABLES = ["brackets", "matches", "categories"];
 const judged = new Map<string, number>();
@@ -105,6 +106,10 @@ vi.useFakeTimers({ toFake: ["Date"] });
 
 test("lo que se juzga está escrito", () => {
   expect(requested.filter((operation) => !written.includes(operation)), "faltan en src/operations/index.ts").toEqual([]);
+});
+
+test("hay partidas que juzgar", () => {
+  expect(chosen.length, `la parte ${judging.GAMES_PART} no tiene partidas`).toBeGreaterThan(0);
 });
 
 test.runIf(requested.includes("start_tournament"))("el sorteo cambia de una vez a otra", async () => {
