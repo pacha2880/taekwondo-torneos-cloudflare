@@ -9,7 +9,7 @@ test("health responde ok con la base creada", async () => {
 });
 
 test("una operación del contrato sin escribir responde 501", async () => {
-  expect((await get("/api/v1/clubs")).status).toBe(501);
+  expect((await get("/api/v1/accounts")).status).toBe(501);
 });
 
 test("una ruta que no existe responde 404 en español", async () => {
