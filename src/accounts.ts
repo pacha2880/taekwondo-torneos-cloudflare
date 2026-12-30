@@ -13,6 +13,8 @@ const ACCOUNT_COLUMNS = "id, email, name, is_active";
 const LONGEST_EMAIL = 254;
 const LONGEST_NAME = 120;
 
+export const CI_OF_ANOTHER_ATHLETE = "Ya existe un atleta con ese CI. Pídele al organizador que lo vincule a tu cuenta";
+
 export const showAccount = ({ is_active, ...account }: StoredAccount) => ({ ...account, is_active: is_active === 1 });
 
 const readName = (name: unknown) => (typeof name === "string" && name !== "" ? [...name].slice(0, LONGEST_NAME).join("") : null);
