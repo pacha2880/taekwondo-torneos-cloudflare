@@ -1,14 +1,42 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { sentBy } from "../judge/bindings";
-import { standInForGoogle } from "../judge/google_keys";
+import { type IdToken, standInForGoogle } from "../judge/google_keys";
 import { createApi } from "../src/api";
 import { DATABASE_NAME } from "../src/index";
 import { LiveBoards } from "../src/live_boards";
 import { LiveStreams } from "../src/live_streams";
 
+const NOW = "2026-11-15T14:00:00.000Z";
+
 standInForGoogle();
+
+afterEach(() => vi.useRealTimers());
+
+const tokenOfAna = async (idToken?: IdToken) => (await sentBy("family:ana", NOW, idToken))!;
+
+const answerTo = (authorization: string) =>
+  runInDurableObject(env.DATABASE.getByName("entrada"), async (_, { storage }) => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(NOW) });
+    return (await createApi(storage, env).request("/api/v1/account", { headers: { Authorization: authorization } })).status;
+  });
+
+test.each([
+  ["exp", -29, 200],
+  ["exp", -30, 401],
+  ["iat", 30, 200],
+  ["iat", 31, 401],
+  ["auth_time", 30, 200],
+  ["auth_time", 31, 401],
+])("%s a %i segundos de ahora responde %i", async (claim, secondsFromNow, status) => {
+  expect(await answerTo(await tokenOfAna({ claims: { [claim]: { secondsFromNow } } }))).toBe(status);
+});
+
+test.each(["!!", "=", "."])("una firma buena seguida de %s no vale", async (extra) => {
+  expect(await answerTo(await tokenOfAna())).toBe(200);
+  expect(await answerTo((await tokenOfAna()) + extra)).toBe(401);
+});
 
 test("con alguien mirando la pantalla en vivo, que entre o cambie una familia no hace leer los combates de nuevo", async () => {
   await runInDurableObject(env.DATABASE.getByName(DATABASE_NAME), async (_, { storage }) => {

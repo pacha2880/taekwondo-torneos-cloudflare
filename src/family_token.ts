@@ -11,6 +11,7 @@ declare global {
 type Claims = Record<string, unknown>;
 
 const LONGEST_IDENTIFIER = 128;
+const BASE64_OF_A_TOKEN = /^[\w-]+$/;
 
 function readClaims(part: string): Claims | null {
   try {
@@ -28,7 +29,7 @@ export function findGoogleKeyName(token: string) {
 
 async function readSignedClaims(token: string, keyName: string, { googleKeys }: Call) {
   const [header, payload, signature, ...others] = token.split(".");
-  if (payload === undefined || signature === undefined || others.length) throw invalidToken();
+  if (payload === undefined || signature === undefined || others.length || !BASE64_OF_A_TOKEN.test(signature)) throw invalidToken();
   const key = await googleKeys.find(keyName);
   if (!key || !(await crypto.subtle.verify(SIGNATURE, key, Buffer.from(signature, "base64url"), Buffer.from(`${header}.${payload}`)))) throw invalidToken();
   const claims = readClaims(payload);
