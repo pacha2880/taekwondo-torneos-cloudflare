@@ -4,8 +4,8 @@ import { athlete, bracket, type Case, category, NOW_STORED, registration, type R
 
 const NEXT_WEEK = "2026-11-22 14:00:00.000000";
 const open = (more: Scene = {}, deadline = NEXT_WEEK): Scene => scene({ tournaments: [tournament(1, "REGISTRATION_OPEN", { registration_deadline: deadline })], ...more });
-const FESTIVAL = { grade_group_id: null, age_division_id: 1, age_label: "Festival", min_age: 0, max_age: 9, weight_label: "Todos los pesos", max_weight: null };
-const POOMSAE = { discipline: "POOMSAE", weight_label: "Todos los pesos", max_weight: null, weight_position: null };
+export const FESTIVAL = { grade_group_id: null, age_division_id: 1, age_label: "Festival", min_age: 0, max_age: 9, weight_label: "Todos los pesos", max_weight: null };
+export const POOMSAE = { discipline: "POOMSAE", weight_label: "Todos los pesos", max_weight: null, weight_position: null };
 const threeKinds = scene({
   brackets: [bracket(2)],
   categories: [category(1, { area_id: 2, min_weight: 36.1, max_age: 14, rounds_to_win: 1 }), category(2, { ...FESTIVAL, gender: "FEMALE" }), category(3, POOMSAE)],
@@ -110,7 +110,7 @@ const enrolling: Case[] = [
   { id: "registrants-12", scene: scene(secrets), request: seeRegistrants(), status: 200, body: [{ athlete_id: 1, name: "Atleta 1" }, { athlete_id: 2 }], absent: PRIVATE },
 ];
 
-const weigherOnly: Scene = {
+export const weigherOnly: Scene = {
   team_users: [{ id: 1, username: "weigher", password_hash: "no-se-usa", is_active: 1 }],
   team_user_roles: [{ user_id: 1, role: "WEIGH_IN" }, { user_id: 1, role: "AWARDS" }],
 };
