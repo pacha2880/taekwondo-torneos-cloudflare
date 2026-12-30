@@ -4,6 +4,8 @@ import { text, textMatching } from "./validation";
 type Area = { id: number; tournament_id: number; name: string; color: string };
 type AreaWithStatus = Area & { status: string };
 
+export const areaNotFound = () => new Problem(404, "Área no encontrada");
+
 const AREAS = "SELECT id, tournament_id, name, color FROM areas";
 
 export const AREA_FIELDS = { name: text({ minimum: 1, maximum: 60, trimmed: true }), color: textMatching(/^#[0-9A-Fa-f]{6}$/) };
@@ -14,7 +16,7 @@ export function findArea(sql: SqlStorage, areaId: number) {
   const area = sql
     .exec<AreaWithStatus>("SELECT areas.id, tournament_id, areas.name, color, status FROM areas JOIN tournaments ON tournaments.id = tournament_id WHERE areas.id = ?", areaId)
     .toArray()[0];
-  if (!area) throw new Problem(404, "Área no encontrada");
+  if (!area) throw areaNotFound();
   return area;
 }
 

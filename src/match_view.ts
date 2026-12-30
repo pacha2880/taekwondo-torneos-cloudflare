@@ -5,6 +5,7 @@ type StoredMatch = {
   id: number;
   status: string;
   phase: string;
+  queue_position: number | null;
   athlete_red_disqualified: number;
   athlete_blue_disqualified: number;
   red_inspected: number;
@@ -12,10 +13,11 @@ type StoredMatch = {
   finished_at: string | null;
   win_method: string | null;
 };
+type Place = { bracket_id: number; red_club_id: number | null; blue_club_id: number | null };
 type StoredRound = { match_id: number };
 
-export function showMatches(sql: SqlStorage, column: "id" | "bracket_id", value: number) {
-  const matches = sql.exec<StoredMatch>(
+export function showMatchesWithPlace(sql: SqlStorage, column: "id" | "bracket_id" | "area_id", value: number) {
+  const matches = sql.exec<StoredMatch & Place>(
     `SELECT matches.id, matches.round_number, matches.slot,
       matches.athlete_red_id, red.name AS athlete_red_name,
       matches.athlete_blue_id, blue.name AS athlete_blue_name,
@@ -23,7 +25,8 @@ export function showMatches(sql: SqlStorage, column: "id" | "bracket_id", value:
       coalesce(${isDisqualifiedInSql("blue_registration.weigh_in_status")}, 0) AS athlete_blue_disqualified,
       matches.winner_id, winner.name AS winner_name,
       matches.next_match_id, matches.forfeited_athlete_id, matches.status, matches.area_id, matches.queue_position, matches.phase,
-      matches.red_inspected, matches.blue_inspected, matches.finished_at, matches.win_method
+      matches.red_inspected, matches.blue_inspected, matches.finished_at, matches.win_method,
+      matches.bracket_id, red.club_id AS red_club_id, blue.club_id AS blue_club_id
     FROM matches
     JOIN brackets ON brackets.id = matches.bracket_id
     LEFT JOIN athletes AS red ON red.id = matches.athlete_red_id
@@ -45,10 +48,10 @@ export function showMatches(sql: SqlStorage, column: "id" | "bracket_id", value:
   ).toArray();
   const roundsByMatch = Map.groupBy(rounds, ({ match_id }) => match_id);
 
-  return matches.map((match) => {
+  return matches.map(({ bracket_id, red_club_id, blue_club_id, ...match }) => {
     const round_scores = roundsByMatch.get(match.id) ?? [];
     const isPending = match.status === "PENDING";
-    return {
+    const shown = {
       ...match,
       athlete_red_disqualified: match.athlete_red_disqualified === 1,
       athlete_blue_disqualified: match.athlete_blue_disqualified === 1,
@@ -61,5 +64,8 @@ export function showMatches(sql: SqlStorage, column: "id" | "bracket_id", value:
       finished_at: match.finished_at && shownTime(match.finished_at),
       win_method: match.win_method && shownOption(match.win_method),
     };
+    return { match: shown, place: { bracket_id, red_club_id, blue_club_id, finished_at: match.finished_at } };
   });
 }
+
+export const showMatches = (sql: SqlStorage, column: "id" | "bracket_id", value: number) => showMatchesWithPlace(sql, column, value).map(({ match }) => match);
