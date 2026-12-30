@@ -21,6 +21,7 @@ import { get_bracket } from "./get_bracket";
 import { get_category } from "./get_category";
 import { get_category_structure } from "./get_category_structure";
 import { get_club } from "./get_club";
+import { get_exhibition_bracket } from "./get_exhibition_bracket";
 import { get_live_board } from "./get_live_board";
 import { get_match } from "./get_match";
 import { get_tournament } from "./get_tournament";
@@ -83,6 +84,7 @@ export const operations: Record<string, Operation | undefined> = {
   get_category,
   get_category_structure,
   get_club,
+  get_exhibition_bracket,
   get_live_board,
   get_match,
   get_tournament,

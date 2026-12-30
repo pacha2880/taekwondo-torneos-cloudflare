@@ -1,9 +1,8 @@
 import { identifyIfTokenSent } from "../access";
 import type { Operation } from "../api";
+import { BRACKET_COLUMNS, showBracket, type StoredBracket } from "../bracket_view";
 import { requireVisibleCategory } from "../category_access";
-import { showMatches } from "../match_view";
 import { Problem } from "../problems";
-import { shownTimeWithoutZone } from "../stored_values";
 import { integer, validate } from "../validation";
 
 export const get_bracket: Operation = async (call) => {
@@ -14,9 +13,9 @@ export const get_bracket: Operation = async (call) => {
   requireVisibleCategory(sql, category_id, requester);
 
   const bracket = sql
-    .exec<{ id: number; generated_at: string }>("SELECT id, category_id, tournament_id, name, size, generated_at FROM brackets WHERE category_id = ?", category_id)
+    .exec<StoredBracket>(`SELECT ${BRACKET_COLUMNS} FROM brackets WHERE category_id = ?`, category_id)
     .toArray()[0];
   if (!bracket) throw new Problem(404, "Esta categoría todavía no tiene una llave");
 
-  return http.json({ ...bracket, generated_at: shownTimeWithoutZone(bracket.generated_at), matches: showMatches(sql, "bracket_id", bracket.id) });
+  return http.json(showBracket(sql, bracket));
 };
