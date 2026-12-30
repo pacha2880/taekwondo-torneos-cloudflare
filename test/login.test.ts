@@ -17,12 +17,12 @@ const database = env.DATABASE.getByName(DATABASE_NAME);
 const { team_users } = team(["table", ["CONTROL_TABLE"]], ["inactive_table", ["CONTROL_TABLE"], false]);
 const REAL_COST = { N: 32768, r: 8, p: 3 };
 
-const answerTo = ({ path, method, body, contentType }: Request) =>
+const answerTo = ({ path, method, body, contentType }: Request, address?: string) =>
   runInDurableObject(database, async (_, { storage }) => {
     storage.sql.exec("DELETE FROM team_users");
     for (const row of team_users!) storage.sql.exec("INSERT INTO team_users VALUES (?, ?, ?, ?)", ...[row.id!, row.username!, row.password_hash!, row.is_active!].map(storedValue));
     vi.mocked(scryptSync).mockClear();
-    const response = await createApi(storage, env).request(path, { method, body, headers: { "Content-Type": contentType! } });
+    const response = await createApi(storage, env).request(path, { method, body, headers: { "Content-Type": contentType!, ...(address && { "CF-Connecting-IP": address }) } });
     return { status: response.status, body: await response.json<{ detail: unknown }>() };
   });
 
@@ -68,4 +68,21 @@ test("una contraseña guardada se reconoce, y otra no", () => {
 test("lo guardado con otra forma no coincide con ninguna contraseña", () => {
   expect(isSamePassword("clave", "clave")).toBe(false);
   expect(isSamePassword("clave", "$argon2id$v=19$m=65536,t=3,p=4$c2Fs$Y2xhdmU")).toBe(false);
+});
+
+const MOST_ATTEMPTS_PER_MINUTE = 30;
+
+const answerAfterReachingTheLimit = async (busyAddress: string, address: string) => {
+  const withoutFields = loginWithBody("", "application/x-www-form-urlencoded");
+  for (let attempt = 1; attempt <= MOST_ATTEMPTS_PER_MINUTE; attempt++) expect((await answerTo(withoutFields, busyAddress)).status).toBe(422);
+  return (await answerTo(withoutFields, address)).status;
+};
+
+test.each([
+  ["con ceros delante", "2001:db8:a:1::5", "2001:0db8:000a:0001::9", 429],
+  ["en mayúsculas", "2001:db8:ab:1::5", "2001:DB8:AB:1::9", 429],
+  ["con un grupo de cuatro ceros", "2001:db8:b::5", "2001:db8:b:0000:1:2:3:4", 429],
+  ["con un cero detrás: es otra conexión", "2001:db8:c:1::5", "2001:db8:c:10::5", 422],
+])("tras llenar el tope, una dirección IPv6 escrita %s", async (_, busyAddress, address, status) => {
+  expect(await answerAfterReachingTheLimit(busyAddress, address)).toBe(status);
 });
