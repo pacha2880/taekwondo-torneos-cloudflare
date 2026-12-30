@@ -131,3 +131,6 @@ La fase y las marcas de inspección se conservan.
 | delarea-21 | Un usuario del equipo con rol `ADMIN` | 204 |
 | delarea-22 | Torneo finalizado | 204 |
 | delarea-23 | Un `id` que no es un número | 422 `int_parsing` |
+| delarea-24 | Dos llaves, y la otra área que queda es una sola | las dos van ahí, una detrás de la otra |
+| delarea-25 | La segunda llave de la cola tiene más pendientes que la primera | igual elige primero la primera |
+| delarea-26 | Un terminado que tiene rounds | no cuenta como en combate: 204 |

@@ -84,6 +84,25 @@ Medido el 2026-12-30 al preparar el grupo 4, con el código de ensayo, que no se
 - **Lo que pesa es la lista.** Si la pantalla la pide entera tras cada uno de 300 pesajes, son 333.600 filas: 6,7 % del cupo. En el día del torneo, que ya usa 39,3 %, el 50 % se pasa con unos 480 pedidos de la lista entera. Conviene pedirla por categoría.
 - Sin filtros recorre las inscripciones de todos los torneos, y crece con los años. La aplicación tiene que mandar el torneo.
 
+## Áreas y colas
+
+Medido el 2026-12-30 al preparar el grupo 5, con el código de ensayo, que no se subió: el torneo de 240 inscritos en 40 llaves, con 6 áreas y diez torneos guardados.
+
+| Operación | Filas leídas por pedido |
+|---|---:|
+| `list_areas` | 8 |
+| `create_area`, `update_area` | 5 o menos |
+| `get_area_queue` de 34 combates sin empezar | 264 |
+| `get_area_queue` de 22 combates ya terminados, con tres rounds cada uno | 411 |
+| `reorder_area_queue` de 34 combates | 333, y escribe 34 |
+| `move_match_to_area` | 128, y escribe 4 |
+| `assign_areas_to_categories` de una categoría | 193 |
+| `assign_areas_to_categories` de todo un género | 3.435, y escribe 634 |
+| `delete_area` | 3.171: al borrar, la base busca en todas las categorías guardadas |
+
+- **Lo que pesa es ver la cola, que es pública.** Desde el 39,3 % de hoy, el 50 % se pasa con unos 1.300 pedidos en un día: unos dos por cada uno de los 600 teléfonos. Un teléfono no tiene que pedirla cada pocos segundos; para eso está la pantalla en vivo (grupo 6), que se prepara contando este gasto.
+- Las demás las usa un `ADMIN` pocas veces en el día.
+
 ## Cómo se bajó
 
 Antes, `list_tournament_podiums` y `get_tournament_ranking` recorrían el torneo entero cada vez que alguien los miraba, y las filas leídas llegaban a 7.484.596: 149,7 % del cupo. Pacha aprobó guardarlos ya calculados (2026-12-29).

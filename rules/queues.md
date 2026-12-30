@@ -49,6 +49,8 @@ Una lista con todos los combates del área por `queue_position` y después por `
 | queue-24 | Atletas con CI, fecha de nacimiento, peso y estatura, sin token | no sale ninguno de los cuatro |
 | queue-25 | Uno en combate, con dos rounds | los rounds en orden, e `in_combat` `true` |
 | queue-26 | Dos combates con el mismo número | primero el de `id` menor |
+| queue-27 | La hora de inicio tiene microsegundos | la hora estimada los conserva |
+| queue-28 | El último en terminar fue por retiro, sin rounds | se parte de esa hora |
 
 ## Reordenar la cola: `reorder_area_queue`
 
@@ -89,6 +91,7 @@ Un id repetido es un error de formato: `value_error`, `Un combate no puede repet
 | reorder-25 | Un JSON roto, sin token | 422 `json_invalid` |
 | reorder-26 | Los ids llegan como textos | 200 |
 | reorder-27 | Con hora de inicio | las horas estimadas ya son las del orden nuevo |
+| reorder-28 | La cantidad es la justa, pero uno es de otra área | 422, el texto 3 |
 
 ## Mover un combate a otra área: `move_match_to_area`
 

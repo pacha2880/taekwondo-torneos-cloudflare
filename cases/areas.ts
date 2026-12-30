@@ -156,6 +156,9 @@ const deleting: Case[] = [
   removed("delarea-21", hall([]), { categories: areaOf({ 1: null }) }, deleteArea(1, "chief")),
   removed("delarea-22", hall([queued(1, 1, 1, 1, points(1))], {}, "FINISHED"), { matches: { 1: OUT_OF_THE_QUEUES } }),
   { id: "delarea-23", scene: hall([]), request: deleteArea("abc"), status: 422, body: problems(badPathId("area_id", "abc")), after: untouched },
+  removed("delarea-24", hall(pending(1, [1, 1], [2, 3], [3, 3]), { areas: [area(1), area(2)] }), { matches: queuesAre({ 2: [1, 2, 3] }), categories: areaOf({ 1: 2, 3: 2 }) }),
+  removed("delarea-25", hall(pending(1, [1, 1], [2, 3], [3, 3])), { matches: queuesAre({ 2: [1], [EMPTY_AREA]: [2, 3] }), categories: areaOf({ 1: 2, 3: EMPTY_AREA }) }),
+  removed("delarea-26", hall([queued(1, 1, 1, 1, points(1))], { round_scores: inCombat(1) }), { matches: { 1: OUT_OF_THE_QUEUES } }),
 ];
 
 export const areas = [...listing, ...creating, ...editing, ...deleting];

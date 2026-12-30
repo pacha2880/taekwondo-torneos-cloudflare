@@ -2,7 +2,7 @@ import { CALLED, EMPTY_AREA, EXHIBITION, FOREIGN_AREA, hall, inCombat, OTHER_TOU
 import { PRIVATE } from "./athletes.ts";
 import { badPathId, below, BROKEN_JSON, EXPIRED, inBody, missing, NO_AREA, problems, tooMany } from "./errors.ts";
 import { moveMatch, reorderQueue, seeQueue } from "./requests.ts";
-import { athlete, automatic, bracket, type Case, category, detail, match, points, registration, round, type Row, type Scene, tournament } from "./scene.ts";
+import { athlete, automatic, bracket, type Case, category, detail, match, points, registration, round, type Row, type Scene, tournament, withdrawal } from "./scene.ts";
 
 const startingAt = (values: Row = {}): Scene => ({ tournaments: [tournament(1, "IN_PROGRESS", { matches_start_at: "2026-11-15 13:00:00.000000", ...values }), tournament(OTHER_TOURNAMENT, "IN_PROGRESS")] });
 const finishedAt = (time: string): Row => ({ ...points(1), finished_at: `2026-11-15 ${time}` });
@@ -69,6 +69,8 @@ const seeing: Case[] = [
     body: [{ in_combat: true, phase: "pending", status: "pending", round_scores: [{ round_number: 1, round_winner_id: 1 }, { round_number: 2, round_winner_id: 2 }] }],
   },
   { id: "queue-26", scene: hall([queued(5, 1, 1, 1), queued(3, 1, 1, 1)]), request: seeQueue(), status: 200, body: [{ id: 3 }, { id: 5 }] },
+  estimates("queue-27", pending(1, [1, 1], [2, 1]), ["13:00:00.038250", "13:10:00.038250"], startingAt({ matches_start_at: "2026-11-15 13:00:00.038250" })),
+  estimates("queue-28", [queued(1, 1, 1, 1, finishedAt("13:12:00.000000")), queued(2, 1, 1, 2, { ...withdrawal(1, 2), finished_at: "2026-11-15 13:21:00.000000" }), queued(3, 1, 1, 3)], [null, null, "13:21:00"]),
 ];
 
 const NOT_IN_PROGRESS = detail("La cola solo se mueve y se reordena con el torneo en curso");
@@ -110,6 +112,7 @@ const reordering: Case[] = [
   { id: "reorder-25", scene: hall(three), request: reorderQueue("{", null), status: 422, body: BROKEN_JSON },
   reordered("reorder-26", hall(three), ["3", " 1 ", "2"], [3, 1, 2]),
   { ...reordered("reorder-27", hall(three, startingAt()), [2, 3, 1], [2, 3, 1]), body: [{ id: 2, ...at("13:00:00") }, { id: 3, ...at("13:10:00") }, { id: 1, ...at("13:20:00") }] },
+  notThePendingOnes("reorder-28", [5, 2, 6]),
 ];
 
 const NO_SUCH_AREA = detail("El área no existe en este torneo");
