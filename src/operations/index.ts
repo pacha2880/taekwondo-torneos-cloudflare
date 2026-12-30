@@ -11,6 +11,7 @@ import { get_tournament_ranking } from "./get_tournament_ranking";
 import { health_check } from "./health_check";
 import { list_categories } from "./list_categories";
 import { list_category_registrants } from "./list_category_registrants";
+import { list_eligible_athletes } from "./list_eligible_athletes";
 import { list_team_users } from "./list_team_users";
 import { list_tournament_podiums } from "./list_tournament_podiums";
 import { list_tournaments } from "./list_tournaments";
@@ -34,6 +35,7 @@ export const operations: Record<string, Operation | undefined> = {
   health_check,
   list_categories,
   list_category_registrants,
+  list_eligible_athletes,
   list_team_users,
   list_tournament_podiums,
   list_tournaments,
