@@ -4,7 +4,7 @@ import CALCULATED_RESULTS from "./calculated_results.sql";
 import SCHEMA from "./schema.sql";
 
 export class Database extends DurableObject<Env> {
-  #api = createApi(this.ctx.storage, this.env);
+  #api = createApi(this.ctx.storage, this.env, (work) => this.ctx.waitUntil(work));
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);

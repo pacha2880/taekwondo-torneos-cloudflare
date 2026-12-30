@@ -1,5 +1,6 @@
 import { Hono, type Context } from "hono";
 import routes from "../contract/routes.json";
+import { alertUnexpectedError } from "./alerts";
 import { operations } from "./operations";
 import { Problem } from "./problems";
 
@@ -10,13 +11,14 @@ const honoPath = (contractPath: string) => contractPath.replace(/\{(\w+)\}/g, ":
 
 const acceptedMethods = [...Map.groupBy(routes, ({ path }) => path)].map(([path, accepting]) => [path, accepting.map(({ method }) => method).sort()] as const);
 
-export function createApi(storage: DurableObjectStorage, env: Env) {
-  const api = new Hono();
+export function createApi(storage: DurableObjectStorage, env: Env, finishAfterResponding: (work: Promise<void>) => void = () => {}) {
+  const api = new Hono<{ Variables: { operation: string } }>();
   for (const { operation, method, path } of routes) {
     const implementation = operations[operation];
-    api.on(method, honoPath(path), (http) =>
-      implementation ? implementation({ http, storage, env }) : http.json({ detail: "Esta operación todavía no está disponible" }, 501),
-    );
+    api.on(method, honoPath(path), (http) => {
+      http.set("operation", operation);
+      return implementation ? implementation({ http, storage, env }) : http.json({ detail: "Esta operación todavía no está disponible" }, 501);
+    });
   }
   for (const [path, methods] of acceptedMethods) {
     const accepted = methods.join(", ");
@@ -25,6 +27,7 @@ export function createApi(storage: DurableObjectStorage, env: Env) {
   api.onError((error, http) => {
     if (error instanceof Problem) return http.json({ detail: error.detail }, error.status, error.status === 401 ? { "WWW-Authenticate": "Bearer" } : {});
     console.error(error);
+    finishAfterResponding(alertUnexpectedError(env, error, http.get("operation")));
     return http.text("Internal Server Error", 500);
   });
   api.notFound((http) => http.json({ detail: "No existe esa ruta" }, 404));
