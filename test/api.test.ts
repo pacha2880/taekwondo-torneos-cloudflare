@@ -23,3 +23,9 @@ test.each([...new Set(routes.map(({ path }) => path))])("%s dice qué métodos a
   const response = await exports.default.fetch(new Request(`http://api${path.replace(/\{\w+\}/g, "1")}`, { method: "OPTIONS" }));
   expect([response.status, response.headers.get("Allow"), await response.json()]).toEqual([405, accepted, { detail: `Esta ruta no acepta OPTIONS; acepta ${accepted}` }]);
 });
+
+test.each([...new Set(routes.map(({ path }) => path))])("%s no acepta HEAD", async (path) => {
+  const accepted = routes.filter((route) => route.path === path).map(({ method }) => method).sort().join(", ");
+  const response = await exports.default.fetch(new Request(`http://api${path.replace(/\{\w+\}/g, "1")}`, { method: "HEAD" }));
+  expect([response.status, response.headers.get("Allow"), await response.text()]).toEqual([405, accepted, ""]);
+});
