@@ -11,6 +11,7 @@ import { list_team_users } from "./list_team_users";
 import { list_tournament_podiums } from "./list_tournament_podiums";
 import { list_tournaments } from "./list_tournaments";
 import { login } from "./login";
+import { open_registration } from "./open_registration";
 import { read_current_user } from "./read_current_user";
 import { start_tournament } from "./start_tournament";
 import { undo_forfeit } from "./undo_forfeit";
@@ -29,6 +30,7 @@ export const operations: Record<string, Operation | undefined> = {
   list_tournament_podiums,
   list_tournaments,
   login,
+  open_registration,
   read_current_user,
   start_tournament,
   undo_forfeit,

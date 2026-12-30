@@ -8,7 +8,7 @@ import { IS_FESTIVAL_IN_SQL } from "../festival";
 import { advanceWinner, resolveAutomaticWins } from "../match_progress";
 import { Problem } from "../problems";
 import { storedNow } from "../stored_values";
-import { currentStatus, findTournament, showTournament, type StoredTournament, TOURNAMENT_COLUMNS } from "../tournament";
+import { currentStatus, findTournament, saveTournamentStatus, showTournament } from "../tournament";
 import { integer, validate } from "../validation";
 
 type Unweighed = {
@@ -115,11 +115,6 @@ function drawBrackets(sql: SqlStorage, tournamentId: number) {
     if (enrolled.length >= 2) saveBracket(sql, tournamentId, categoryId, drawFirstRound(enrolled));
 }
 
-function markAsStarted(sql: SqlStorage, tournamentId: number) {
-  const started = sql.exec<StoredTournament>(`UPDATE tournaments SET status = 'IN_PROGRESS' WHERE id = ? RETURNING ${TOURNAMENT_COLUMNS}`, tournamentId).one();
-  return showTournament(started);
-}
-
 export const start_tournament: Operation = async (call) => {
   const { http, storage } = call;
   const { sql } = storage;
@@ -132,7 +127,7 @@ export const start_tournament: Operation = async (call) => {
     closeWeighIn(sql, tournament_id);
     drawBrackets(sql, tournament_id);
     fillAreaQueues(sql, tournament_id);
-    return { ...markAsStarted(sql, tournament_id), not_weighed_in };
+    return { ...showTournament(saveTournamentStatus(sql, tournament_id, "IN_PROGRESS")), not_weighed_in };
   });
   return http.json(started);
 };
