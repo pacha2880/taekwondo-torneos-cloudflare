@@ -16,7 +16,7 @@ const BOUNDARY = /;\s*boundary=/i;
 
 const splitGroups = (part: string) => (part === "" ? [] : part.split(":"));
 
-const withoutLeadingZeros = (group: string) => group.toLowerCase().replace(/^0+(?=.)/, "");
+const canonicalGroup = (group: string) => group.toLowerCase().replace(/^0+(?=.)/, "");
 
 function connectionOf(address: string) {
   if (!address.includes(":")) return address;
@@ -24,7 +24,7 @@ function connectionOf(address: string) {
   const first = splitGroups(start);
   const last = splitGroups(end);
   const omitted = Array<string>(IPV6_GROUPS - first.length - last.length).fill("0");
-  return [...first, ...omitted, ...last].slice(0, IPV6_GROUPS_OF_ONE_CONNECTION).map(withoutLeadingZeros).join(":");
+  return [...first, ...omitted, ...last].slice(0, IPV6_GROUPS_OF_ONE_CONNECTION).map(canonicalGroup).join(":");
 }
 
 async function countAttempt({ http, env }: Call) {

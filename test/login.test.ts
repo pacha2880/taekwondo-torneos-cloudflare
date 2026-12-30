@@ -71,8 +71,15 @@ test("lo guardado con otra forma no coincide con ninguna contraseña", () => {
 });
 
 const MOST_ATTEMPTS_PER_MINUTE = 30;
+const SECONDS_TO_FILL_THE_LIMIT = 5;
+
+async function waitForAMinuteWithRoom() {
+  const second = (Date.now() / 1000) % 60;
+  if (second > 60 - SECONDS_TO_FILL_THE_LIMIT) await new Promise((resolve) => setTimeout(resolve, (61 - second) * 1000));
+}
 
 const answerAfterReachingTheLimit = async (busyAddress: string, address: string) => {
+  await waitForAMinuteWithRoom();
   const withoutFields = loginWithBody("", "application/x-www-form-urlencoded");
   for (let attempt = 1; attempt <= MOST_ATTEMPTS_PER_MINUTE; attempt++) expect((await answerTo(withoutFields, busyAddress)).status).toBe(422);
   return (await answerTo(withoutFields, address)).status;
