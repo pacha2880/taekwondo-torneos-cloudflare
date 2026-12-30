@@ -1,12 +1,12 @@
 import { type Area, showAreasOfTournament } from "./areas";
 import { showMatchesWithPlace } from "./match_view";
-import { addNames, scheduleQueue } from "./queue_view";
+import { addNames, readNames, scheduleQueue } from "./queue_view";
 import { shownOption } from "./stored_values";
 import { currentStatus, findTournament, type StoredTournament } from "./tournament";
 
 type NamedMatches = ReturnType<typeof addNames>;
 type AreaWithQueue = Area & { queue: ReturnType<typeof scheduleQueue> };
-export type LiveBoard = { tournament: StoredTournament; matches: NamedMatches; areas: AreaWithQueue[] };
+export type LiveBoard = { tournament: StoredTournament; matches: NamedMatches; names: ReturnType<typeof readNames>; areas: AreaWithQueue[] };
 
 const findBracketIds = (sql: SqlStorage, tournamentId: number) =>
   sql
@@ -19,32 +19,70 @@ const findBracketIds = (sql: SqlStorage, tournamentId: number) =>
     .toArray()
     .map(({ id }) => id);
 
-function readBoard(sql: SqlStorage, tournamentId: number): LiveBoard {
-  const tournament = findTournament(sql, tournamentId);
-  const matches: NamedMatches = addNames(sql, showMatchesWithPlace(sql, "bracket_id", findBracketIds(sql, tournamentId)));
+function arrangeBoard({ tournament, areas, matches, names }: Omit<LiveBoard, "areas"> & { areas: Area[] }): LiveBoard {
   const matchesByArea = Map.groupBy(matches, ({ match }) => match.area_id);
-  const areas = showAreasOfTournament(sql, tournamentId).map((area) => ({ ...area, queue: scheduleQueue(matchesByArea.get(area.id) ?? [], area, tournament) }));
-  return { tournament, matches, areas };
+  return { tournament, matches, names, areas: areas.map((area) => ({ ...area, queue: scheduleQueue(matchesByArea.get(area.id) ?? [], area, tournament) })) };
+}
+
+function readBoard(sql: SqlStorage, tournamentId: number) {
+  const tournament = findTournament(sql, tournamentId);
+  const matches = showMatchesWithPlace(sql, "bracket_id", findBracketIds(sql, tournamentId));
+  const names = readNames(sql, matches);
+  return arrangeBoard({ tournament, areas: showAreasOfTournament(sql, tournamentId), matches: addNames(matches, names), names });
+}
+
+function rereadBrackets(sql: SqlStorage, board: LiveBoard, bracketIds: Set<number>) {
+  const untouched = board.matches.filter(({ place }) => !bracketIds.has(place.bracket_id));
+  return arrangeBoard({ ...board, matches: [...untouched, ...addNames(showMatchesWithPlace(sql, "bracket_id", [...bracketIds]), board.names)] });
 }
 
 export class LiveBoards {
-  readonly #sql: SqlStorage;
+  readonly #storage: DurableObjectStorage;
   readonly #boards = new Map<number, LiveBoard>();
+  readonly #changedMatchIds = new Set<number>();
   #changesWhenRead = 0;
 
-  constructor(sql: SqlStorage) {
-    this.#sql = sql;
+  constructor(storage: DurableObjectStorage) {
+    this.#storage = storage;
   }
 
-  #forgetIfAnythingChanged() {
-    const { changes } = this.#sql.exec<{ changes: number }>("SELECT total_changes() AS changes").one();
-    if (changes !== this.#changesWhenRead) this.#boards.clear();
+  countChanges = () => this.#storage.sql.exec<{ changes: number }>("SELECT total_changes() AS changes").one().changes;
+
+  #saveKeepingBoards<Result>(save: () => Result, changedMatchIds: number[]) {
+    const isUpToDate = this.countChanges() === this.#changesWhenRead;
+    const result = this.#storage.transactionSync(save);
+    if (isUpToDate) {
+      for (const id of changedMatchIds) this.#changedMatchIds.add(id);
+      this.#changesWhenRead = this.countChanges();
+    }
+    return result;
+  }
+
+  saveMatch = <Result>(matchId: number, save: () => Result) => this.#saveKeepingBoards(save, [matchId]);
+
+  saveWhatIsNotShown = <Result>(save: () => Result) => this.#saveKeepingBoards(save, []);
+
+  #forgetIfAnythingElseChanged() {
+    const changes = this.countChanges();
+    if (changes === this.#changesWhenRead) return;
+    this.#boards.clear();
+    this.#changedMatchIds.clear();
     this.#changesWhenRead = changes;
   }
 
+  #rereadChangedBrackets() {
+    if (!this.#changedMatchIds.size) return;
+    for (const [tournamentId, board] of this.#boards) {
+      const bracketIds = new Set(board.matches.filter(({ match }) => this.#changedMatchIds.has(match.id)).map(({ place }) => place.bracket_id));
+      if (bracketIds.size) this.#boards.set(tournamentId, rereadBrackets(this.#storage.sql, board, bracketIds));
+    }
+    this.#changedMatchIds.clear();
+  }
+
   find(tournamentId: number) {
-    this.#forgetIfAnythingChanged();
-    const board = this.#boards.get(tournamentId) ?? readBoard(this.#sql, tournamentId);
+    this.#forgetIfAnythingElseChanged();
+    this.#rereadChangedBrackets();
+    const board = this.#boards.get(tournamentId) ?? readBoard(this.#storage.sql, tournamentId);
     this.#boards.set(tournamentId, board);
     return board;
   }

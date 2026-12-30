@@ -7,12 +7,12 @@ import { Problem } from "../problems";
 import { integer, validate } from "../validation";
 
 export const call_match_to_inspection: Operation = async (call) => {
-  const { http, storage } = call;
+  const { http, storage, liveBoards } = call;
   const { sql } = storage;
   await requireRole(call, "CONTROL_TABLE");
   const { match_id } = validate(http, { match_id: integer() });
 
-  const called = storage.transactionSync(() => {
+  const called = liveBoards.saveMatch(match_id, () => {
     const match = findMatch(sql, match_id);
     if (match.tournament_status !== "IN_PROGRESS") throw new Problem(409, "Solo se puede llamar un combate con el torneo en curso");
     requirePendingWithoutRounds(match, "llamar");

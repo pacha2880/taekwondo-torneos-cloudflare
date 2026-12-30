@@ -9,13 +9,13 @@ import { integer, readBody, unchangedIfNull, validate, yesOrNo } from "../valida
 const FIELDS = { red_inspected: unchangedIfNull(yesOrNo), blue_inspected: unchangedIfNull(yesOrNo) };
 
 export const set_match_inspection: Operation = async (call) => {
-  const { http, storage } = call;
+  const { http, storage, liveBoards } = call;
   const { sql } = storage;
   const sent = await readBody(http);
   await requireRole(call, "INSPECTOR");
   const { match_id, ...marks } = validate(http, { match_id: integer() }, { sent, fields: FIELDS });
 
-  const inspected = storage.transactionSync(() => {
+  const inspected = liveBoards.saveMatch(match_id, () => {
     const match = findMatch(sql, match_id);
     if (match.tournament_status !== "IN_PROGRESS") throw new Problem(409, "Solo se puede marcar la inspección con el torneo en curso");
     requirePendingWithoutRounds(match, "marcar la inspección");

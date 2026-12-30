@@ -6,12 +6,12 @@ import { Problem } from "../problems";
 import { integer, validate } from "../validation";
 
 export const undo_forfeit: Operation = async (call) => {
-  const { http, storage } = call;
+  const { http, storage, liveBoards } = call;
   const { sql } = storage;
   await requireRole(call, "CONTROL_TABLE");
   const { match_id } = validate(http, { match_id: integer() });
 
-  const reopened = storage.transactionSync(() => {
+  const reopened = liveBoards.saveMatch(match_id, () => {
     const match = findMatch(sql, match_id);
     if (match.tournament_status !== "IN_PROGRESS") throw new Problem(409, "Solo se puede deshacer un retiro con el torneo en curso");
     if (match.forfeited_athlete_id === null) throw new Problem(409, "Este combate no tiene un retiro para deshacer");
