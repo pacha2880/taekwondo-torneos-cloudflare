@@ -32,7 +32,9 @@ type RegistrationWithTournament = {
   correction_window_minutes: number;
 };
 
-const STATUSES_THAT_ADMIT_CHANGES = ["REGISTRATION_OPEN", "WEIGH_IN"];
+export const STATUSES_THAT_ADMIT_CHANGES = ["REGISTRATION_OPEN", "WEIGH_IN"];
+
+export const STATUSES_THAT_ADMIT_CHANGES_OF_A_FAMILY = ["REGISTRATION_OPEN"];
 
 export const INITIAL_WEIGH_IN_STATUS_IN_SQL = `iif(discipline = 'POOMSAE' OR ${IS_FESTIVAL_IN_SQL}, 'NOT_REQUIRED', 'PENDING')`;
 
