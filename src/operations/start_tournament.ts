@@ -1,13 +1,12 @@
 import { requireRole } from "../access";
 import type { Operation } from "../api";
 import { fillAreaQueues } from "../area_queues";
+import { saveBracket } from "../brackets";
 import { categoryName } from "../category_name";
 import { isDisqualifiedInSql } from "../disqualification";
-import { drawFirstRound, type Entrant, type FirstRoundMatch } from "../draw";
+import { drawFirstRound, type Entrant } from "../draw";
 import { IS_FESTIVAL_IN_SQL } from "../festival";
-import { advanceWinner, resolveAutomaticWins } from "../match_progress";
 import { Problem } from "../problems";
-import { storedNow } from "../stored_values";
 import { compareByLetterCode } from "../text_order";
 import { currentStatus, findTournament, saveTournamentStatus, showTournament } from "../tournament";
 import { integer, validate } from "../validation";
@@ -58,45 +57,6 @@ function closeWeighIn(sql: SqlStorage, tournamentId: number) {
   );
 }
 
-function matchesOfLaterRounds(firstRoundLength: number) {
-  const matches: { round_number: number; slot: number }[] = [];
-  for (let round_number = 2, length = firstRoundLength / 2; length >= 1; round_number++, length /= 2)
-    for (let slot = 0; slot < length; slot++) matches.push({ round_number, slot });
-  return matches;
-}
-
-function saveBracket(sql: SqlStorage, tournamentId: number, categoryId: number, firstRound: FirstRoundMatch[]) {
-  const { id } = sql
-    .exec<{ id: number }>(
-      "INSERT INTO brackets (category_id, tournament_id, size, generated_at) VALUES (?, ?, ?, ?) RETURNING id",
-      categoryId,
-      tournamentId,
-      firstRound.length * 2,
-      storedNow(),
-    )
-    .one();
-  const matches = [...firstRound.map((match, slot) => ({ round_number: 1, slot, ...match })), ...matchesOfLaterRounds(firstRound.length).map((match) => ({ ...match, status: "PENDING" }))];
-  sql.exec(
-    `INSERT INTO matches (bracket_id, round_number, slot, athlete_red_id, athlete_blue_id, status, winner_id)
-    SELECT ?, value ->> 'round_number', value ->> 'slot', value ->> 'athlete_red_id', value ->> 'athlete_blue_id', value ->> 'status', value ->> 'winner_id'
-    FROM json_each(?) ORDER BY key`,
-    id,
-    JSON.stringify(matches),
-  );
-  const linked = sql
-    .exec<{ slot: number; next_match_id: number | null; winner_id: number | null }>(
-      `UPDATE matches SET next_match_id = (
-        SELECT next.id FROM matches AS next
-        WHERE next.bracket_id = matches.bracket_id AND next.round_number = matches.round_number + 1 AND next.slot = matches.slot / 2
-      )
-      WHERE bracket_id = ? RETURNING slot, next_match_id, winner_id`,
-      id,
-    )
-    .toArray();
-  for (const match of linked) if (match.winner_id !== null) advanceWinner(sql, match, match.winner_id);
-  resolveAutomaticWins(sql, id);
-}
-
 function drawBrackets(sql: SqlStorage, tournamentId: number) {
   const entrants = sql
     .exec<Entrant & { category_id: number }>(
@@ -111,7 +71,7 @@ function drawBrackets(sql: SqlStorage, tournamentId: number) {
     )
     .toArray();
   for (const [categoryId, enrolled] of Map.groupBy(entrants, ({ category_id }) => category_id))
-    if (enrolled.length >= 2) saveBracket(sql, tournamentId, categoryId, drawFirstRound(enrolled));
+    if (enrolled.length >= 2) saveBracket(sql, { tournament_id: tournamentId, category_id: categoryId, name: null }, drawFirstRound(enrolled));
 }
 
 export const start_tournament: Operation = async (call) => {

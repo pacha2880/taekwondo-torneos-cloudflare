@@ -8,7 +8,7 @@ const TEAM_USERS = "SELECT id, username, (SELECT group_concat(role) FROM team_us
 
 export const newPassword = text({ minimum: 8, maximum: 128 });
 
-export const distinctRoles = withoutRepeating(list(oneOf(ROLES.map(shownOption)), { canBeEmpty: false, maximum: ROLES.length }), "Un rol no puede repetirse");
+export const distinctRoles = withoutRepeating(list(oneOf(ROLES.map(shownOption)), { minimum: 1, maximum: ROLES.length }), "Un rol no puede repetirse");
 
 const showTeamUser = ({ roles, is_active, ...user }: StoredTeamUser) => ({ ...user, roles: shownRoles(roles?.split(",") ?? []), is_active: is_active === 1 });
 

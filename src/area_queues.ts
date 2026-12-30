@@ -110,15 +110,22 @@ export function reorderQueue(sql: SqlStorage, areaId: number, matchIds: number[]
   sql.exec("UPDATE matches SET queue_position = value ->> 'position' FROM json_each(?) WHERE matches.id = value ->> 'id'", JSON.stringify(changed));
 }
 
-export function emptyQueue(sql: SqlStorage, areaId: number, tournamentId: number) {
-  const areas = sql
+const findAreasWithLoad = (sql: SqlStorage, tournamentId: number) =>
+  sql
     .exec<AreaWithLoad>(
       `SELECT id, (SELECT count(*) FROM matches WHERE area_id = areas.id AND ${IS_WAITING_IN_SQL}) AS load
-      FROM areas WHERE tournament_id = ? AND id <> ? ORDER BY id`,
+      FROM areas WHERE tournament_id = ? ORDER BY id`,
       tournamentId,
-      areaId,
     )
     .toArray();
+
+export function addBracketToQueue(sql: SqlStorage, bracketId: number, tournamentId: number, areaId: number | null) {
+  const pending = sql.exec<{ id: number }>("SELECT id FROM matches WHERE bracket_id = ? AND status = 'PENDING' ORDER BY round_number, slot", bracketId).toArray();
+  moveToEndOfQueue(sql, areaId ?? findLeastLoadedArea(findAreasWithLoad(sql, tournamentId)).id, pending.map(({ id }) => id));
+}
+
+export function emptyQueue(sql: SqlStorage, areaId: number, tournamentId: number) {
+  const areas = findAreasWithLoad(sql, tournamentId).filter(({ id }) => id !== areaId);
   const waiting = sql
     .exec<{ id: number; bracket_id: number; category_id: number | null }>(
       `SELECT matches.id, bracket_id, category_id

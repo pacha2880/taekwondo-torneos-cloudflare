@@ -7,6 +7,7 @@ import { close_registration } from "./close_registration";
 import { create_area } from "./create_area";
 import { create_athlete } from "./create_athlete";
 import { create_club } from "./create_club";
+import { create_exhibition_bracket } from "./create_exhibition_bracket";
 import { create_registration } from "./create_registration";
 import { create_round_score } from "./create_round_score";
 import { create_team_user } from "./create_team_user";
@@ -70,6 +71,7 @@ export const operations: Record<string, Operation | undefined> = {
   create_area,
   create_athlete,
   create_club,
+  create_exhibition_bracket,
   create_registration,
   create_round_score,
   create_team_user,
