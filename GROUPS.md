@@ -1,6 +1,6 @@
-# Grupos de operaciones que faltan
+# Grupos de operaciones
 
-Las 84 operaciones que quedan después del piloto, en el orden en que se hacen. Cada grupo usa lo que dejaron los anteriores.
+Las 84 operaciones que siguieron al piloto, en el orden en que se hicieron. Están todas publicadas: el resultado y lo que falta para reemplazar la API anterior están en `CONTRACT.md`. Cada grupo usa lo que dejaron los anteriores.
 
 | Grupo | Operaciones | Estado |
 |---|---|---|

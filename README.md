@@ -10,7 +10,7 @@ La sesión lee aquí todo lo que necesita: termina lo que haya quedado a medias 
 
 Si el repo no aparece en la lista, dale acceso a la app de Claude en GitHub: *Settings → Applications → Claude → Configure*. Las tareas que preparan un grupo necesitan además el repo `taekwondo-tournament-manager`.
 
-Solo te pregunta lo que no puede decidir sola, como cambiar una regla del torneo. Lo que decidas queda en `rules/` o en [MEMORY.md](MEMORY.md). Los grupos que faltan están en [GROUPS.md](GROUPS.md).
+Solo te pregunta lo que no puede decidir sola, como cambiar una regla del torneo. Lo que decidas queda en `rules/` o en [MEMORY.md](MEMORY.md). Lo que falta para reemplazar la API anterior está en [CONTRACT.md](CONTRACT.md).
 
 ## Para arreglar algo
 
