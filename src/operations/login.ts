@@ -5,7 +5,7 @@ import type { Call, Operation } from "../api";
 import { isSamePassword, PASSWORD_OF_NOBODY } from "../passwords";
 import { Problem } from "../problems";
 import { shownRoles } from "../stored_values";
-import { MISSING_FIELD, Refusal } from "../validation";
+import { MISSING_FIELD, NOT_A_TEXT, Refusal } from "../validation";
 
 const TOKEN_SECONDS = 8 * 3600;
 const IPV6_GROUPS = 8;
@@ -46,7 +46,7 @@ async function readForm(http: Context): Promise<FormData | URLSearchParams> {
 function readText(form: FormData | URLSearchParams, name: string) {
   const sent = form.getAll(name).at(-1);
   if (sent === undefined || sent === "") return MISSING_FIELD;
-  return typeof sent === "string" ? sent : new Refusal("string_type", "Tiene que ser un texto");
+  return typeof sent === "string" ? sent : NOT_A_TEXT;
 }
 
 async function readCredentials(http: Context) {
