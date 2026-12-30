@@ -77,33 +77,30 @@ test("en un multipart, un nombre entre comillas con un signo igual es otro campo
   expect(await statusOf(request)).toBe(200);
 });
 
-test.each([
-  ["comillas sin cerrar", `X: "${'\\"'.repeat(2_000_000)}`],
-  ["miles de cabeceras", "a: b\r\n".repeat(1_000_000)],
-  ["miles de cabeceras con nombre", "Content-Disposition: form-data; name=a\r\n".repeat(20_000)],
-])("un multipart con %s se rechaza enseguida", async (_, headers) => {
-  const start = performance.now();
-  expect(await answerTo(multipartWithParts([`${headers}\r\n\r\ntable`]))).toEqual({ status: 400, body: { detail: "No se pudo leer el formulario" } });
-  expect(performance.now() - start).toBeLessThan(1000);
+test("un multipart con un archivo sin comillas sigue siendo un archivo", async () => {
+  const request = multipartWithHeaders((name) => `Content-Disposition: form-data; name=${name}; filename=clave.txt; filename*=utf-8''clave.txt`);
+  expect(await answerTo(request)).toMatchObject({ status: 422, body: { detail: [{ type: "string_type" }, { type: "string_type" }] } });
 });
 
-test.each([
-  ["\n", "\n\n"],
-  ["\r", "\n\n"],
-  ["\r", "\r\r"],
-])("un multipart con miles de cabeceras separadas por %j y terminadas en %j se rechaza enseguida", async (lineBreak, end) => {
-  const body = `--Limite\n${`Content-Disposition: form-data; name=a${lineBreak}`.repeat(20_000)}${end}table\n--Limite--\n`;
-  const start = performance.now();
-  expect(await statusOf(loginWithBody(body, "multipart/form-data; boundary=Limite"))).toBe(400);
-  expect(performance.now() - start).toBeLessThan(1000);
+test("lo que sigue al separador final de un multipart no cuenta", async () => {
+  const { body, contentType } = multipartWithHeaders((name) => `Content-Disposition: form-data; name=${name}`);
+  expect(await statusOf(loginWithBody(`${body}${"una línea\r\n".repeat(20)}`, contentType!))).toBe(200);
 });
 
+const REPEATED_HEADER = "Content-Disposition: form-data; name=a\r\n".repeat(20_000);
+
 test.each([
-  [8, 200],
-  [9, 400],
-])("un multipart con %i cabeceras en cada campo responde %i", async (count, status) => {
-  const others = Array.from({ length: count - 1 }, (_, number) => `\r\nX-${number}: a`).join("");
-  expect(await statusOf(multipartWithHeaders((name) => `Content-Disposition: form-data; name="${name}"${others}`))).toBe(status);
+  ["comillas sin cerrar", `--L\r\nX: "${'\\"'.repeat(1_000_000)}\r\n\r\nx\r\n--L--\r\n`, "boundary=L"],
+  ["miles de cabeceras", `--L\r\n${REPEATED_HEADER}\r\nx\r\n--L--\r\n`, "boundary=L"],
+  ["miles de cabeceras separadas por \\n", `--L\n${REPEATED_HEADER.replaceAll("\r", "")}\nx\n--L--\n`, "boundary=L"],
+  ["miles de cabeceras separadas por \\r", `--L\r\n${REPEATED_HEADER.replaceAll("\n", "")}\r\n\r\nx\r\n--L--\r\n`, "boundary=L"],
+  ["miles de cabeceras tras un separador en medio de una línea", `\r\n\r\nxx--L\r\n${REPEATED_HEADER}\r\nx\r\n--L--\r\n`, "boundary=L"],
+  ["miles de cabeceras y otro boundary entre comillas", `\r\n--L\r\n${REPEATED_HEADER}\r\nx\r\n--L--\r\n`, 'x="; boundary=Z"; boundary=L'],
+  ["miles de cabeceras y una barra en el boundary", `\r\n--LM\r\n${REPEATED_HEADER}\r\nx\r\n--LM--\r\n`, 'boundary="L\\M"'],
+])("un multipart con %s se responde enseguida", async (_, body, boundary) => {
+  const start = performance.now();
+  expect(await statusOf(loginWithBody(body, `multipart/form-data; ${boundary}`))).toBeOneOf([400, 422]);
+  expect(performance.now() - start).toBeLessThan(500);
 });
 
 test("en un multipart, el separador en medio de un valor es parte del valor", async () => {

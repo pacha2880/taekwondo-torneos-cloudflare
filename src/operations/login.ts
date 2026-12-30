@@ -13,10 +13,10 @@ const IPV6_GROUPS_OF_ONE_CONNECTION = 4;
 const URL_ENCODED_CONTENT = /^application\/x-www-form-urlencoded\s*(;|$)/i;
 const MULTIPART_CONTENT = /^multipart\/form-data\s*(;|$)/i;
 const BOUNDARY = /;\s*boundary=(?:"([^"]*)"|([^;\s]*))/i;
-const UNQUOTED_FIELD_NAME = /^(content-disposition: *form-data; *name=)([^\s";]+)/im;
+const END_OF_BOUNDARY_LINE = /^[ \t]*\r?\n/;
 const BLANK_LINE = /\r?\n\r?\n/;
-const LINE_BREAK = /\r\n?|\n/;
-const MOST_HEADERS_PER_FIELD = 8;
+const FIELD_HEADER = /^content-disposition:[ \t]*form-data(.*)$/im;
+const FIELD_PARAMETER = /;[ \t]*([\w*]+)=(?:"([^"]*)"|([^;\s]*))/g;
 
 const readUrlEncodedKeepingFirstCharacter = (body: ArrayBuffer) => new URLSearchParams(`&${decodeKeepingFirstMark(body)}`);
 
@@ -42,32 +42,41 @@ async function countAttempt({ http, env }: Call) {
 
 const unreadableForm = () => new Problem(400, "No se pudo leer el formulario");
 
-function quoteFieldName(part: string) {
-  const headersEnd = part.search(BLANK_LINE);
-  const headers = headersEnd < 0 ? part : part.slice(0, headersEnd);
-  if (headers.split(LINE_BREAK).length - 1 > MOST_HEADERS_PER_FIELD) throw unreadableForm();
-  return headers.replace(UNQUOTED_FIELD_NAME, '$1"$2"') + part.slice(headers.length);
+const readFieldParameters = (headers: string) =>
+  new Map([...(FIELD_HEADER.exec(headers)?.[1] ?? "").matchAll(FIELD_PARAMETER)].map(([, name, quoted, unquoted]) => [name!.toLowerCase(), quoted ?? unquoted ?? ""]));
+
+function readField(section: string) {
+  const headersEnd = BLANK_LINE.exec(section);
+  if (!END_OF_BOUNDARY_LINE.test(section) || !headersEnd) throw unreadableForm();
+  const parameters = readFieldParameters(section.slice(0, headersEnd.index));
+  const name = parameters.get("name");
+  if (name === undefined) throw unreadableForm();
+  const value = Buffer.from(section.slice(headersEnd.index + headersEnd[0].length).replace(/\r$/, ""), "latin1");
+  const isFile = parameters.has("filename") || parameters.has("filename*");
+  return { name, value: isFile ? new Blob([value]) : value.toString() };
 }
 
-function quoteFieldNames(body: ArrayBuffer, boundary: string) {
-  const delimiter = `\n--${boundary}`;
-  const parts = `\n${Buffer.from(body).toString("latin1")}`.split(delimiter);
-  return Buffer.from(parts.map(quoteFieldName).join(delimiter).slice(1), "latin1");
+function readMultipart(body: ArrayBuffer, boundary: string) {
+  const form = new FormData();
+  if (!body.byteLength) return form;
+  const [, ...sections] = `\n${Buffer.from(body).toString("latin1")}`.split(`\n--${boundary}`);
+  const end = sections.findIndex((section) => section.startsWith("--"));
+  if (end < 0) throw unreadableForm();
+  for (const section of sections.slice(0, end)) {
+    const { name, value } = readField(section);
+    form.append(name, value as string);
+  }
+  return form;
 }
 
 async function readForm(http: Context): Promise<FormData | URLSearchParams> {
   const contentType = http.req.header("Content-Type") ?? "";
   if (URL_ENCODED_CONTENT.test(contentType)) return readUrlEncodedKeepingFirstCharacter(await http.req.arrayBuffer());
   if (!MULTIPART_CONTENT.test(contentType)) return new URLSearchParams();
-  const body = await http.req.arrayBuffer();
-  const [declared, quoted, unquoted] = BOUNDARY.exec(contentType) ?? [];
-  if (!body.byteLength && declared) return new URLSearchParams();
-  try {
-    return await new Response(quoteFieldNames(body, quoted ?? unquoted ?? ""), { headers: { "Content-Type": contentType } }).formData();
-  } catch (error) {
-    if (error instanceof TypeError) throw unreadableForm();
-    throw error;
-  }
+  const [, quoted, unquoted] = BOUNDARY.exec(contentType) ?? [];
+  const boundary = quoted || unquoted;
+  if (!boundary) throw unreadableForm();
+  return readMultipart(await http.req.arrayBuffer(), boundary);
 }
 
 function readText(form: FormData | URLSearchParams, name: string) {
