@@ -245,3 +245,42 @@ test("crear y editar un atleta leen lo que dice QUOTA.md", async () => {
 
   expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ created: 316, renamed: 309, stillFits: 589, moved: 596 });
 });
+
+const TOURNAMENTS_WITH_REGISTRATIONS = 9;
+const CATEGORIES_WITH_REGISTRATIONS = 60;
+
+function registrationsOfNineTournaments() {
+  const { tournaments, grade_groups, age_divisions, categories } = tenTournaments();
+  const registrations = numbered(TOURNAMENTS_WITH_REGISTRATIONS * SAVED_ATHLETES, (id) => {
+    const tournamentsBefore = Math.floor((id - 1) / SAVED_ATHLETES);
+    return registration(id, { athlete_id: ((id - 1) % SAVED_ATHLETES) + 1, category_id: tournamentsBefore * CATEGORIES + ((id - 1) % CATEGORIES_WITH_REGISTRATIONS) + 1 });
+  });
+  return {
+    clubs: numbered(CLUBS, (id) => ({ id, name: `Club ${id}` })),
+    athletes: numbered(SAVED_ATHLETES, (id) => athlete(id, (id % CLUBS) + 1)),
+    tournaments: tournaments.slice(0, TOURNAMENTS_WITH_REGISTRATIONS),
+    grade_groups: grade_groups.slice(0, TOURNAMENTS_WITH_REGISTRATIONS * GRADE_GROUPS),
+    age_divisions: age_divisions.slice(0, TOURNAMENTS_WITH_REGISTRATIONS * AGE_DIVISIONS),
+    categories: categories.slice(0, TOURNAMENTS_WITH_REGISTRATIONS * CATEGORIES),
+    registrations,
+  };
+}
+
+test("ver las inscripciones lee lo que dice QUOTA.md", async () => {
+  const seen = await runInDurableObject(env.DATABASE.getByName("ver las inscripciones"), async (_, { storage }) => {
+    storage.transactionSync(() => {
+      for (const [table, rows] of Object.entries(registrationsOfNineTournaments())) for (const row of rows) insert(storage.sql, table, row);
+    });
+    const cursors: Cursor[] = [];
+    const api = createApi(recordingCursors(storage, cursors), env);
+    const headers = { Authorization: (await sentBy("admin", new Date().toISOString()))! };
+    const ask = async (query: string) => {
+      cursors.length = 0;
+      const response = await api.request(`/api/v1/registrations${query}`, { headers });
+      return { shown: (await response.json<unknown[]>()).length, read: cursors.reduce((total, { rowsRead }) => total + rowsRead, 0) };
+    };
+    return { ofTournament: await ask("?tournament_id=1"), ofCategory: await ask("?category_id=1"), all: await ask("") };
+  });
+
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ ofTournament: { shown: 300, read: 1112 }, ofCategory: { shown: 5, read: 22 }, all: { shown: 2700, read: 9485 } });
+});
