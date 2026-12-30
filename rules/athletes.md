@@ -12,7 +12,7 @@ Los casos con ★ no coinciden con la API anterior a propósito, y las partidas 
 
 ## Comparar nombres
 
-Para buscar y para avisar de un atleta parecido, los textos se comparan sin mayúsculas ni tildes: `perez` es igual a `PÉREZ`, y `nandu` a `Ñandú`. La `ß` cuenta como `ss`, y la `ς` como `σ`.
+Para buscar y para avisar de un atleta parecido, los textos se comparan sin mayúsculas ni tildes: `perez` es igual a `PÉREZ`, y `nandu` a `Ñandú`. La `ß`, también mayúscula, cuenta como `ss`, y la `ς` como `σ`.
 
 ## Crear un atleta: `create_athlete`
 
@@ -93,6 +93,7 @@ Responde 201 con sus datos y tres listas: `similar_athlete_ids`, `moved_registra
 | similar-07 | Varios parecidos | todos, por `id` |
 | similar-08 | De otro club, con otro género y otro peso | sale |
 | similar-09 | `Strauß` y `STRAUSS` | sale |
+| similar-11 | `STRAUẞ`, con la `ß` mayúscula, y `Strauß` | sale |
 | similar-10 | Su nombre es solo una parte del nuevo | no sale |
 
 ## Ver los atletas: `list_athletes`

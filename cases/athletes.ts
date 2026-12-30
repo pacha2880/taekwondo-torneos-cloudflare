@@ -95,6 +95,7 @@ const similar: Case[] = [
   warns("similar-07", [born(3, "Ana Pérez"), born(1, "ana perez"), born(2, "Ana Rojas"), born(5, "ANA PÉREZ")], [1, 3, 5]),
   warns("similar-08", [born(1, "Ana Pérez", { club_id: 3, gender: "MALE", grade: "DAN", weight_kg: 90 })], [1]),
   warns("similar-09", [born(1, "Ana Strauß")], [1], { name: "ANA STRAUSS" }),
+  warns("similar-11", [born(1, "ANA STRAUẞ")], [1], { name: "Ana Strauß" }),
   warns("similar-10", [born(1, "Ana")], []),
 ];
 

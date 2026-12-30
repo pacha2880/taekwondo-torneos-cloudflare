@@ -11,7 +11,7 @@ El administrador ve los atletas y los busca por un pedazo del nombre o del CI, s
 Tres cosas que no se ven a primera vista:
 
 - `LIKE` de SQLite no sabe de tildes y toma `%` y `_` como comodines. Filtra en JavaScript.
-- `normalize("NFD")` separa la tilde de la letra, y las marcas se quitan con `\p{M}`. Pasar a mayúsculas y después a minúsculas convierte `ß` en `ss`; la sigma del final queda como `ς` y hay que cambiarla por `σ`.
+- `normalize("NFD")` separa la tilde de la letra, y las marcas se quitan con `\p{M}`. Pasar a minúsculas, a mayúsculas y otra vez a minúsculas convierte `ß` y `ẞ` en `ss`; la sigma del final queda como `ς` y hay que cambiarla por `σ`.
 - Ordenar en SQL cuenta dos veces cada fila. Ordena en JavaScript con `src/text_order.ts`.
 
 ## Leer

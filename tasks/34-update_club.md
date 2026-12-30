@@ -26,4 +26,4 @@ Y `npm run contract -- update_club`.
 
 ## Necesita
 
-La tarea 33.
+Las tareas 31 y 33.

@@ -31,4 +31,4 @@ Y `npm run contract -- update_athlete`.
 
 ## Necesita
 
-Las tareas 34, 37 y 38.
+Las tareas 31, 34, 37 y 38.
