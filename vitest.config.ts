@@ -23,6 +23,7 @@ export default defineConfig({
         bindings: {
           JUDGED_OPERATIONS: process.env.JUDGED_OPERATIONS ?? "",
           GAMES_TO_PLAY: process.env.GAMES_TO_PLAY ?? "100",
+          GAMES_PART: process.env.GAMES_PART ?? "1/1",
         },
         serviceBindings: { GAMES: recordedGames },
       },
