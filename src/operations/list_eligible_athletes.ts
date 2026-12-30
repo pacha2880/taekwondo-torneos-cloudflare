@@ -14,7 +14,7 @@ export const list_eligible_athletes: Operation = async (call) => {
 
   const requirements = readRequirements(sql, category_id);
   const athletes = sql
-    .exec<StoredAthlete>(`SELECT ${ATHLETE_COLUMNS} FROM athletes ORDER BY name, id`)
+    .exec<StoredAthlete>(`SELECT ${ATHLETE_COLUMNS.join(", ")} FROM athletes ORDER BY name, id`)
     .toArray()
     .filter((athlete) => isEligible(athlete, requirements));
   return http.json(showAthletes(sql, athletes));

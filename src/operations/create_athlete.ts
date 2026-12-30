@@ -19,7 +19,7 @@ export const create_athlete: Operation = async (call) => {
     requireFreeCi(sql, ci, null);
     const athlete = sql
       .exec<StoredAthlete>(
-        `INSERT INTO athletes (name, ci, birth_date, gender, grade, weight_kg, height_cm, club_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING ${ATHLETE_COLUMNS}`,
+        `INSERT INTO athletes (name, ci, birth_date, gender, grade, weight_kg, height_cm, club_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING ${ATHLETE_COLUMNS.join(", ")}`,
         name,
         ci,
         birth_date,

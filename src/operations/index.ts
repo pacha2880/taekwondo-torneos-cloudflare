@@ -23,6 +23,7 @@ import { list_category_registrants } from "./list_category_registrants";
 import { list_clubs } from "./list_clubs";
 import { list_eligible_athletes } from "./list_eligible_athletes";
 import { list_eligible_categories } from "./list_eligible_categories";
+import { list_registrations } from "./list_registrations";
 import { list_team_users } from "./list_team_users";
 import { list_tournament_podiums } from "./list_tournament_podiums";
 import { list_tournaments } from "./list_tournaments";
@@ -64,6 +65,7 @@ export const operations: Record<string, Operation | undefined> = {
   list_clubs,
   list_eligible_athletes,
   list_eligible_categories,
+  list_registrations,
   list_team_users,
   list_tournament_podiums,
   list_tournaments,

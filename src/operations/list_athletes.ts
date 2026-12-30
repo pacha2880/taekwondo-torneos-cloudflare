@@ -14,7 +14,7 @@ export const list_athletes: Operation = async (call) => {
   const searched = withoutCaseOrAccents(validate(http, {}, undefined, FILTERS).q);
 
   const athletes = sql
-    .exec<StoredAthlete>(`SELECT ${ATHLETE_COLUMNS} FROM athletes`)
+    .exec<StoredAthlete>(`SELECT ${ATHLETE_COLUMNS.join(", ")} FROM athletes`)
     .toArray()
     .filter(({ name, ci }) => [name, ci ?? ""].some((text) => withoutCaseOrAccents(text).includes(searched)))
     .sort((one, other) => compareByLetterCode(one.name, other.name) || one.id - other.id);
