@@ -8,11 +8,11 @@ Las 84 operaciones que quedan después del piloto, en el orden en que se hacen. 
 | 2. Torneo y categorías | `list_tournaments`, `create_tournament`, `get_tournament`, `update_tournament`, `open_registration`, `close_registration`, `get_category_structure`, `update_category_structure`, `list_categories`, `get_category`, `list_category_registrants`, `list_eligible_athletes` | preparado |
 | 3. Clubes y atletas | `list_clubs`, `create_club`, `get_club`, `update_club`, `create_athlete`, `list_athletes`, `get_athlete`, `update_athlete`, `list_eligible_categories` | preparado |
 | 4. Inscripción y pesaje | `create_registration`, `list_registrations`, `update_registration_category`, `delete_registration`, `record_weigh_in`, `clear_weigh_in`, `allow_second_weigh_in`, `disqualify_for_weight` | preparado |
-| 5. Áreas y colas | `list_areas`, `create_area`, `update_area`, `delete_area`, `assign_areas_to_categories`, `get_area_queue`, `reorder_area_queue`, `move_match_to_area` | sin preparar |
-| 6. Llamado y pantalla en vivo | `get_match`, `call_match_to_inspection`, `undo_match_call`, `set_match_inspection`, `get_live_board`, `stream_live_board`, `list_athlete_matches`, `list_club_matches` | sin preparar |
-| 7. Correcciones y exhibición | `create_match_correction`, `list_match_corrections`, `list_exhibition_candidates`, `create_exhibition_bracket`, `list_exhibition_brackets`, `get_exhibition_bracket`, `delete_exhibition_bracket` | sin preparar |
-| 8. Poomsae y premiación | `record_score`, `mark_absence`, `clear_absence`, `create_poomsae_score_correction`, `list_poomsae_score_corrections`, `get_poomsae_ranking`, `list_awards`, `mark_award_delivered`, `unmark_award_delivered`, `get_scoresheet` | sin preparar |
-| 9. Cierre y correos | `finish_tournament`, `list_outbox`, `retry_outbox` | sin preparar |
+| 5. Áreas y colas | `list_areas`, `create_area`, `update_area`, `delete_area`, `assign_areas_to_categories`, `get_area_queue`, `reorder_area_queue`, `move_match_to_area` | preparado |
+| 6. Llamado y pantalla en vivo | `get_match`, `call_match_to_inspection`, `undo_match_call`, `set_match_inspection`, `get_live_board`, `stream_live_board`, `list_athlete_matches`, `list_club_matches` | preparado |
+| 7. Correcciones y exhibición | `create_match_correction`, `list_match_corrections`, `list_exhibition_candidates`, `create_exhibition_bracket`, `list_exhibition_brackets`, `get_exhibition_bracket`, `delete_exhibition_bracket` | preparado |
+| 8. Poomsae y premiación | `record_score`, `mark_absence`, `clear_absence`, `create_poomsae_score_correction`, `list_poomsae_score_corrections`, `get_poomsae_ranking`, `list_awards`, `mark_award_delivered`, `unmark_award_delivered`, `get_scoresheet` | preparado |
+| 9. Cierre y correos | `finish_tournament`, `list_outbox`, `retry_outbox`, y los correos de cierre | preparado |
 | Alertas (tarea 49, antes del grupo 5) | `send_test_alert`, y el aviso de cada error 500 | preparado |
 | 10. Cuentas de las familias | `read_my_account`, `list_my_athletes`, `create_my_athlete`, `read_my_athlete`, `update_my_athlete`, `list_my_athlete_eligible_categories`, `list_my_registrations`, `create_my_registration`, `delete_my_registration`, `list_accounts`, `update_account`, `link_athlete_to_account`, `unlink_athlete_from_account` | sin preparar |
 
@@ -22,18 +22,7 @@ Se resuelve al preparar el grupo, con la documentación oficial a la vista y una
 
 | Grupo | La API anterior | Qué averiguar |
 |---|---|---|
-| 6 | la pantalla en vivo mira la base cada 0,2 s y mantiene la conexión hasta 30 minutos | cómo avisar solo cuando algo cambia, y cuánto cupo gasta cada persona mirando |
-| 9 | un vigilante revisa cada 60 s qué correos de cierre salen | cómo despertar solo cuando hace falta |
 | 10 | valida tokens de Google con claves que cambian | dónde se guardan esas claves para no pedirlas en cada pedido |
-
-## Lo que ningún contrato dice
-
-El grupo 9 trae además dos alertas de la API anterior, que el juez no ve porque solo compara respuestas y datos guardados. Sus filas van en `rules/alerts.md` y salen como la de un error 500, sin el correo, el nombre ni el texto de nadie:
-
-- **El servicio de correos rechaza la clave.** El correo queda retenido.
-- **Un correo de cierre agota sus intentos.** Un administrador puede reintentarlo.
-
-Un intento que falla y se va a repetir solo se registra: no pide hacer nada.
 
 ## Lo que ya se resolvió
 
@@ -63,3 +52,24 @@ Mientras calcula, el objeto no atiende otra cosa: unos 5 inicios de sesión por 
 - El hub está en la misma cuenta. La [documentación](https://developers.cloudflare.com/workers/runtime-apis/fetch/) pide `global_fetch_strictly_public` para llamar así a otro Worker.
 - Medido el 2026-12-30 con dos Workers de prueba en la cuenta pacha2881, ya borrados: el objeto llegó al hub en 5 de 5 pedidos con ese ajuste y en 5 de 5 sin él. Se pone igual, porque es lo que está documentado.
 - En la misma prueba, lo que quedó en marcha con `ctx.waitUntil` terminó 3 segundos después de responder, y un `console.error` del objeto apareció en `wrangler tail`. No se miró si queda guardado los 7 días.
+
+**Grupo 6, pantalla en vivo: el Durable Object guarda en memoria las conexiones abiertas y les escribe cuando una operación cambia algo.** Quien usa la API no nota nada: mismos eventos, `: ping` cada 15 s y cierre a los 30 minutos.
+
+Medido el 2026-12-30 con Workers de prueba en la cuenta pacha2881, ya borrados: 6 áreas, 200 combates pendientes y 600 conexiones a la vez, todas desde una computadora. Entraron las 600 sin errores. Un aviso chico tardó 0,6 s en llegar a la mitad y 2,6 s a la última; con el área entera, 29 KB, de 2 a 4 s y 9 s, en buena parte por la bajada de esa computadora. Cada cambio usó 11 ms de procesador.
+
+- **Filas: volver a leer solo la llave que cambió.** En el ensayo, los 1.200 cambios de un día leyeron 2,5 % del cupo: unas 118 filas cada uno, contra unas 390 si se rehace el área y 2.300 a 4.200 la pantalla entera. El detalle está en `QUOTA.md`. Quien se conecta no lee filas si la pantalla ya está en memoria.
+- **Un cambio que no dice qué llave tocó obliga a leer todo de nuevo.** Es lo correcto, pero caro: el grupo 7 dice la llave al corregir un combate; armar o borrar una exhibición lee todo de nuevo, y son pocas en el día. El grupo 8 dice que cargar una nota de poomsae o entregar un premio no cambia la pantalla.
+- **Pedidos:** 600 personas durante 10 horas, reconectando cada 30 minutos, son 12.000: 12 % del cupo. Un aviso no gasta pedidos.
+- **Duración:** se cobra por el objeto despierto, no por persona. `QUOTA.md` ya cuenta las 10 horas.
+- **Al publicar con gente mirando, el objeto sigue 5 minutos con el código viejo.** El CI espera 30 segundos: saldría en rojo. La tarea de `stream_live_board` tiene que sumar `"code_update_strategy": { "mode": "immediate" }` dentro de `durable_objects`, en `wrangler.jsonc`. Probado: corta a todos, y a los 5 segundos responde el código nuevo ([documentación](https://developers.cloudflare.com/durable-objects/deployments/durable-objects-code-updates/)).
+- **Un navegador todavía no puede usarla desde otra dirección:** falta CORS (PR 89), que también tiene que admitir la cabecera `If-None-Match` y dejar leer `ETag`, como la API anterior.
+- **Puede cortarse antes de los 30 minutos.** De siete conexiones largas, una se cerró a los 5 y no se supo por qué. `EventSource` vuelve solo a los 3 s y recibe todo de nuevo.
+
+**Grupo 9, correos de cierre: la [alarma](https://developers.cloudflare.com/durable-objects/api/alarms/) del Durable Object, puesta a la hora de la próxima vuelta.** Si no hay nada que hacer no hay alarma, y el objeto duerme.
+
+- Hay una sola alarma por objeto: poner otra reemplaza la anterior, y no se repite sola. Si `alarm()` lanza un error, Cloudflare la repite hasta 6 veces y después la olvida. Por eso la vuelta atrapa sus errores y siempre deja puesta la próxima.
+- Una vuelta puede correr dos veces. Cada correo se anota apenas sale, así que a lo sumo se repite uno.
+- El plan gratis deja hacer [50 pedidos afuera](https://developers.cloudflare.com/workers/platform/limits/) por vuelta. Con 40 correos queda lugar para las alertas.
+- Una vuelta puede durar [15 minutos](https://developers.cloudflare.com/durable-objects/platform/limits/). Cuarenta correos de 10 segundos son menos de 7, y al primero que no contesta se corta.
+- Cada alarma cuenta como un pedido, y ponerla, como [una fila escrita](https://developers.cloudflare.com/durable-objects/platform/pricing/).
+- No hizo falta probarla en Cloudflare: todo eso está documentado, y no depende de una medida como las contraseñas o la pantalla en vivo. En el ensayo local, una alarma de verdad sonó sola y armó los correos. Las cifras se leyeron el 2026-12-30 en una búsqueda limitada a ese dominio.

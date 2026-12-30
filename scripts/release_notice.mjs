@@ -1,8 +1,8 @@
 const LONGEST_ANSWER_MILLISECONDS = 10_000;
 const MINUTES_BEFORE_REPEATING_A_RELEASE = 30 * 24 * 60;
 
-export async function announceRelease({ ALERTS_URL, ALERTS_KEY, GITHUB_SHA }) {
-  const title = `Versión ${GITHUB_SHA.slice(0, 7)} en marcha`;
+export async function announceRelease({ ALERTS_URL, ALERTS_KEY }, version) {
+  const title = `Versión ${version} en marcha`;
   try {
     const { ok, status } = await fetch(ALERTS_URL, {
       method: "POST",

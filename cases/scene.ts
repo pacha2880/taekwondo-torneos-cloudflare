@@ -1,7 +1,13 @@
+import type { EmailAnswer, EmailSettings } from "../judge/email_service.ts";
+
 export type Value = string | number | null;
 export type Row = Record<string, Value>;
 export type Scene = Record<string, Row[]>;
-export type Request = { operation: string; method: string; path: string; body?: string; who: string | null; authorization?: string; contentType?: string | null; connection?: string };
+export type Request = { operation: string; method: string; path: string; body?: string; who: string | null; authorization?: string; contentType?: string | null; connection?: string; ifNoneMatch?: string; at?: string };
+export const LAST_ETAG = "{etag}";
+export type LiveMessage = { event: "snapshot" | "area"; data: object };
+export type Wake = { at?: string; settings?: EmailSettings; answers?: Record<string, EmailAnswer>; sends: object[]; alerts?: object[]; logged?: string[]; nextWake?: string | null };
+export type WatchedMoment = { after?: Request; wake?: Wake; seconds?: number; receives: (LiveMessage | string)[]; closes?: true };
 export type AlertService = "accepts" | "queues" | "rejects" | "redirects" | "unreachable" | "slow";
 export type ExpectedAlerts = { service?: AlertService; without?: "ALERTS_URL" | "ALERTS_KEY"; sent: object[]; logged?: string[]; absent?: string[] };
 export type Case = {
@@ -21,9 +27,14 @@ export type Case = {
   needs?: string[];
   storageFailure?: Error;
   alerts?: ExpectedAlerts;
+  watched?: WatchedMoment[];
+  wakes?: Wake[];
+  settings?: EmailSettings;
+  nextWake?: string | null;
+  privateTexts?: string[];
 };
 
-export const operationsOf = ({ request, before = [], needs = [] }: Case) => [request.operation, ...before.map(({ operation }) => operation), ...needs];
+export const operationsOf = ({ request, before = [], needs = [], watched = [] }: Case) => [request.operation, ...before.map(({ operation }) => operation), ...watched.flatMap(({ after }) => after?.operation ?? []), ...needs];
 
 export const NOW = "2026-11-15T14:00:00.000Z";
 export const NOW_STORED = "2026-11-15 14:00:00.000000";
@@ -81,6 +92,8 @@ export function scene(changes: Scene = {}, status = "IN_PROGRESS"): Scene {
     ...changes,
   };
 }
+
+export const tableWithEveryRoleButAdmin: Scene = { team_user_roles: ["CONTROL_TABLE", "INSPECTOR", "WEIGH_IN", "AWARDS"].map((role) => ({ user_id: 1, role })) };
 
 export const withTournament = (values: Row, base: Scene): Scene => ({ ...base, tournaments: [{ ...base.tournaments![0]!, ...values }] });
 

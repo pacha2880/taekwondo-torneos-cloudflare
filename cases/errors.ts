@@ -9,6 +9,7 @@ export const NO_CATEGORY = detail("Categoría no encontrada");
 export const NO_CLUB = detail("Club no encontrado");
 export const NO_ATHLETE = detail("Atleta no encontrado");
 export const NO_REGISTRATION = detail("Inscripción no encontrada");
+export const NO_AREA = detail("Área no encontrada");
 export const NOT_OPEN = detail("Las inscripciones no están abiertas");
 export const CI_TAKEN = detail("Ya existe un atleta con ese CI");
 export const REGISTRANTS_ARE_SECRET = detail("La lista de inscritos se publica al cerrar las inscripciones");
@@ -23,5 +24,8 @@ export const badPathId = (field: string, input: string) => ({ type: "int_parsing
 export const missing = (field: string | (string | number)[], input: unknown) => inBody("missing", field, "Falta este campo", input);
 export const empty = (field: string, input: string) => inBody("string_too_short", field, "No puede quedar vacío", input, { min_length: 1 });
 export const notText = (field: string, input: unknown) => inBody("string_type", field, "Tiene que ser un texto", input);
+export const tooLong = (field: string, maximum: number, input: string) => inBody("string_too_long", field, `Puede tener hasta ${maximum} caracteres`, input, { max_length: maximum });
+export const tooMany = (field: string, maximum: number, input: unknown[]) =>
+  inBody("too_long", field, `Puede tener hasta ${maximum} elementos`, input, { field_type: "List", max_length: maximum, actual_length: input.length });
 export const badCi = (input: string) => inBody("value_error", "ci", "El CI debe tener de 5 a 9 dígitos y, si corresponde, un complemento (ej. 1234567-1A)", input, { error: {} });
 export const BROKEN_JSON = problems({ type: "json_invalid", msg: "El cuerpo no es un JSON válido", input: {} });

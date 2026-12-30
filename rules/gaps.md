@@ -35,4 +35,31 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-w | Se borra el pesaje de quien ya no entró dos veces | se puede, y empieza de cero; no queda registro de los pesos ni de quién lo borró | dejarlo |
 | gap-x | Un peso imposible en la balanza, como 400 kg | se acepta; en una categoría sin máximo queda habilitado | rechazar más de 300 kg |
 | gap-y | El peso de la balanza es muy distinto del declarado | no se avisa y el declarado no cambia | dejarlo |
-| gap-af | Una página web llama a la API desde otra dirección (CORS) | la API anterior autoriza las direcciones de su variable `CORS_ORIGINS`; esta no autoriza ninguna y el navegador bloquea todo, también el pedido `OPTIONS` previo | la misma variable, con las direcciones que diga Pacha |
+| gap-z | Se crea «área 1» y ya existe «Área 1» en el torneo | se aceptan las dos | rechazar la segunda |
+| gap-aa | Se borra un área con un combate suelto de una categoría que tiene otra área | la categoría pasa al área que recibe ese combate, aunque el resto de sus combates siga donde estaba | que la categoría conserve la suya |
+| gap-ab | Con el torneo en curso, se le quita el área a una categoría | sus combates siguen en la cola donde estaban | dejarlo |
+| gap-ac | La hora estimada de un combate ya pasó | sale igual: no se compara con la hora de ahora | dejarlo |
+| gap-ad | Un combate se mueve a otra área y luego se asigna a su categoría el área que ya tenía | no cambia nada: el combate no vuelve | dejarlo: se mueve a mano |
+| gap-ae | Se registra un retiro, se borra el área de ese combate y se deshace el retiro | el combate vuelve a estar pendiente pero sin área: no sale en ninguna cola, no se puede mover y asignar el área a su categoría no lo toma. Se puede pelear igual | que al deshacer vuelva al final de la cola del área de su categoría |
+| gap-ag | Se carga un round de un combate que nadie llamó ni inspeccionó | se acepta, y la fase queda como estaba | dejarlo: la inspección no frena la mesa |
+| gap-ah | Se llama a un atleta que ya está llamado o peleando en otro combate | se acepta y no avisa | dejarlo: lo ve la mesa |
+| gap-ai | Se deshace el llamado de un combate ya inspeccionado | se borran las dos marcas y no queda registro | dejarlo |
+| gap-aj | Dos combates en curso en la misma área | la pantalla muestra como actual el primero de la cola; el otro sale entre los siguientes | dejarlo |
+| gap-ak | Con la pantalla abierta, vence la fecha límite de inscripción y nadie guarda nada | llega `weigh_in` cuando se arman los correos de cierre, en menos de un minuto (closing-25) | dejarlo |
+| gap-al | Se le quita el permiso a un `ADMIN` que tiene abierta la pantalla de un torneo en preparación | la sigue viendo hasta 30 minutos | dejarlo: no trae ningún dato privado |
+| gap-am | La final se ganó sin pelear, y se corrige quién ganó la semifinal | no se puede: responde que el combate siguiente ya se peleó, aunque no fue así | poder corregirlo, y que el nuevo gane la final |
+| gap-an | Se corrige a retiro un combate donde el ganador ya tenía los rounds para ganar | se acepta, y después ese retiro no se puede deshacer | dejarlo: se corrige de nuevo |
+| gap-ao | Se corrige sin cambiar nada | se acepta, y queda en la bitácora | dejarlo |
+| gap-ap | Quien ya peleó una exhibición | sigue siendo candidato, y puede entrar en otra | dejarlo |
+| gap-aq | Se pelea una exhibición, se corrige a retiro sin rounds y se borra la llave | se puede, y se borra también la bitácora, donde quedaban esos rounds | dejarlo: solo lo hace un administrador |
+| gap-ar | Dos llaves de exhibición con el mismo nombre | se aceptan | dejarlo |
+| gap-as | El único competidor de una categoría de poomsae no llega a ningún mínimo | no lleva medalla, pero en la premiación sale con lugar 1 | que salga sin lugar, para que nadie le entregue un oro |
+| gap-at | Se entrega un premio, y después se corrige el resultado | sigue entregado, aunque su lugar sea otro, y nada avisa | dejarlo: la mesa lo ve en la lista |
+| gap-au | Se borra un puntaje de poomsae y la mesa carga otro | empieza un plazo nuevo para corregir | dejarlo: solo un administrador lo borra |
+| gap-av | Se corrige un puntaje de poomsae sin cambiarlo | se acepta, y queda en la bitácora | dejarlo |
+| gap-aw | El acta de una categoría de poomsae | no hay: responde 422 | dejarlo: la clasificación ya trae los datos |
+| gap-ax | Brevo está caído más de unos minutos | cada minuto gasta un intento del primer correo pendiente: a los 5 queda `failed` y sigue el próximo | esperar más entre un intento y otro |
+| gap-bb | Se reintenta varias veces seguidas con Brevo caído | cada vez empieza una vuelta y gasta un intento del primer pendiente; la API anterior esperaba hasta un minuto | dejarlo: lo hace un administrador a propósito |
+| gap-ay | Un correo salió y el servidor se corta antes de anotarlo | sale de nuevo | dejarlo: repetido es mejor que perdido |
+| gap-az | Se inscribe o se retira a alguien después del cierre | nadie recibe otro correo | dejarlo |
+| gap-ba | Un torneo termina sin que se hayan entregado los premios | se puede finalizar, y se siguen entregando | dejarlo |

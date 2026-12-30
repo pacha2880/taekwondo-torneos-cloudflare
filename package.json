@@ -13,7 +13,7 @@
     "cases": "node scripts/verify.mjs cases",
     "judge": "node scripts/verify.mjs judge",
     "contract": "node scripts/contract.mjs",
-    "check": "npm run docs && npm run types && npm test && npm run cases && npm run judge"
+    "check": "node scripts/check.mjs"
   },
   "dependencies": {
     "hono": "^5.0.6"
@@ -24,5 +24,6 @@
     "typescript": "^7.1.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.177.0"
-  }
+  },
+  "version": "1.0.0-beta"
 }

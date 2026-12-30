@@ -47,10 +47,10 @@ function calculateRanking(sql: SqlStorage, tournamentId: number) {
     .toArray();
 }
 
-export const get_tournament_ranking: Operation = ({ http, storage }) => {
+export const get_tournament_ranking: Operation = ({ http, storage, liveBoards }) => {
   const { sql } = storage;
   const { tournament_id } = validate(http, { tournament_id: integer() });
-  const ranking = storage.transactionSync(() => {
+  const ranking = liveBoards.saveWhatIsNotShown(() => {
     requirePublishedResults(sql, tournament_id);
     return calculateOnce(sql, tournament_id, "ranking", () => calculateRanking(sql, tournament_id));
   });

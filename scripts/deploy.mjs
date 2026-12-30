@@ -5,10 +5,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkPublished } from "./published.mjs";
 import { announceRelease } from "./release_notice.mjs";
+import { readVersion } from "./version.mjs";
 
 const WORKER_DOES_NOT_EXIST = /\b10007\b|Worker "[^"]+" not found\./;
-const { CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ALERTS_URL, ALERTS_KEY } = process.env;
+const { CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ALERTS_URL, ALERTS_KEY, BREVO_API_KEY, MAIL_FROM, ORGANIZER_EMAIL } = process.env;
 const hasAlerts = Boolean(ALERTS_URL && ALERTS_KEY);
+const hasEmails = Boolean(BREVO_API_KEY && MAIL_FROM);
 
 if (!CLOUDFLARE_API_TOKEN || !CLOUDFLARE_ACCOUNT_ID) {
   console.log("::warning::No se publicó: faltan los secretos CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID. Los pasos están en README.md.");
@@ -25,9 +27,11 @@ function needsSecretKey() {
 }
 
 if (!hasAlerts) console.log("::warning::No hay alertas: faltan los secretos ALERTS_URL y ALERTS_KEY.");
+if (!hasEmails) console.log("::warning::No salen correos de cierre: faltan los secretos BREVO_API_KEY y MAIL_FROM.");
 
-const secrets = { ...(needsSecretKey() && { SECRET_KEY: randomBytes(32).toString("hex") }), ...(hasAlerts && { ALERTS_URL, ALERTS_KEY }) };
-const options = ["deploy"];
+const secrets = { ...(needsSecretKey() && { SECRET_KEY: randomBytes(32).toString("hex") }), ...(hasAlerts && { ALERTS_URL, ALERTS_KEY }), ...(hasEmails && { BREVO_API_KEY, MAIL_FROM }), ...(hasEmails && ORGANIZER_EMAIL && { ORGANIZER_EMAIL }) };
+const version = readVersion();
+const options = ["deploy", "--var", `VERSION:${version}`];
 if (Object.keys(secrets).length) {
   const file = join(mkdtempSync(join(tmpdir(), "secrets-")), "secrets.json");
   writeFileSync(file, JSON.stringify(secrets), { mode: 0o600 });
@@ -40,6 +44,6 @@ if (deployed.status !== 0) process.exit(1);
 
 const [address] = deployed.stdout.match(/https:\/\/\S+\.workers\.dev/) ?? [];
 if (!address) throw new Error("Se publicó, pero wrangler no mostró la dirección para comprobarla");
-const answering = await checkPublished(address);
-console.log(`::notice::Publicado en ${address}. Responden: ${answering.join(", ")}`);
-if (hasAlerts) console.log(await announceRelease(process.env));
+const answering = await checkPublished(address, version);
+console.log(`::notice::Publicada la versión ${version} en ${address}. Responden: ${answering.join(", ")}`);
+if (hasAlerts) console.log(await announceRelease(process.env, version));

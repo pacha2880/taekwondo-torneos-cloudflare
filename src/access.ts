@@ -60,9 +60,9 @@ export async function requireRequester(call: Call): Promise<Requester> {
   return requester;
 }
 
-export async function requireRole(call: Call, role: Role): Promise<Requester> {
+export async function requireRole(call: Call, ...allowed: Role[]): Promise<Requester> {
   const requester = await requireRequester(call);
-  if (!requester.roles.includes(role) && !isAdministrator(requester)) throw new Problem(403, "No tienes permiso para esta acción");
+  if (!allowed.some((role) => requester.roles.includes(role)) && !isAdministrator(requester)) throw new Problem(403, "No tienes permiso para esta acción");
   return requester;
 }
 

@@ -12,7 +12,13 @@ const IPV6_GROUPS = 8;
 const IPV6_GROUPS_OF_ONE_CONNECTION = 4;
 const URL_ENCODED_CONTENT = /^application\/x-www-form-urlencoded\s*(;|$)/i;
 const MULTIPART_CONTENT = /^multipart\/form-data\s*(;|$)/i;
-const BOUNDARY = /;\s*boundary=/i;
+const BOUNDARY = /;\s*boundary=(?:"([^"]*)"|([^;\s]*))/i;
+const LONGEST_BOUNDARY = 256;
+const LONGEST_FIELD_HEADERS = 8 * 4224;
+const END_OF_BOUNDARY_LINE = /^[ \t]*\r?\n/;
+const BLANK_LINE = /\r?\n\r?\n/;
+const FIELD_HEADER = /^content-disposition:[ \t]*form-data(.*)$/im;
+const FIELD_PARAMETER = /;[ \t]*([\w*]+)=(?:"([^"]*)"|([^;\s]*))/g;
 
 const readUrlEncodedKeepingFirstCharacter = (body: ArrayBuffer) => new URLSearchParams(`&${decodeKeepingFirstMark(body)}`);
 
@@ -36,18 +42,42 @@ async function countAttempt({ http, env }: Call) {
   if (!success) throw new Problem(429, "Demasiados intentos. Espera un minuto y vuelve a probar");
 }
 
+const unreadableForm = () => new Problem(400, "No se pudo leer el formulario");
+
+const readFieldParameters = (headers: string) =>
+  new Map([...(FIELD_HEADER.exec(headers)?.[1] ?? "").matchAll(FIELD_PARAMETER)].map(([, name, quoted, unquoted]) => [name!.toLowerCase(), quoted ?? unquoted ?? ""]));
+
+function readField(section: string) {
+  const headersEnd = BLANK_LINE.exec(section);
+  if (!END_OF_BOUNDARY_LINE.test(section) || !headersEnd || headersEnd.index > LONGEST_FIELD_HEADERS) throw unreadableForm();
+  const parameters = readFieldParameters(section.slice(0, headersEnd.index));
+  const name = parameters.get("name");
+  if (name === undefined) throw unreadableForm();
+  const value = Buffer.from(section.slice(headersEnd.index + headersEnd[0].length).replace(/\r$/, ""), "latin1");
+  return { name, value: parameters.has("filename") ? new Blob([value]) : value.toString() };
+}
+
+function readMultipart(body: ArrayBuffer, boundary: string) {
+  const form = new FormData();
+  if (!body.byteLength) return form;
+  const [, ...sections] = `\n${Buffer.from(body).toString("latin1")}`.split(`\n--${boundary}`);
+  const end = sections.findIndex((section) => section.startsWith("--"));
+  if (end < 0) throw unreadableForm();
+  for (const section of sections.slice(0, end)) {
+    const { name, value } = readField(section);
+    form.append(name, value as string);
+  }
+  return form;
+}
+
 async function readForm(http: Context): Promise<FormData | URLSearchParams> {
   const contentType = http.req.header("Content-Type") ?? "";
   if (URL_ENCODED_CONTENT.test(contentType)) return readUrlEncodedKeepingFirstCharacter(await http.req.arrayBuffer());
   if (!MULTIPART_CONTENT.test(contentType)) return new URLSearchParams();
-  const body = await http.req.arrayBuffer();
-  if (!body.byteLength && BOUNDARY.test(contentType)) return new URLSearchParams();
-  try {
-    return await new Response(body, { headers: { "Content-Type": contentType } }).formData();
-  } catch (error) {
-    if (error instanceof TypeError) throw new Problem(400, "No se pudo leer el formulario");
-    throw error;
-  }
+  const [, quoted, unquoted] = BOUNDARY.exec(contentType) ?? [];
+  const boundary = quoted || unquoted;
+  if (!boundary || boundary.length > LONGEST_BOUNDARY) throw unreadableForm();
+  return readMultipart(await http.req.arrayBuffer(), boundary);
 }
 
 function readText(form: FormData | URLSearchParams, name: string) {

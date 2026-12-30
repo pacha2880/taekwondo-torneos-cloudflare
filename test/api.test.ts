@@ -6,7 +6,7 @@ const get = (path: string) => exports.default.fetch(new Request(`http://api${pat
 
 test("health responde ok con la base creada", async () => {
   const response = await get("/health");
-  expect([response.status, await response.json()]).toEqual([200, { status: "ok" }]);
+  expect([response.status, await response.json()]).toEqual([200, { status: "ok", version: "local" }]);
 });
 
 test("una operación del contrato sin escribir responde 501", async () => {
@@ -22,4 +22,10 @@ test.each([...new Set(routes.map(({ path }) => path))])("%s dice qué métodos a
   const accepted = routes.filter((route) => route.path === path).map(({ method }) => method).sort().join(", ");
   const response = await exports.default.fetch(new Request(`http://api${path.replace(/\{\w+\}/g, "1")}`, { method: "OPTIONS" }));
   expect([response.status, response.headers.get("Allow"), await response.json()]).toEqual([405, accepted, { detail: `Esta ruta no acepta OPTIONS; acepta ${accepted}` }]);
+});
+
+test.each([...new Set(routes.map(({ path }) => path))])("%s no acepta HEAD", async (path) => {
+  const accepted = routes.filter((route) => route.path === path).map(({ method }) => method).sort().join(", ");
+  const response = await exports.default.fetch(new Request(`http://api${path.replace(/\{\w+\}/g, "1")}`, { method: "HEAD" }));
+  expect([response.status, response.headers.get("Allow"), await response.text()]).toEqual([405, accepted, ""]);
 });

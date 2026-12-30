@@ -121,6 +121,15 @@ function checkQueues(areaBefore: Map<number, number | null>, categories: Values[
   for (const match of [...matchesByCategory.values()].flat().filter(({ status }) => status !== "PENDING")) must(match.area_id === null && match.queue_position === null, `combate ${match.id}: nació terminado, no va a ninguna cola`);
 }
 
+export function checkExhibitionDraw(sql: SqlStorage, bracketId: number, athleteIds: number[]) {
+  const label = `llave de exhibición ${bracketId}`;
+  const people = sql.exec<{ athlete: number; club: number }>("SELECT id AS athlete, club_id AS club FROM athletes WHERE id IN (SELECT value FROM json_each(?))", JSON.stringify(athleteIds)).toArray();
+  const matches = sql.exec<Match>("SELECT * FROM matches WHERE bracket_id = ? ORDER BY round_number, slot", bracketId).toArray();
+  checkShape(label, 2 ** Math.ceil(Math.log2(athleteIds.length)), matches);
+  checkFirstRound(label, people.map((person) => ({ ...person, disqualified: false })), matches.filter(({ round_number }) => round_number === 1));
+  checkResults(label, matches, new Set());
+}
+
 export function checkStart(game: Game, areaBefore: Map<number, number | null>, sql: SqlStorage, now: string) {
   const all = (query: string, ...values: SqlStorageValue[]) => sql.exec<Values>(query, ...values).toArray();
   const categories = all("SELECT c.*, d.position AS age_position FROM categories c JOIN age_divisions d ON d.id = c.age_division_id WHERE c.tournament_id = ? ORDER BY c.id", game.tournament_id);

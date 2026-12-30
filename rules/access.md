@@ -57,7 +57,7 @@ Todo 401 lleva la cabecera `WWW-Authenticate: Bearer`.
 | Operación | Quién |
 |---|---|
 | `start_tournament` | `ADMIN` |
-| `create_round_score`, `forfeit_match`, `undo_forfeit` | `CONTROL_TABLE` o `ADMIN` |
+| `create_round_score`, `forfeit_match`, `undo_forfeit`, `call_match_to_inspection`, `undo_match_call` | `CONTROL_TABLE` o `ADMIN` |
 | `get_bracket` | cualquiera; el token es opcional |
 | `list_tournament_podiums`, `get_tournament_ranking` | cualquiera; el token se ignora aunque sea inválido |
 | `login` | cualquiera; el token se ignora |
@@ -69,6 +69,18 @@ Todo 401 lleva la cabecera `WWW-Authenticate: Bearer`.
 | `create_club`, `update_club`, `create_athlete`, `list_athletes`, `get_athlete`, `update_athlete`, `list_eligible_categories` | `ADMIN` |
 | `create_registration`, `update_registration_category`, `delete_registration` | `ADMIN` |
 | `send_test_alert` | `ADMIN` |
+| `finish_tournament`, `list_outbox`, `retry_outbox` | `ADMIN` |
+| `create_area`, `update_area`, `delete_area`, `assign_areas_to_categories`, `reorder_area_queue`, `move_match_to_area` | `ADMIN` |
+| `list_areas`, `get_area_queue`, `get_live_board`, `stream_live_board`, `list_athlete_matches`, `list_club_matches` | cualquiera; el token es opcional |
+| `set_match_inspection` | `INSPECTOR` o `ADMIN` |
+| `get_match` | cualquiera; el token se ignora aunque sea inválido |
+| `create_match_correction`, `list_match_corrections`, `list_exhibition_candidates`, `create_exhibition_bracket`, `delete_exhibition_bracket` | `ADMIN` |
+| `list_exhibition_brackets`, `get_exhibition_bracket` | cualquiera; el token es opcional |
+| `record_score`, `mark_absence`, `clear_absence` | `CONTROL_TABLE` o `ADMIN` |
+| `create_poomsae_score_correction`, `list_poomsae_score_corrections` | `ADMIN` |
+| `get_poomsae_ranking` | cualquiera; el token es opcional |
+| `list_awards`, `mark_award_delivered`, `unmark_award_delivered` | `AWARDS` o `ADMIN` |
+| `get_scoresheet` | `CONTROL_TABLE`, `AWARDS` o `ADMIN` |
 | `list_registrations`, `record_weigh_in`, `clear_weigh_in`, `allow_second_weigh_in`, `disqualify_for_weight` | `WEIGH_IN` o `ADMIN` |
 
 | Caso | Situación | Resultado |
@@ -79,7 +91,7 @@ Todo 401 lleva la cabecera `WWW-Authenticate: Bearer`.
 
 ## Torneos en preparación
 
-Un torneo con `status` `DRAFT` responde como si no existiera a quien no es `ADMIN`. Las operaciones de inscripción y pesaje son la excepción: el pesaje ve sus inscripciones y, si intenta pesar, recibe el 409 de `rules/weigh_in.md`.
+Un torneo con `status` `DRAFT` responde como si no existiera a quien no es `ADMIN`. Las operaciones de inscripción y pesaje son la excepción: el pesaje ve sus inscripciones y, si intenta pesar, recibe el 409 de `rules/weigh_in.md`. Las de `rules/awards.md` y las que guardan en `rules/poomsae.md` también responden su 409.
 
 | Caso | Situación | Resultado |
 |---|---|---|

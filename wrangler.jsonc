@@ -1,14 +1,14 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "taekwondo-torneos",
-  "main": "src/index.ts",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-12-16",
   "compatibility_flags": ["global_fetch_strictly_public"],
   "observability": { "enabled": true, "redact_query_string": true },
   "rules": [{ "type": "Text", "globs": ["**/*.sql"] }],
-  "durable_objects": { "bindings": [{ "name": "DATABASE", "class_name": "Database" }] },
+  "durable_objects": { "bindings": [{ "name": "DATABASE", "class_name": "Database" }], "code_update_strategy": { "mode": "immediate" } },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Database"] }],
-  "vars": { "ADMIN_USERNAME": "admin" },
+  "vars": { "ADMIN_USERNAME": "admin", "VERSION": "local" },
   "secrets": { "required": ["SECRET_KEY", "ADMIN_PASSWORD"] },
   "ratelimits": [{ "name": "LOGIN_LIMIT", "namespace_id": "1101", "simple": { "limit": 30, "period": 60 } }]
 }
