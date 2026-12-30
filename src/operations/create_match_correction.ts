@@ -1,14 +1,14 @@
 import { requireRole } from "../access";
 import type { Operation } from "../api";
-import { findMatch, findRoundWinner, replaceWinnerInNextMatch, resultByForfeit, resultByPoints, saveResult, saveRound } from "../match_progress";
+import { findMatch, findRoundWinner, replaceWinnerInNextMatch, resultByForfeit, resultByPoints, saveResult, saveRound, wasFought, winMethod } from "../match_progress";
 import { showMatches } from "../match_view";
 import { Problem } from "../problems";
 import { storedMinutesAfter, storedNow, storedOption } from "../stored_values";
-import { integer, list, object, oneOf, optional, optionalOrNull, readBody, validate } from "../validation";
+import { integer, list, object, optional, optionalOrNull, readBody, validate } from "../validation";
 
 const FIELDS = {
   round_scores: list(object({ red_points: integer(), blue_points: integer() }), { maximum: 20 }),
-  win_method: optional(oneOf(["points", "withdrawal", "disqualification"]), "points"),
+  win_method: optional(winMethod, "points"),
   winner_id: optionalOrNull(integer(1)),
 };
 
@@ -75,7 +75,7 @@ export const create_match_correction: Operation = async (call) => {
     const result = readResult(match, { rounds, win_method, winner_id }, username);
 
     const nextMatch = next_match_id === null || result.winnerId === match.winner_id ? null : findMatch(sql, next_match_id);
-    if (nextMatch && (nextMatch.status !== "PENDING" || nextMatch.last_round_number > 0)) throw new Problem(409, "El combate siguiente ya se peleó: no se puede cambiar el ganador");
+    if (nextMatch && wasFought(nextMatch)) throw new Problem(409, "El combate siguiente ya se peleó: no se puede cambiar el ganador");
 
     saveCorrection(sql, match_id, username);
     sql.exec("DELETE FROM round_scores WHERE match_id = ?", match_id);

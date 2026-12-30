@@ -1,5 +1,6 @@
 import { Problem } from "./problems";
 import { storedNow } from "./stored_values";
+import { oneOf } from "./validation";
 
 type Place = { slot: number; next_match_id: number | null };
 type BracketMatch = Place & {
@@ -54,6 +55,10 @@ export function findMatch(sql: SqlStorage, matchId: number) {
   if (!match) throw matchNotFound();
   return match;
 }
+
+export const winMethod = oneOf(["points", "withdrawal", "disqualification"]);
+
+export const wasFought = ({ status, last_round_number }: { status: string; last_round_number: number }) => status !== "PENDING" || last_round_number > 0;
 
 type RoundPoints = { red_points: number; blue_points: number };
 
