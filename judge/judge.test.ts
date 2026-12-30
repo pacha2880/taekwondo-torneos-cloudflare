@@ -7,6 +7,7 @@ import { operations } from "../src/operations";
 import { firstDifference } from "./differences";
 import { withoutFreeTexts } from "./free_texts";
 import type { Game, Step } from "./games";
+import { type Message, WatchedStream } from "./live_messages";
 import { checkStart } from "./start";
 import { ExpectedTables } from "./tables";
 
@@ -33,14 +34,22 @@ async function send({ method, path, who, body, now, content_type }: Step) {
   return exports.default.fetch(new Request(`http://judge${path}`, { method, headers, body }));
 }
 
-async function judge(game: Game, step: Step, expected: ExpectedTables) {
+const isStreamOpening = ({ operation, response }: Step) => operation === "stream_live_board" && response.status === 200;
+const askSomethingAfterWritingDirectly = () => exports.default.fetch(new Request("http://judge/health"));
+
+async function judge(game: Game, step: Step, expected: ExpectedTables, stream: WatchedStream) {
   const areaColumn = expected.columns.categories!.indexOf("area_id");
   const areaBefore = new Map([...expected.rows.get("categories")!.values()].filter((row) => row[1] === game.tournament_id).map((row) => [row[0] as number, row[areaColumn] as number | null]));
   await inStorage(({ sql }) => expected.skipIdsUsedOffRecord(sql, step.changes ?? {}));
   const response = await send(step);
-  const text = await response.text();
+  const opensStream = isStreamOpening(step) && response.ok;
+  const text = opensStream ? "" : await response.text();
   if (response.status !== step.response.status) throw new Error(`se esperaba ${step.response.status} ${JSON.stringify(step.response.body).slice(0, 300)} y llegó ${response.status} ${text.slice(0, 300)}`);
-  const difference = firstDifference(withoutFreeTexts(step.response.body), withoutFreeTexts(await withReadableToken(readBody(response.status, text), step.now)));
+  if (opensStream) {
+    stream.open(response);
+    await stream.check(step.response.body as Message[]);
+  }
+  const difference = opensStream ? null : firstDifference(withoutFreeTexts(step.response.body), withoutFreeTexts(await withReadableToken(readBody(response.status, text), step.now)));
   if (difference) throw new Error(difference);
   if (response.status === 401 && response.headers.get("WWW-Authenticate") !== "Bearer") throw new Error("un 401 lleva la cabecera WWW-Authenticate: Bearer");
   expected.apply(step.changes ?? {});
@@ -63,26 +72,31 @@ async function play(name: string) {
     storage.sql.exec("DELETE FROM sqlite_sequence");
     expected.overwrite(storage);
   });
+  const stream = new WatchedStream();
   for (const [position, step] of game.steps.entries()) {
     vi.setSystemTime(new Date(step.now));
+    if (isStreamOpening(step)) await stream.stop();
     if (step.before) {
       expected.apply(step.before);
       await inStorage((storage) => storage.transactionSync(() => expected.write(storage.sql, step.before!)));
     }
     if (!requested.includes(step.operation)) {
-      if (!step.changes) continue;
-      expected.apply(step.changes);
-      await inStorage((storage) => storage.transactionSync(() => expected.write(storage.sql, step.changes!)));
-      continue;
+      if (step.changes) {
+        expected.apply(step.changes);
+        await inStorage((storage) => storage.transactionSync(() => expected.write(storage.sql, step.changes!)));
+      }
+      if (step.events) await askSomethingAfterWritingDirectly();
     }
     try {
-      await judge(game, step, expected);
+      if (requested.includes(step.operation)) await judge(game, step, expected, stream);
+      if (step.events) await stream.check(step.events);
     } catch (error) {
       const request = `${step.method} ${step.path} ${step.body ?? ""} (${step.who ?? "sin token"})`;
       throw new Error(`partida ${name}, paso ${position}, ${step.operation}\n  pedido: ${request}\n  ${(error as Error).message}`);
     }
-    judged.set(step.operation, (judged.get(step.operation) ?? 0) + 1);
+    if (requested.includes(step.operation)) judged.set(step.operation, (judged.get(step.operation) ?? 0) + 1);
   }
+  await stream.stop();
   played++;
   for (const operation of toJudge) gamesWith.set(operation, (gamesWith.get(operation) ?? 0) + 1);
 }

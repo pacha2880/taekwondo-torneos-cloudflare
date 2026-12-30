@@ -1,3 +1,5 @@
+import type { LiveMessage } from "../cases/scene";
+
 export type Row = SqlStorageValue[];
 export type TableChanges = { saved?: Record<string, Row[]>; deleted?: Record<string, (number | Row)[]> };
 export type Step = {
@@ -11,6 +13,7 @@ export type Step = {
   before?: TableChanges;
   changes?: TableChanges;
   response: { status: number; body: unknown };
+  events?: LiveMessage[];
 };
 export type Game = {
   seed: number;

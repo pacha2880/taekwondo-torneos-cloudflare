@@ -1,4 +1,7 @@
 import type { LiveMessage } from "../cases/scene";
+import { firstDifference } from "./differences";
+
+export type Message = LiveMessage | string;
 
 const LONGEST_WAIT_MILLISECONDS = 3000;
 const TIME_FOR_ONE_MESSAGE_TOO_MANY_MILLISECONDS = 10;
@@ -6,7 +9,7 @@ const EVENT = /^event: (\w+)\ndata: (.*)$/;
 
 const [realSetTimeout, realClearTimeout] = [setTimeout, clearTimeout];
 
-function readBlock(block: string): LiveMessage | string {
+function readBlock(block: string): Message {
   const [, event, data] = EVENT.exec(block) ?? [];
   return event && data ? ({ event, data: JSON.parse(data) } as LiveMessage) : block;
 }
@@ -64,4 +67,25 @@ export class LiveMessages {
   waitUntilClosed = () => this.#waitFor(() => this.isClosed, LONGEST_WAIT_MILLISECONDS);
 
   stop = () => this.#reader.cancel();
+}
+
+export class WatchedStream {
+  #messages: LiveMessages | null = null;
+
+  open(response: Response) {
+    this.#messages = new LiveMessages(response);
+  }
+
+  async check(expected: Message[]) {
+    if (!this.#messages) return;
+    const difference = firstDifference(expected, await this.#messages.take(expected.length), "lo que llega por el stream abierto");
+    if (difference) throw new Error(difference);
+  }
+
+  async stop() {
+    const extra = await this.#messages?.takeAll(0);
+    await this.#messages?.stop();
+    this.#messages = null;
+    if (extra?.length) throw new Error(`por el stream abierto llegó de más: ${JSON.stringify(extra).slice(0, 300)}`);
+  }
 }
