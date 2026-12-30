@@ -12,6 +12,7 @@ const IPV6_GROUPS = 8;
 const IPV6_GROUPS_OF_ONE_CONNECTION = 4;
 const URL_ENCODED_CONTENT = /^application\/x-www-form-urlencoded\s*(;|$)/i;
 const MULTIPART_CONTENT = /^multipart\/form-data\s*(;|$)/i;
+const BOUNDARY = /;\s*boundary=/i;
 
 const splitGroups = (part: string) => (part === "" ? [] : part.split(":"));
 
@@ -36,7 +37,7 @@ async function readForm(http: Context): Promise<FormData | URLSearchParams> {
   if (URL_ENCODED_CONTENT.test(contentType)) return new URLSearchParams(await http.req.text());
   if (!MULTIPART_CONTENT.test(contentType)) return new URLSearchParams();
   const body = await http.req.arrayBuffer();
-  if (!body.byteLength) return new URLSearchParams();
+  if (!body.byteLength && BOUNDARY.test(contentType)) return new URLSearchParams();
   try {
     return await new Response(body, { headers: { "Content-Type": contentType } }).formData();
   } catch (error) {

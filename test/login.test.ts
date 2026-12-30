@@ -53,8 +53,9 @@ test.each([
   ["vacío", "", 422, [missing("username"), missing("password")]],
   ["sin ningún campo", "--Limite--\r\n", 422, [missing("username"), missing("password")]],
   ["que no es un formulario", "a", 400, "No se pudo leer el formulario"],
-])("un multipart %s", async (_, body, status, detail) => {
-  expect(await answerTo(loginWithBody(body, "multipart/form-data; boundary=Limite"))).toEqual({ status, body: { detail } });
+  ["vacío que no dice su boundary", "", 400, "No se pudo leer el formulario", "multipart/form-data"],
+])("un multipart %s", async (_, body, status, detail, contentType = "multipart/form-data; boundary=Limite") => {
+  expect(await answerTo(loginWithBody(body, contentType))).toEqual({ status, body: { detail } });
 });
 
 test("una contraseña guardada se reconoce, y otra no", () => {
