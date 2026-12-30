@@ -299,6 +299,8 @@ const replacing: Case[] = [
   rejected("replace-72", sent(undefined, [loose({ id: 100, from_age: 11 })]), "Estos ids de divisiones de edad no son de este torneo: 100", small()),
   rejected("replace-73", sent(undefined, [loose({ from_age: 11 }), loose({ id: null, name: "Mayores", from_age: 11 })]), FIRST_AGE, small()),
   rejected("replace-74", sent(undefined, [cadete({ weight_limits: { male: [40, 35], female: [] } }), loose({ id: null, name: "Mayores" })]), "La división «Mayores» tiene que empezar en una edad mayor que «Cadete»", small()),
+  rejected("replace-75", three({ id: 0 }), "Estos ids de grupos de grado no son de este torneo: 0"),
+  rejected("replace-76", sent(undefined, [loose({ id: -1 })]), "Estos ids de divisiones de edad no son de este torneo: -1", small()),
 ];
 
 export const structure = [...seeing, ...replacing];

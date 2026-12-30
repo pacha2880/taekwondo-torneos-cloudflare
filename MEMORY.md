@@ -7,7 +7,7 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 ## Cómo quiere trabajar Pacha
 
 - Que Claude resuelva solo. No se le pide un clic, un comando ni una etiqueta que la sesión pueda hacer (2026-12-29).
-- Un PR terminado y comprobado se une sin preguntarle, aquí y en `dev` de la API anterior. Desde el grupo 2, las reglas nuevas tampoco esperan: el PR lista en «Decidido sin Pacha» lo que se eligió y por qué, y con una duda seria queda en borrador. En `main` de la API anterior no se une: es publicar (2026-12-30).
+- Un PR terminado y comprobado se une sin preguntarle, aquí y en `dev` de la API anterior. Las reglas nuevas de un grupo sí esperan su sí. En `main` de la API anterior no se une: es publicar (2026-12-30).
 - Que baste con «haz la siguiente tarea» o «avanza en el proyecto». Lo que haga falta para eso vive en el repo, no en el chat ni en la memoria de una computadora (2026-12-29).
 - Respuestas cortas y en español, con lo que ya funciona y lo que sigue.
 
@@ -24,6 +24,7 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 | 2026-12-30 | Dos rutinas en la nube, «Taekwondo: siguiente tarea», hacen una tarea de operación por hora cada una: la cuenta de Claude 2881 al minuto 7 y la 2883 al 37. Se encienden cuando Pacha aprueba las reglas de un grupo y se une su PR; se apagan solas cuando no queda nada que puedan hacer. Se ven en https://claude.ai/code/routines, cada una en su cuenta | Pacha no quiere pedir cada tarea. Su única parte es mirar las reglas de cada grupo: si una está mal, el código y sus casos salen mal en verde. El experimento con las tareas 05 a 10 funcionó (2026-12-29) |
 | 2026-12-29 | Las contraseñas se guardan con scrypt y se calculan dentro del Durable Object, nunca en el Worker | Es lo único seguro que entra en el plan gratis; la medición está en `GROUPS.md` |
 | 2026-12-30 | Las reglas del grupo 1 se apartan de la API anterior en lo que lista `rules/team.md`, con ★ en cada caso | Pacha dijo que sí; ninguna partida pasa por ahí |
+| 2026-12-30 | Las reglas del grupo 2 se decidieron sin esperar su respuesta. Se apartan de la API anterior en lo que lista `rules/dates_and_numbers.md`, con ★ en cada caso | Pacha lo pidió así en su rutina; el PR lista cada decisión |
 
 ## Tropiezos ya resueltos
 

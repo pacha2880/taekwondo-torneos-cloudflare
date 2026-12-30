@@ -10,7 +10,11 @@ Es la primera operación que lee la consulta: `src/validation.ts` todavía no sa
 
 Quien no es `ADMIN` no puede averiguar dónde hay inscritos antes del pesaje. `list_category_registrants` usa la misma regla: déjala en un archivo compartido.
 
-**Cuida las filas leídas.** La van a pedir todos los teléfonos y un torneo tiene 242 categorías. Unir cada una con su torneo, su división, su grupo y su llave lee 785 filas por pedido. Leer aparte las divisiones, los grupos y las llaves, y juntar en JavaScript, lee unas 313.
+**Cuida las filas leídas.** La van a pedir todos los teléfonos y un torneo tiene 242 categorías. Unir cada una con su torneo, su división, su grupo y su llave lee unas 790 filas por pedido. Con lo que sigue leyó 340, con diez torneos guardados:
+
+- Los grupos y las divisiones se leen aparte y por `id`, solo los que usan esas categorías. No tienen índice por torneo: buscarlos por `tournament_id` recorre los de todos.
+- La llave se mira con `EXISTS` por `category_id`, que sí tiene índice.
+- Qué torneos están en preparación se averigua antes, una sola vez, y no categoría por categoría.
 
 ## Leer
 
@@ -28,7 +32,7 @@ Y `npm run contract -- list_categories`.
 
 - `npm run cases -- list_categories get_category` pasa.
 - `npm run judge -- list_categories get_category` pasa.
-- En `test/` está medido que con un torneo de 242 categorías y 60 llaves, `?tournament_id=1` lee 320 filas o menos. El número medido va a la sección «Ver las categorías» de `QUOTA.md`.
+- En `test/` está medido que con diez torneos guardados y uno de 242 categorías y 60 llaves, `?tournament_id=1` lee 350 filas o menos. El número medido va a la sección «Ver las categorías» de `QUOTA.md`.
 
 ## Necesita
 

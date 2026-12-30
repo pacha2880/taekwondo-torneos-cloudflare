@@ -57,7 +57,7 @@ En `json_invalid`, `loc` es `["body", posición]` e `input` es `{}`. La posició
 ## Límites
 
 - Todo entero va de -2147483648 a 2147483647.
-- Los ids del cuerpo y `round_number` van desde 1.
+- Los ids del cuerpo y `round_number` van desde 1, salvo los `id` de `rules/structure_update.md`.
 
 | Caso | Situación | Resultado |
 |---|---|---|

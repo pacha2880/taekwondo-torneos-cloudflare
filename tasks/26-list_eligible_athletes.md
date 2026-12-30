@@ -20,6 +20,7 @@ La regla de quién encaja la van a usar inscribir y pesar, así que no la escrib
 - Leer: `src/access.ts`
 - Leer: `src/stored_values.ts`
 - Leer: `src/category_structure.ts`
+- Leer: `src/operations/get_category.ts`
 
 Y `npm run contract -- list_eligible_athletes`.
 
@@ -30,4 +31,4 @@ Y `npm run contract -- list_eligible_athletes`.
 
 ## Necesita
 
-La tarea 25.
+Las tareas 22 y 25.

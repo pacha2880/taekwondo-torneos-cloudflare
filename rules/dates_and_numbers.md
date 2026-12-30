@@ -7,6 +7,7 @@ Amplía `rules/validation.md`: el orden de las comprobaciones y la forma del 422
 Los casos con ★ no coinciden con la API anterior a propósito, y las partidas grabadas no los muestran.
 
 - Una hora que en UTC cae fuera de los años 1 a 9999 daba un error 500. Ahora es un 422.
+- Un número negativo con centésimas de segundo o menos, como `-1.25`, guardaba otra hora: `23:59:58.250000` en lugar de `23:59:58.750000`. Ahora guarda la correcta, como ya hacía con el texto `"-1.25"`.
 - Un `id` o una edad de la estructura fuera de los límites de todo entero es un 422 de formato, como en el resto de la API (`replace-61` y `replace-62` de `rules/structure_update.md`).
 - El nombre de una división de peso muestra el límite entero, también desde 100000 (`replace-63`).
 
@@ -27,7 +28,9 @@ Todos los errores dicen `Tiene que ser una fecha AAAA-MM-DD`. Una fecha se puede
 | `date_type` | llega `null`, `true`, `false`, una lista o un objeto; sin `ctx` |
 | `date_from_datetime_inexact` | se entiende como instante, pero no es medianoche; sin `ctx` |
 | `date_parsing` | el año es 0 |
-| `date_from_datetime_parsing` | cualquier otra cosa que no se entiende |
+| `date_from_datetime_parsing` | no se entiende, el día no existe o el número cae fuera de los años 0 a 9999 |
+
+Si vale más de una fila, gana la primera de este orden: `date_type`, `date_from_datetime_parsing`, `date_from_datetime_inexact`, `date_parsing`.
 
 | Caso | Llega | Resultado |
 |---|---|---|
@@ -49,6 +52,10 @@ Todos los errores dicen `Tiene que ser una fecha AAAA-MM-DD`. Una fecha se puede
 | date-16 | `253402300800000`, el año 10000 | `date_from_datetime_parsing` |
 | date-17 | `"9999-12-31"` | vale |
 | date-18 | `"2023-02-29"` | `date_from_datetime_parsing` |
+| date-19 | `"0000-02-30"` | `date_from_datetime_parsing` |
+| date-20 | `"0000-01-01T10:00"` | `date_from_datetime_inexact` |
+| date-21 | `-62167219200000`, el primer día del año 0 | `date_parsing` |
+| date-22 | `-62135596800001`, el último instante del año 0 | `date_from_datetime_inexact` |
 
 ## Hora con zona
 
@@ -64,8 +71,10 @@ También vale un número, o un texto que es un número.
 |---|---|---|
 | `datetime_type` | `Tiene que ser una fecha y hora ISO 8601` | llega `true`, `false`, una lista o un objeto; sin `ctx` |
 | `timezone_aware` | `Tiene que llevar zona horaria (por ejemplo Z o -04:00)` | la fecha, con hora o sin ella, está bien, pero no trae zona; sin `ctx` |
-| `datetime_parsing` | el primero | el año es 0, el número cae fuera de los años 1 a 9999 o, ★, la hora cae fuera al pasarla a UTC |
-| `datetime_from_date_parsing` | el primero | cualquier otro texto que no se entiende |
+| `datetime_parsing` | el primero | el año es 0; un número, no un texto, cae fuera de los años 0 a 9999; o, ★, la hora cae fuera de los años 1 a 9999 al pasarla a UTC |
+| `datetime_from_date_parsing` | el primero | un texto que no se entiende, un día o una hora que no existen, o un texto con un número fuera de los años 0 a 9999 |
+
+Si vale más de una fila, gana la primera de este orden: `datetime_type`, `datetime_from_date_parsing`, `timezone_aware`, `datetime_parsing`.
 
 | Caso | Llega | Resultado |
 |---|---|---|
@@ -104,6 +113,10 @@ Cuenta segundos desde 1970 en UTC. Si es mayor que 20000000000, o menor que -200
 | moment-26 | `"1e3"` | `datetime_from_date_parsing` |
 | moment-27 | `253402300800000`, el año 10000 | `datetime_parsing` |
 | moment-28 | `-62135596800001`, el año 0 | `datetime_parsing` |
+| moment-29 | `"253402300800000"`, el año 10000 en un texto | `datetime_from_date_parsing` |
+| moment-30 | `"-62135596800001"`, el año 0 en un texto | `datetime_parsing` |
+| moment-31 | `"0000-01-01"`, sin zona | `timezone_aware` |
+| moment-32 ★ | `-1.25` | vale `1969-12-31T23:59:58.750000Z` |
 
 ## Número con decimales
 

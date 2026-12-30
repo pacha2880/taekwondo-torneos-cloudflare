@@ -8,6 +8,8 @@ El administrador cambia de una vez los grupos, las divisiones y los pesos, y las
 
 Es la primera con objetos dentro de listas dentro de objetos, y la primera con números con decimales: `src/validation.ts` todavía no sabe de eso. Un error de adentro lleva su camino entero en `loc`.
 
+De `rules/validation.md` hace falta «Orden de las comprobaciones» y la tabla de «Forma del 422»; de `rules/fields.md`, las filas de listas, textos largos y listas cerradas.
+
 Con `validate_only` hace todo dentro de la transacción y después la deshace: lanza una señal propia con el resultado, y afuera la atrapa solo a ella. Así los `id` nuevos salen iguales y no queda nada guardado.
 
 Borra las categorías que sobran antes que sus grupos y divisiones, o fallan las claves foráneas.

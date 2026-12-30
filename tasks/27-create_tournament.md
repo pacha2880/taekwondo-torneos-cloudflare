@@ -8,7 +8,7 @@ El administrador crea un torneo, que nace con dos áreas, la estructura inicial 
 
 - Crear: `src/dates.ts`. Leer una fecha. `update_tournament` le va a sumar la hora con zona.
 
-Crear las categorías que faltan, borrar las que sobran y actualizar las demás es lo mismo que hace `update_category_structure`. Escribe esa parte en `src/category_structure.ts`, a partir de los grupos, las divisiones y los límites guardados.
+Qué categorías corresponden a una estructura, y guardar los límites, lo va a usar también `update_category_structure`: escríbelo en `src/category_structure.ts`, a partir de los grupos, las divisiones y los límites guardados. Aquí solo se crean; borrar y actualizar llega con la 29.
 
 Tres cosas que no se ven en los casos:
 

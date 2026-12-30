@@ -42,11 +42,11 @@ El torneo medido tiene 40 llaves de 2, 3, 5, 8 y 12 inscritos (240 personas), 30
 
 ## Ver las categorías
 
-`list_categories` todavía no está en la tabla: se escribe en la tarea 23. En el ensayo del grupo 2 (2026-12-30), con un torneo de 242 categorías y 60 llaves, leyó 785 filas por pedido uniendo las tablas y 313 leyéndolas aparte; la tarea pide 320 o menos.
+`list_categories` todavía no está en la tabla: se escribe en la tarea 23. En el ensayo del grupo 2 (2026-12-30), con diez torneos guardados y uno de 242 categorías y 60 llaves, leyó 340 filas por pedido; uniendo todas las tablas eran unas 790. La tarea pide 350 o menos.
 
-- Cada 1.000 pedidos de 313 filas suman 6,3 % al cupo. Desde el 39,3 % de hoy, el 50 % se pasa con unos 1.700 pedidos en un día: menos de tres por cada uno de los 600 teléfonos.
+- Cada 1.000 pedidos de 340 filas suman 6,8 % al cupo. Desde el 39,3 % de hoy, el 50 % se pasa con unos 1.570 pedidos en un día: menos de tres por cada uno de los 600 teléfonos.
 - Cuántas veces la pide cada teléfono depende de la aplicación, y no se supuso ningún número. Si son más, hay que guardarla ya calculada, como los podios.
-- Las demás del grupo pesan poco: un torneo lee 1 fila; una categoría, 7; sus inscritos, 23 con 5 personas; la estructura, 145. Crear un torneo escribe 631 y cambiar su estructura, unas 190.
+- Las demás del grupo pesan poco: un torneo lee 1 fila; una categoría, 7; sus inscritos, 23 con 5 personas; la estructura, 145, y unas 75 más por cada otro torneo guardado, porque sus tablas no tienen índice por torneo. Crear un torneo escribe 631 y cambiar su estructura, unas 190.
 
 ## Cómo se bajó
 

@@ -8,7 +8,7 @@ Llegan `grade_groups` y `age_divisions`, los dos obligatorios, en orden. Un camp
 
 | Campo | Qué acepta |
 |---|---|
-| `grade_groups[].id` | entero, opcional o `null`: el de un grupo que ya existe |
+| `grade_groups[].id` | entero, opcional o `null`: el de un grupo que ya existe. El 0 y los negativos no son un error de formato: los mira la comprobación 5 |
 | `grade_groups[].name` | texto de hasta 60 caracteres, contados como llega; puede venir vacío: lo mira una regla |
 | `grade_groups[].from_grade` | uno de los once grados |
 | `grade_groups[].poomsae_min_gold`, `poomsae_min_silver`, `poomsae_min_bronze` | puntaje, opcional o `null` |
@@ -26,7 +26,7 @@ En este orden. El primero que falla responde y no se guarda nada. Donde dice «N
 
 1. 404 `Torneo no encontrado`.
 2. No está en `DRAFT`: 409 `La estructura de categorías solo se cambia con el torneo en preparación`.
-3. Los demás son 422 con un texto:
+3. Los demás son 422 con un texto. En la tabla de casos, «la 5» es la de orden 5:
 
 | Orden | Qué falla | `detail` |
 |---:|---|---|
@@ -137,3 +137,5 @@ Con `validate_only` hace lo mismo y responde lo mismo, pero no guarda nada. Los 
 | replace-72 | Fallan la 15 y la 16 | la 15 |
 | replace-73 | Fallan la 16 y la 17 | la 16 |
 | replace-74 | Fallan la 17 y la 18 | la 17 |
+| replace-75 | Un `id` de grupo 0 | la 5 |
+| replace-76 | Un `id` de división -1 | la 15 |

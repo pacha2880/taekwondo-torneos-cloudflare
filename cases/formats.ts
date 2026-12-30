@@ -31,6 +31,10 @@ const dates: Case[] = [
   badDate("date-16", 253402300800000, "date_from_datetime_parsing"),
   readDate("date-17", "9999-12-31", "9999-12-31"),
   badDate("date-18", "2023-02-29", "date_from_datetime_parsing"),
+  badDate("date-19", "0000-02-30", "date_from_datetime_parsing"),
+  badDate("date-20", "0000-01-01T10:00", "date_from_datetime_inexact"),
+  badDate("date-21", -62167219200000, "date_parsing"),
+  badDate("date-22", -62135596800001, "date_from_datetime_inexact"),
 ];
 
 const stored = (shown: string) => (shown.includes(".") ? shown : shown.replace("Z", ".000000Z")).replace("T", " ").replace("Z", "");
@@ -68,6 +72,10 @@ const moments: Case[] = [
   badMoment("moment-26", "1e3", "datetime_from_date_parsing"),
   badMoment("moment-27", 253402300800000, "datetime_parsing"),
   badMoment("moment-28", -62135596800001, "datetime_parsing"),
+  badMoment("moment-29", "253402300800000", "datetime_from_date_parsing"),
+  badMoment("moment-30", "-62135596800001", "datetime_parsing"),
+  badMoment("moment-31", "0000-01-01", "timezone_aware", NO_ZONE),
+  readMoment("moment-32", -1.25, "1969-12-31T23:59:58.750000Z"),
 ];
 
 const group = (minimums: object = {}) => ({ id: 1, name: "Única", from_grade: "kup_10", ...minimums });
