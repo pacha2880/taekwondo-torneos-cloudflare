@@ -79,6 +79,7 @@ import { start_tournament } from "./start_tournament";
 import { stream_live_board } from "./stream_live_board";
 import { undo_forfeit } from "./undo_forfeit";
 import { undo_match_call } from "./undo_match_call";
+import { unlink_athlete_from_account } from "./unlink_athlete_from_account";
 import { unmark_award_delivered } from "./unmark_award_delivered";
 import { update_account } from "./update_account";
 import { update_area } from "./update_area";
@@ -171,6 +172,7 @@ export const operations: Record<string, Operation | undefined> = {
   stream_live_board,
   undo_forfeit,
   undo_match_call,
+  unlink_athlete_from_account,
   unmark_award_delivered,
   update_account,
   update_area,
