@@ -7,9 +7,13 @@ import { readBody, text, validate } from "../validation";
 
 const newUsername = text({ minimum: 1, maximum: 60, trimmed: true });
 
+const FINAL_SIGMA = "ς";
+
+const withoutUppercase = (username: string) => username.toLowerCase().replaceAll(FINAL_SIGMA, "σ");
+
 function isUsernameTaken(sql: SqlStorage, username: string, administrator: string) {
   const teamUsers = sql.exec<{ username: string }>("SELECT username FROM team_users").toArray();
-  return [administrator, ...teamUsers.map((user) => user.username)].some((existing) => existing.toLowerCase() === username.toLowerCase());
+  return [administrator, ...teamUsers.map((user) => user.username)].some((existing) => withoutUppercase(existing) === withoutUppercase(username));
 }
 
 export const create_team_user: Operation = async (call) => {
