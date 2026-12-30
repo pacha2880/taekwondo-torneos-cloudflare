@@ -16,13 +16,15 @@ const BOUNDARY = /;\s*boundary=/i;
 
 const splitGroups = (part: string) => (part === "" ? [] : part.split(":"));
 
+const withoutLeadingZeros = (group: string) => group.toLowerCase().replace(/^0+(?=.)/, "");
+
 function connectionOf(address: string) {
   if (!address.includes(":")) return address;
   const [start = "", end = ""] = address.split("::");
   const first = splitGroups(start);
   const last = splitGroups(end);
   const omitted = Array<string>(IPV6_GROUPS - first.length - last.length).fill("0");
-  return [...first, ...omitted, ...last].slice(0, IPV6_GROUPS_OF_ONE_CONNECTION).join(":");
+  return [...first, ...omitted, ...last].slice(0, IPV6_GROUPS_OF_ONE_CONNECTION).map(withoutLeadingZeros).join(":");
 }
 
 async function countAttempt({ http, env }: Call) {
