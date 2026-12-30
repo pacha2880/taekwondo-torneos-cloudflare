@@ -204,7 +204,7 @@ Antes, `list_tournament_podiums` y `get_tournament_ranking` recorrían el torneo
 
 ## Qué no dice este resultado
 
-- Faltan 84 operaciones. Las que se usan el día del torneo, como pesaje, colas y poomsae, suman a estos números. La pantalla en vivo está medida en su sección.
+- La tabla del comienzo tiene solo las siete primeras operaciones. Las demás están medidas en sus secciones, y el día entero, sumado, en `CONTRACT.md`.
 - No se mide el tiempo de procesador por pedido.
 - Todo salió de la prueba local, con el mismo motor que usa Cloudflare; no se comparó con el panel de la cuenta.
 
