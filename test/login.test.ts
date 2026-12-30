@@ -63,6 +63,16 @@ test("un formulario que empieza con ? no trae username, sino otro campo", async 
   expect(await answerTo(loginWithBody(body, "application/x-www-form-urlencoded"))).toEqual({ status: 422, body: { detail: [missing("username")] } });
 });
 
+test("un formulario que empieza con la marca de UTF-8 no trae username, sino otro campo", async () => {
+  const body = `\ufeffusername=table&password=${encodeURIComponent(passwordOf("table"))}`;
+  expect(await answerTo(loginWithBody(body, "application/x-www-form-urlencoded"))).toEqual({ status: 422, body: { detail: [missing("username")] } });
+});
+
+test.each(["\ufeff", encodeURIComponent("\ufeff")])("la marca de UTF-8 delante de un valor del formulario es una letra más: %j", async (mark) => {
+  const body = `username=table&password=${mark}${encodeURIComponent(passwordOf("table"))}`;
+  expect(await answerTo(loginWithBody(body, "application/x-www-form-urlencoded"))).toMatchObject({ status: 401 });
+});
+
 test("un ? dentro de un valor del formulario es una letra más", async () => {
   expect(await answerTo(loginWithBody("username=?table&password=?", "application/x-www-form-urlencoded"))).toMatchObject({ status: 401 });
 });
