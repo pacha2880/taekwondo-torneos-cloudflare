@@ -73,6 +73,7 @@ Responde 201 con sus datos y tres listas: `similar_athlete_ids`, `moved_registra
 | newathlete-28 | Llegan `id` y `account_id` | 201: se ignoran y nace sin cuenta |
 | newathlete-29 | La mesa | 403 `No tienes permiso para esta acción` |
 | newathlete-30 | Sin token | 401 `No autenticado: falta el token de acceso` |
+| newathlete-40 | El pesaje | 403, el mismo texto que la mesa |
 | newathlete-31 | Un usuario del equipo con rol `ADMIN` | 201 |
 | newathlete-32 ★ | Un nombre con medio emoji, `"\ud800"` | 422 `string_type` |
 | newathlete-33 ★ | Un CI con medio emoji | 422 `string_type`, no `value_error` |

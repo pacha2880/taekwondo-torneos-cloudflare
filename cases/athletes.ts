@@ -71,6 +71,7 @@ const creating: Case[] = [
   { id: "newathlete-29", scene: existing(), request: createAthlete(SENT, "table"), status: 403, body: FORBIDDEN },
   { id: "newathlete-30", scene: existing(), request: createAthlete(SENT, null), status: 401, body: MISSING_TOKEN },
   { id: "newathlete-31", scene: existing(), request: createAthlete(SENT, "chief"), status: 201, body: SHOWN },
+  { id: "newathlete-40", scene: { ...existing(), ...weigherOnly }, request: createAthlete(SENT, "weigher"), status: 403, body: FORBIDDEN },
   rejected("newathlete-32", { name: HALF_EMOJI }, notText("name", HALF_EMOJI)),
   rejected("newathlete-33", { ci: HALF_EMOJI }, notText("ci", HALF_EMOJI)),
   { id: "newathlete-34", scene: existing(), request: createAthlete("{", null), status: 422, body: BROKEN_JSON },
@@ -107,7 +108,7 @@ const people = scene({
 });
 const search = (id: string, query: string, ...found: number[]): Case => ({ id, scene: people, request: listAthletes(query), status: 200, body: ids(...found) });
 const hidden = (id: string, request: Request, from = secretScene): Case => ({ id, scene: from, request, status: request.who === null ? 401 : 403, body: request.who === null ? MISSING_TOKEN : FORBIDDEN, absent: PRIVATE });
-const weigherScene = { ...secretScene, ...weigherOnly };
+export const weigherScene = { ...secretScene, ...weigherOnly };
 
 const listing: Case[] = [
   { id: "athletes-01", scene: scene({ ...FAMILY, athletes: [{ ...athlete(3, 2, "ana Mamani") }, secret, { ...athlete(2, 3, "Zoe") }] }), request: listAthletes(), status: 200, body: [SECRET_SHOWN, { id: 2, club: { id: 3, name: "aguila" } }, { id: 3, ci: null, height_cm: null, account_id: null, club: { id: 2, name: "Águila" } }] },
