@@ -161,18 +161,22 @@ const writing: Case[] = [
     [queued(1, "sent")], { after: { tournaments: { 1: { closing_emails_queued_at: "2026-11-15 14:01:00.000000" }, 2: { closing_emails_queued_at: NOW_STORED } } } },
   ),
   seen("closing-56", onlyOne({ accounts: [account(1, { name: "" })] }), [now([to(addressOf(1), familyText("Hola,", line("Atleta 1"))), to(ORGANIZER, copyText(`Sin nombre <${addressOf(1)}>\n${line("Atleta 1")}`))], { settings: {} })], [queued(1, "sent"), COPY]),
+  seen(
+    "closing-57", onlyOne({ tournaments: [cup(1, "REGISTRATION_OPEN"), cup(2, "REGISTRATION_OPEN")], categories: [category(1), category(2, { tournament_id: 2 })], registrations: [registration(1), registration(2, { athlete_id: 1, category_id: 2 })] }),
+    [now([], { settings: { ORGANIZER_EMAIL: `${"o".repeat(250)}@torneo.example` }, alerts: [NOT_WRITTEN], nextWake: A_MINUTE_LATER })], [], { after: { tournaments: { 1: { closing_emails_queued_at: null }, 2: { closing_emails_queued_at: null } } } },
+  ),
   seen("closing-27", onlyOne(), [now([], { settings: { ...NO_COPY, ...NO_KEY_SET } }), { at: A_MINUTE_LATER, settings: NO_COPY, sends: [] }], [queued(1, "held")]),
 ];
 
 const pending = (count: number, values: Row = {}) => outbox(numbered(count, (id) => email(id, "PENDING", values)));
 const failure = (status: number, message?: string) => ({ [addressOf(1)]: { status, ...(message === undefined ? {} : { message }) } });
 const fails = (id: string, answers: Wake["answers"], last_error: string, more: object = {}, from = pending(1)) => seen(id, from, [now(toAccounts(1), { answers, nextWake: A_MINUTE_LATER })], [queued(1, "pending", { attempts: 1, last_error, sent_at: null, ...more })]);
-const cuts = (id: string, answers: Wake["answers"], last_error: string) => seen(id, pending(2), [now(toAccounts(1), { answers, nextWake: A_MINUTE_LATER })], [queued(1, "pending", { attempts: 1, last_error }), queued(2, "pending", { attempts: 0 })]);
-const holds = (id: string, status: number) => seen(id, pending(2, { attempts: 1 }), [now(toAccounts(1), { answers: failure(status, "Key not found"), alerts: [KEY_REJECTED], nextWake: A_MINUTE_LATER })], [queued(1, "held", { attempts: 1, last_error: `Brevo respondió ${status}: Key not found` }), queued(2, "pending", { attempts: 1 })]);
+const cuts = (id: string, answers: Wake["answers"], last_error: string) => seen(id, pending(2), [now(toAccounts(1), { answers, logged: [`No salió el correo de cierre 1: ${last_error.split(":")[0]}`], nextWake: A_MINUTE_LATER })], [queued(1, "pending", { attempts: 1, last_error }), queued(2, "pending", { attempts: 0 })]);
+const holds = (id: string, status: number) => seen(id, pending(2, { attempts: 1 }), [now(toAccounts(1), { answers: failure(status, "Key not found"), logged: [`No salió el correo de cierre 1: Brevo respondió ${status}`], alerts: [KEY_REJECTED], nextWake: A_MINUTE_LATER })], [queued(1, "held", { attempts: 1, last_error: `Brevo respondió ${status}: Key not found` }), queued(2, "pending", { attempts: 1 })]);
 const NOT_REACHED = "No se pudo contactar a Brevo";
 
 const sending: Case[] = [
-  seen("closing-28", pending(3), [now(toAccounts(1, 2, 3), { answers: { [addressOf(2)]: { status: 400, message: "email is not valid" } }, nextWake: A_MINUTE_LATER })], [queued(1, "sent", { sent_at: NOW_SHOWN }), queued(2, "pending", { attempts: 1, last_error: "Brevo respondió 400: email is not valid", sent_at: null }), queued(3, "sent")]),
+  seen("closing-28", pending(3), [now(toAccounts(1, 2, 3), { answers: { [addressOf(2)]: { status: 400, message: `${addressOf(2)} is not valid` } }, logged: ["No salió el correo de cierre 2: Brevo respondió 400"], nextWake: A_MINUTE_LATER })], [queued(1, "sent", { sent_at: NOW_SHOWN }), queued(2, "pending", { attempts: 1, last_error: `Brevo respondió 400: ${addressOf(2)} is not valid`, sent_at: null }), queued(3, "sent")]),
   seen("closing-29", pending(1, { attempts: 3 }), [now(toAccounts(1), { answers: failure(400, "no"), nextWake: A_MINUTE_LATER })], [queued(1, "pending", { attempts: 4 })]),
   seen("closing-30", pending(2, { attempts: 4 }), [now(toAccounts(1, 2), { answers: failure(400, "no"), alerts: [ATTEMPTS_EXHAUSTED] })], [queued(1, "failed", { attempts: 5, last_error: "Brevo respondió 400: no" }), queued(2, "sent", { attempts: 4 })]),
   seen("closing-31", pending(2, { attempts: 4 }), [now(toAccounts(1, 2), { answers: { [addressOf(1)]: { status: 400 }, [addressOf(2)]: { status: 400 } }, alerts: [ATTEMPTS_EXHAUSTED] })], [queued(1, "failed"), queued(2, "failed")]),

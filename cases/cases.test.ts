@@ -101,7 +101,7 @@ const checkNextWake = (expected: string | null | undefined, moment: string) => {
   if (expected !== undefined) expect(alarm.time === null ? null : new Date(alarm.time).toISOString(), `${moment}: cuándo despierta de nuevo`).toBe(expected);
 };
 
-async function wakeUp({ at = NOW, settings, answers, sends, alerts = [], nextWake }: Wake, emails: EmailService, privateTexts: string[]) {
+async function wakeUp({ at = NOW, settings, answers, sends, alerts = [], logged = [], nextWake }: Wake, emails: EmailService, privateTexts: string[]) {
   vi.setSystemTime(new Date(at));
   emails.configure(settings, answers);
   await alarm.ringIfDue(at);
@@ -110,9 +110,12 @@ async function wakeUp({ at = NOW, settings, answers, sends, alerts = [], nextWak
   expect(sent, `${moment}: correos que salen`).toMatchObject(sends);
   for (const [position, { sender }] of (sends as Partial<SentEmail>[]).entries()) if (sender) expect(sent[position]!.sender, `${moment}: quién envía`).toEqual(sender);
   await emails.checkAlerts((received) => expect(received, `${moment}: alertas`).toEqual(alerts));
+  expect(emails.missingInTheLog(logged), `${moment}: falta en el registro`).toEqual([]);
   expect(emails.takeProblemsAndLeaks([...privateTexts, ...sent.map(({ to }) => to[0]!.email)]), moment).toEqual([]);
   checkNextWake(nextWake, moment);
 }
+
+const namesIn = ({ accounts = [], athletes = [] }: Scene) => [...accounts, ...athletes].flatMap(({ name, email }) => [name, email]).filter((text): text is string => typeof text === "string" && text !== "");
 
 async function checkWithEmails(example: Case) {
   if (!usesEmails(example)) return checkWithTimers(example);
@@ -120,7 +123,9 @@ async function checkWithEmails(example: Case) {
   try {
     emails.configure(example.settings);
     alarm.time = example.wakes && !example.before ? ALREADY_DUE : null;
-    await checkWithTimers(example, emails);
+    const privateTexts = [...(example.privateTexts ?? []), ...namesIn(example.scene)];
+    await checkWithTimers({ ...example, privateTexts }, emails);
+    expect(emails.takeProblemsAndLeaks(privateTexts), "durante el pedido").toEqual([]);
   } finally {
     emails.stop();
   }

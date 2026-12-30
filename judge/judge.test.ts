@@ -47,6 +47,8 @@ async function judgeWake({ wake, changes = {} }: Step, expected: ExpectedTables,
   await alarm.ring();
   const difference = firstDifference(wake!.sends, emails.takeSent(), "correos que salen");
   if (difference) throw new Error(difference);
+  const [problem] = emails.takeProblemsAndLeaks([]);
+  if (problem) throw new Error(problem);
   expected.apply(changes);
   const wrongRow = await inStorage(({ sql }) => expected.firstDifference(sql));
   if (wrongRow) throw new Error(wrongRow);

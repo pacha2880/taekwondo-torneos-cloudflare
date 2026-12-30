@@ -72,8 +72,9 @@ Responde 200 con la bandeja entera, y la vuelta que los envía empieza enseguida
 La API anterior miraba cada 60 segundos. La nueva pone la alarma del Durable Object en la hora de la próxima vuelta, y ninguna si no hay nada que hacer.
 
 - **Un torneo por cerrar:** a la hora exacta de la fecha límite más próxima, entre los que no están `DRAFT` y no tienen los correos armados. Si ya pasó, ahora.
-- **Quedaron pendientes después de una vuelta:** un minuto después de que empezó. Si hoy ya salieron 300, a la medianoche UTC. Sin servicio de correos, no despiertan a nadie.
-- La alarma se vuelve a calcular después de cada vuelta y de `open_registration`, `close_registration`, `update_tournament` y `retry_outbox`. Las tres primeras no adelantan el reintento de un pendiente.
+- **Quedaron pendientes después de una vuelta, o un torneo que no se pudo armar:** un minuto después de que empezó. Si hoy ya salieron 300, a la medianoche UTC. Sin servicio de correos, no despiertan a nadie.
+- La alarma se vuelve a calcular después de cada vuelta y de `open_registration`, `close_registration`, `update_tournament` y `retry_outbox`. Que haya pendientes no hace que las tres primeras la adelanten; si la vuelta empieza antes por otro motivo, envía todos los pendientes.
+- También al despertar el objeto, si no hay ninguna puesta: así no se pierde un torneo que se abrió antes de que esto existiera. Ahí solo mira los torneos por cerrar, no los correos, porque despierta miles de veces al día. Se prueba en `test/`.
 - Pase lo que pase en una vuelta, la próxima queda puesta.
 
 | Caso | Situación | Próxima vuelta |
@@ -150,6 +151,7 @@ Festival dice `Combate`. **Privacidad:** no llevan CI, fecha de nacimiento, peso
 | closing-24 | El nombre lleva `<`, `"`, `'` y `&` | en `htmlContent` van escapados |
 | closing-25 | Alguien mira la pantalla en vivo | le llega un `snapshot` con `weigh_in` |
 | closing-26 ★ | El primero de dos torneos no se puede guardar | el segundo se arma; una alerta, y un minuto después se prueba de nuevo |
+| closing-57 ★ | Dos torneos no se pueden guardar | los dos quedan sin armar, con una sola alerta |
 | closing-27 | Se armó sin servicio de correos, y después hay | siguen `held` |
 
 ## La vuelta, segunda parte: enviar
@@ -175,6 +177,8 @@ Se espera 10 segundos como mucho y no se siguen redirecciones, porque la clave i
 | cualquier otra | suma un intento | sigue |
 
 Con el quinto intento pasa a `FAILED`, con una alerta; antes sigue `PENDING`. `last_error` es `Brevo respondió <estado>: ` y el `message` de la respuesta, con la clave cambiada por `[clave oculta]` y 300 caracteres como mucho; `sin detalle` si no trae uno de texto. Si no se pudo llegar, `No se pudo contactar a Brevo`.
+
+Cada fallo se registra como `No salió el correo de cierre <id>: Brevo respondió <estado>`, o `No se pudo contactar a Brevo`. El `message` no va: puede repetir el correo de alguien.
 
 | Caso | Situación | Resultado |
 |---|---|---|
@@ -214,4 +218,6 @@ Que se espere 10 segundos se prueba en `test/`.
 - **No se puede llegar** (closing-37): agregaba entre paréntesis el nombre de un error de Python.
 - **Una redirección** (closing-42): la daba por enviada, y el correo se perdía.
 - **Dos agotan sus intentos juntos** (closing-31): mandaba una alerta por cada uno. El servicio de alertas las junta igual, y así no gastan pedidos.
-- **No se puede guardar** (closing-26): el caso usa un `ORGANIZER_EMAIL` de más de 254 caracteres. La base de producción de la API anterior también lo rechaza; la de sus pruebas, no.
+- **Un `message` que no es un texto:** guardaba el número, o `None`.
+- **Vuelve el servicio de correos:** los pendientes salían solos al reiniciar el servidor. Ahora esperan un `retry_outbox` o la próxima vuelta; ocurre solo si se quitó la clave con correos a medio enviar.
+- **No se puede guardar** (closing-26, closing-57): el caso usa un `ORGANIZER_EMAIL` de más de 254 caracteres. La base de producción de la API anterior también lo rechaza; la de sus pruebas, no.

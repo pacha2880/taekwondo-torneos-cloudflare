@@ -84,6 +84,8 @@ export class EmailService {
     check(this.#alerts);
   }
 
+  missingInTheLog = (texts: string[]) => texts.filter((text) => !this.#logged.some((written) => written.includes(text)));
+
   takeProblemsAndLeaks(privateTexts: string[]) {
     const outside = [...this.#logged, ...this.#alerts.map((alert) => JSON.stringify(alert))];
     const leaked = [...SECRETS, ...privateTexts].filter((text) => outside.some((written) => written.includes(text)));

@@ -44,9 +44,9 @@ Salen de la vuelta de `rules/outbox.md`, siempre con `nivel` `error` y `detalle`
 |---|---|---|---|
 | closing-33, closing-34 | Brevo rechaza la clave | `Brevo rechazó la clave: un correo de cierre quedó retenido` | `clave rechazada@closing_emails` |
 | closing-30, closing-31, closing-38 | Un correo agota sus intentos | `Un correo de cierre agotó sus intentos: un administrador puede reintentarlo` | `intentos agotados@closing_emails` |
-| closing-26 | No se pudieron armar los de un torneo, o falla la vuelta | `Error en los correos de cierre: <tipo de error>` | `<tipo de error>@closing_emails` |
+| closing-26, closing-57 | No se pudieron armar los de un torneo, o falla la vuelta | `Error en los correos de cierre: <tipo de error>` | `<tipo de error>@closing_emails` |
 
-Sin alertas configuradas, la vuelta hace lo mismo (closing-51).
+Los textos son nuevos: la API anterior mandaba el del registro, con la línea del código. Sin alertas configuradas, la vuelta hace lo mismo (closing-51).
 
 ## La alerta de prueba: `send_test_alert`
 
