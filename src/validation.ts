@@ -64,6 +64,17 @@ export const text =
     return value;
   };
 
+const YES = ["1", "true", "t", "yes", "y", "on"];
+const NO = ["0", "false", "f", "no", "n", "off"];
+
+export function yesOrNo(input: unknown) {
+  if (typeof input === "boolean") return input;
+  if (typeof input !== "string" && !Number.isInteger(input)) return new Refusal("bool_type", "Tiene que ser true o false");
+  const answer = String(input).toLowerCase();
+  if (YES.includes(answer)) return true;
+  return NO.includes(answer) ? false : new Refusal("bool_parsing", "Tiene que ser true o false");
+}
+
 export const filledList =
   <Item>(item: (input: unknown) => Item | Refusal, maximum: number) =>
   (input: unknown) => {
@@ -83,6 +94,8 @@ export const filledList =
 
 export const optional = <Value>(field: (input: unknown) => Value | Refusal, valueIfMissing: Value) => Object.assign((input: unknown) => field(input), { valueIfMissing });
 
+export const unchangedIfNull = <Value>(field: (input: unknown) => Value) => optional((input) => (input === null ? undefined : field(input)), undefined);
+
 export async function readBody(http: Context): Promise<unknown> {
   const text = await http.req.text();
   if (text === "") return null;
@@ -95,7 +108,7 @@ export async function readBody(http: Context): Promise<unknown> {
   }
 }
 
-export function validate<Path extends Fields, Body extends Fields = {}>(http: Context, path: Path, body?: { sent: unknown; fields: Body }) {
+export function validate<Path extends Fields, Body extends Fields = {}>(http: Context, path: Path, body?: { sent: unknown; fields: Body; rejectsOthers?: boolean }) {
   const problems: FieldProblem[] = [];
   const values: Record<string, unknown> = {};
 
@@ -106,7 +119,7 @@ export function validate<Path extends Fields, Body extends Fields = {}>(http: Co
     else values[name] = value;
   };
 
-  const checkBody = (sent: unknown, fields: Body) => {
+  const checkBody = (sent: unknown, fields: Body, rejectsOthers: boolean) => {
     if (sent === null) return problems.push({ type: "missing", loc: ["body"], msg: "Falta el cuerpo de la petición", input: null });
     if (typeof sent !== "object" || Array.isArray(sent)) return problems.push({ type: "model_attributes_type", loc: ["body"], msg: "Tiene que ser un objeto JSON", input: sent });
     const received = new Map(Object.entries(sent));
@@ -114,10 +127,12 @@ export function validate<Path extends Fields, Body extends Fields = {}>(http: Co
       if (received.has(name)) check("body", name, field, received.get(name));
       else if ("valueIfMissing" in field) values[name] = field.valueIfMissing;
       else problems.push({ ...MISSING_FIELD, loc: ["body", name], input: sent });
+    if (!rejectsOthers) return;
+    for (const [name, input] of received) if (!Object.hasOwn(fields, name)) problems.push({ type: "extra_forbidden", loc: ["body", name], msg: "Este campo no existe", input });
   };
 
   for (const [name, field] of Object.entries(path)) check("path", name, field, http.req.param(name));
-  if (body) checkBody(body.sent, body.fields);
+  if (body) checkBody(body.sent, body.fields, body.rejectsOthers ?? false);
   if (problems.length) throw new Problem(422, problems);
   return values as Values<Path> & Values<Body>;
 }
