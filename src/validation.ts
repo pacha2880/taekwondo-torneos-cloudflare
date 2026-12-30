@@ -34,11 +34,11 @@ function readWholeNumber(input: unknown) {
 }
 
 export const integer =
-  (minimum = LEAST_INTEGER) =>
+  (minimum = LEAST_INTEGER, maximum = GREATEST_INTEGER) =>
   (input: unknown) => {
     const number = readWholeNumber(input);
     if (number instanceof Refusal) return number;
-    if (number > GREATEST_INTEGER) return new Refusal("less_than_equal", `Tiene que ser ${GREATEST_INTEGER} o menos`, { le: GREATEST_INTEGER });
+    if (number > maximum) return new Refusal("less_than_equal", `Tiene que ser ${maximum} o menos`, { le: maximum });
     if (number < minimum) return new Refusal("greater_than_equal", `Tiene que ser ${minimum} o más`, { ge: minimum });
     return number;
   };
@@ -95,6 +95,8 @@ export const filledList =
 export const optional = <Value>(field: (input: unknown) => Value | Refusal, valueIfMissing: Value) => Object.assign((input: unknown) => field(input), { valueIfMissing });
 
 export const unchangedIfNull = <Value>(field: (input: unknown) => Value) => optional((input) => (input === null ? undefined : field(input)), undefined);
+
+export const optionalOrNull = <Value>(field: (input: unknown) => Value) => optional((input) => (input === null ? null : field(input)), undefined);
 
 export async function readBody(http: Context): Promise<unknown> {
   const text = await http.req.text();

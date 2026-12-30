@@ -1,10 +1,11 @@
 import { canSeeTournament, type Requester } from "./access";
 import { Problem } from "./problems";
 import { shownOption, shownTime, storedNow } from "./stored_values";
+import { text } from "./validation";
 
 const tournamentNotFound = () => new Problem(404, "Torneo no encontrado");
 
-export type StoredTournament = { status: string; registration_deadline: string | null; matches_start_at: string | null };
+export type StoredTournament = { date: string; status: string; registration_deadline: string | null; matches_start_at: string | null };
 
 export const TOURNAMENT_COLUMNS = `id, name, date, location, status, registration_deadline, matches_start_at, match_duration_minutes, correction_window_minutes,
   points_gold, points_silver, points_bronze, points_without_fight, points_festival`;
@@ -37,3 +38,5 @@ export function findVisibleTournament(sql: SqlStorage, tournamentId: number, req
 
 export const saveTournamentStatus = (sql: SqlStorage, tournamentId: number, status: string) =>
   sql.exec<StoredTournament>(`UPDATE tournaments SET status = ? WHERE id = ? RETURNING ${TOURNAMENT_COLUMNS}`, status, tournamentId).one();
+
+export const newNameOrLocation = text({ minimum: 1, maximum: 150, trimmed: true });
