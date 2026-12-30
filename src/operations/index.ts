@@ -19,6 +19,7 @@ import { delete_area } from "./delete_area";
 import { delete_exhibition_bracket } from "./delete_exhibition_bracket";
 import { delete_registration } from "./delete_registration";
 import { disqualify_for_weight } from "./disqualify_for_weight";
+import { finish_tournament } from "./finish_tournament";
 import { forfeit_match } from "./forfeit_match";
 import { get_area_queue } from "./get_area_queue";
 import { get_athlete } from "./get_athlete";
@@ -98,6 +99,7 @@ export const operations: Record<string, Operation | undefined> = {
   delete_exhibition_bracket,
   delete_registration,
   disqualify_for_weight,
+  finish_tournament,
   forfeit_match,
   get_area_queue,
   get_athlete,
