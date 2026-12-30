@@ -78,7 +78,7 @@ Todo 401 lleva la cabecera `WWW-Authenticate: Bearer`.
 
 ## Torneos en preparación
 
-Un torneo con `status` `DRAFT` responde como si no existiera a quien no es `ADMIN`.
+Un torneo con `status` `DRAFT` responde como si no existiera a quien no es `ADMIN`. Las operaciones de inscripción y pesaje son la excepción: el pesaje ve sus inscripciones y, si intenta pesar, recibe el 409 de `rules/weigh_in.md`.
 
 | Caso | Situación | Resultado |
 |---|---|---|

@@ -57,7 +57,7 @@ En los casos, los pesos van de «Hasta 40 kg» a «Más de 40 kg», que empieza 
 | enroll-13 | Pesa 0,1 kg menos que el mínimo | 422, menor al mínimo |
 | enroll-14 | Pesa 0,1 kg más que el máximo | 422, mayor al máximo |
 | enroll-15 | Pesa el mínimo exacto | 201 |
-| enroll-16 | Nació el 1 de enero del año en que cumple 9, y la categoría empieza en 10 | 422 `(Cadete: 10 años o más)` |
+| enroll-16 | Cumple 9 el 1 de enero, y la categoría empieza en 10 | 422 `(Cadete: 10 años o más)` |
 | enroll-17 | Cumple 10 el 31 de diciembre y la categoría es Festival | 422 `(Festival: 0 a 9 años)` |
 | enroll-18 | Cumple 10 el 31 de diciembre y la categoría empieza en 10 | 201 |
 | enroll-19 | Un grado más alto que los del grupo | 422 con el nombre del grupo |

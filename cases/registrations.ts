@@ -46,7 +46,6 @@ const twoGroups = (changes: Row): Scene =>
     categories: [category(1), category(2, { grade_group_id: 2 })],
   });
 const inNotRequired = (id: number, category_id: number, values: Row = {}) => enrolled(id, category_id, { weigh_in_status: "NOT_REQUIRED", ...values });
-const nobodyEnrolled = { athletes: { 1: { weight_kg: 41.3 } } };
 
 const enrolling: Case[] = [
   {
@@ -91,7 +90,7 @@ const enrolling: Case[] = [
   },
   { id: "enroll-34", scene: open(), request: enroll({}), status: 422, body: problems(missing("athlete_id", {}), missing("category_id", {})) },
   { id: "enroll-35", scene: open(), request: enroll({ athlete_id: 0, category_id: "x" }), status: 422, body: problems(below("athlete_id", 1, 0), inBody("int_parsing", "category_id", "Tiene que ser un número entero", "x")) },
-  ...["table", "weigher", null].map((who, index) => refused(`enroll-${36 + index}`, open(SECRET_ATHLETE), enroll({ athlete_id: 1, category_id: HEAVY }, who), nobodyEnrolled)),
+  ...["table", "weigher", null].map((who, index) => refused(`enroll-${36 + index}`, open(SECRET_ATHLETE), enroll({ athlete_id: 1, category_id: HEAVY }, who))),
   { ...accepted("enroll-39", open(), LIGHT), request: enroll({ athlete_id: 1, category_id: LIGHT }, "chief") },
   { id: "enroll-40", scene: open(), request: enroll("{", null), status: 422, body: BROKEN_JSON },
   accepted("enroll-41", open({ birth_date: "2017-06-01" }, [], { tournaments: [tournament(1, "REGISTRATION_OPEN", { date: "2027-02-14", registration_deadline: NEXT_WEEK })] }), LIGHT),
