@@ -2,11 +2,12 @@ import { requireRole } from "../access";
 import type { Operation } from "../api";
 import { adjustCategories, GRADES, readStructure, saveWeightLimits, SHOWN_GRADES, showStructure } from "../category_structure";
 import { withoutOuterSpaces } from "../outer_spaces";
+import { poomsaeScore } from "../poomsae";
 import { Problem } from "../problems";
 import { shownOption, storedOption } from "../stored_values";
 import { compareByLetterCode } from "../text_order";
 import { currentStatus, findTournament } from "../tournament";
-import { type Accepted, decimalNumber, integer, list, object, oneOf, optional, orNull, readBody, text, validate, yesOrNo } from "../validation";
+import { type Accepted, integer, list, object, oneOf, optional, orNull, readBody, text, validate, yesOrNo } from "../validation";
 import { weight } from "../weight";
 
 const FIRST_AGE_AFTER_FESTIVAL = 10;
@@ -15,7 +16,7 @@ const DIVISIONS = "divisiones de edad";
 
 const idIfSaved = optional(orNull(integer()), null);
 const name = text({ minimum: 0, maximum: 60 });
-const minimumScore = optional(orNull(decimalNumber({ decimals: 4, minimum: 0, maximum: 10, refusal: "El puntaje tiene que ser un número finito con 4 decimales como máximo" })), null);
+const minimumScore = optional(orNull(poomsaeScore), null);
 const weights = list(weight, { maximum: 30 });
 
 const gradeGroup = object({
