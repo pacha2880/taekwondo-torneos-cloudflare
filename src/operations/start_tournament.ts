@@ -8,6 +8,7 @@ import { IS_FESTIVAL_IN_SQL } from "../festival";
 import { advanceWinner, resolveAutomaticWins } from "../match_progress";
 import { Problem } from "../problems";
 import { storedNow } from "../stored_values";
+import { compareByLetterCode } from "../text_order";
 import { currentStatus, findTournament, saveTournamentStatus, showTournament } from "../tournament";
 import { integer, validate } from "../validation";
 
@@ -29,8 +30,6 @@ function requireWeighIn(sql: SqlStorage, tournamentId: number) {
   if (status === "IN_PROGRESS" || status === "FINISHED") throw new Problem(409, "El torneo ya empezó");
   if (status !== "WEIGH_IN") throw new Problem(409, "El torneo solo se inicia desde el pesaje");
 }
-
-const compareByLetterCode = (one: string, other: string) => Buffer.compare(Buffer.from(one), Buffer.from(other));
 
 function findNotWeighedIn(sql: SqlStorage, tournamentId: number) {
   const byAthleteName = sql

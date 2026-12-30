@@ -1,6 +1,6 @@
 import { ROLES } from "./access";
 import { shownOption, shownRoles, storedOption } from "./stored_values";
-import { filledList, oneOf, Refusal, text } from "./validation";
+import { list, oneOf, Refusal, text } from "./validation";
 
 type StoredTeamUser = { id: number; username: string; roles: string | null; is_active: number };
 
@@ -9,7 +9,7 @@ const TEAM_USERS = "SELECT id, username, (SELECT group_concat(role) FROM team_us
 export const newPassword = text({ minimum: 8, maximum: 128 });
 
 export function distinctRoles(input: unknown) {
-  const roles = filledList(oneOf(ROLES.map(shownOption)), ROLES.length)(input);
+  const roles = list(oneOf(ROLES.map(shownOption)), { minimum: 1, maximum: ROLES.length })(input);
   return Array.isArray(roles) && new Set(roles).size < roles.length ? new Refusal("value_error", "Un rol no puede repetirse", { error: {} }) : roles;
 }
 

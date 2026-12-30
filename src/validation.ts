@@ -5,6 +5,9 @@ const LEAST_INTEGER = -2147483648;
 const GREATEST_INTEGER = 2147483647;
 const WHOLE_NUMBER_AS_TEXT = /^[+-]?\d+(_\d+)*(\.0+)?$/;
 const JSON_CONTENT = /^application\/([\w.-]+\+)?json\s*(;|$)/i;
+const DECIMAL_NUMBER_AS_TEXT = /^[+-]?(\d+(_\d+)*(\.(\d+(_\d+)*)?)?|\.\d+(_\d+)*)(e[+-]?\d+(_\d+)*)?$/i;
+const NOT_FINITE_AS_TEXT = /^[+-]?(inf|infinity|nan)$/i;
+const NOT_A_NUMBER = "Tiene que ser un número";
 const NOT_WHOLE = "Tiene que ser un número entero";
 
 export class Refusal {
@@ -15,16 +18,43 @@ export class Refusal {
   ) {}
 }
 
-export class ItemRefusals {
-  constructor(readonly byPosition: [position: number, refusal: Refusal][]) {}
+type Refused = { path: (string | number)[]; refusal: Refusal; input: unknown };
+
+export class InnerRefusals {
+  constructor(readonly refused: Refused[]) {}
 }
 
 export const MISSING_FIELD = new Refusal("missing", "Falta este campo");
 export const NOT_A_TEXT = new Refusal("string_type", "Tiene que ser un texto");
 
+const NOT_AN_OBJECT = new Refusal("model_attributes_type", "Tiene que ser un objeto JSON");
+
 type Field = { (input: unknown): unknown; valueIfMissing?: unknown };
 type Fields = Record<string, Field>;
-type Values<Checked extends Fields> = { [Name in keyof Checked]: Exclude<ReturnType<Checked[Name]>, Refusal | ItemRefusals> };
+export type Accepted<Checked extends Field> = Exclude<ReturnType<Checked>, Refusal | InnerRefusals>;
+type Values<Checked extends Fields> = { [Name in keyof Checked]: Accepted<Checked[Name]> };
+
+function refusedAt(place: string | number, value: unknown, input: unknown): Refused[] {
+  if (value instanceof Refusal) return [{ path: [place], refusal: value, input }];
+  return value instanceof InnerRefusals ? value.refused.map((inner) => ({ ...inner, path: [place, ...inner.path] })) : [];
+}
+
+function readFields(received: Map<string, unknown>, fields: Fields, sent: unknown) {
+  const values: Record<string, unknown> = {};
+  const refused: Refused[] = [];
+  for (const [name, field] of Object.entries(fields))
+    if (received.has(name)) {
+      const input = received.get(name);
+      values[name] = field(input);
+      refused.push(...refusedAt(name, values[name], input));
+    } else if ("valueIfMissing" in field) values[name] = field.valueIfMissing;
+    else refused.push({ path: [name], refusal: MISSING_FIELD, input: sent });
+  return { values, refused };
+}
+
+const tooGreat = (maximum: number) => new Refusal("less_than_equal", `Tiene que ser ${maximum} o menos`, { le: maximum });
+
+const tooSmall = (minimum: number) => new Refusal("greater_than_equal", `Tiene que ser ${minimum} o más`, { ge: minimum });
 
 function readWholeNumber(input: unknown) {
   if (typeof input === "boolean") return Number(input);
@@ -38,9 +68,27 @@ export const integer =
   (input: unknown) => {
     const number = readWholeNumber(input);
     if (number instanceof Refusal) return number;
-    if (number > maximum) return new Refusal("less_than_equal", `Tiene que ser ${maximum} o menos`, { le: maximum });
-    if (number < minimum) return new Refusal("greater_than_equal", `Tiene que ser ${minimum} o más`, { ge: minimum });
+    if (number > maximum) return tooGreat(maximum);
+    if (number < minimum) return tooSmall(minimum);
     return number;
+  };
+
+function readDecimalNumber(input: unknown) {
+  if (typeof input === "number" || typeof input === "boolean") return Number(input);
+  if (typeof input !== "string") return new Refusal("float_type", NOT_A_NUMBER);
+  const written = input.trim();
+  if (NOT_FINITE_AS_TEXT.test(written)) return /nan/i.test(written) ? NaN : Number(`${written.startsWith("-") ? "-" : ""}Infinity`);
+  return DECIMAL_NUMBER_AS_TEXT.test(written) ? Number(written.replaceAll("_", "")) : new Refusal("float_parsing", NOT_A_NUMBER);
+}
+
+export const decimalNumber =
+  ({ decimals, refusal, minimum = -Infinity, maximum = Infinity }: { decimals: number; refusal: string; minimum?: number; maximum?: number }) =>
+  (input: unknown) => {
+    const number = readDecimalNumber(input);
+    if (number instanceof Refusal) return number;
+    if (maximum < Infinity && !(number <= maximum)) return tooGreat(maximum);
+    if (number < minimum) return tooSmall(minimum);
+    return Number.isFinite(number) && Number(number.toFixed(decimals)) === number ? number : new Refusal("value_error", refusal, { error: {} });
   };
 
 const quotedList = (options: readonly string[], lastJoiner: string) => {
@@ -75,28 +123,33 @@ export function yesOrNo(input: unknown) {
   return NO.includes(answer) ? false : new Refusal("bool_parsing", "Tiene que ser true o false");
 }
 
-export const filledList =
-  <Item>(item: (input: unknown) => Item | Refusal, maximum: number) =>
+export const list =
+  <Item>(item: (input: unknown) => Item | Refusal | InnerRefusals, { minimum = 0, maximum = Infinity } = {}) =>
   (input: unknown) => {
     if (!Array.isArray(input)) return new Refusal("list_type", "Tiene que ser una lista");
     const sizes = { field_type: "List", actual_length: input.length };
-    if (!input.length) return new Refusal("too_short", "Tiene que tener al menos un elemento", { ...sizes, min_length: 1 });
+    if (input.length < minimum) return new Refusal("too_short", "Tiene que tener al menos un elemento", { ...sizes, min_length: minimum });
     if (input.length > maximum) return new Refusal("too_long", `Puede tener hasta ${maximum} elementos`, { ...sizes, max_length: maximum });
-    const items: Item[] = [];
-    const refusals: [number, Refusal][] = [];
-    for (const [position, sent] of input.entries()) {
-      const value = item(sent);
-      if (value instanceof Refusal) refusals.push([position, value]);
-      else items.push(value);
-    }
-    return refusals.length ? new ItemRefusals(refusals) : items;
+    const items = input.map((sent) => item(sent));
+    const refused = items.flatMap((value, position) => refusedAt(position, value, input[position]));
+    return refused.length ? new InnerRefusals(refused) : (items as Item[]);
+  };
+
+export const object =
+  <Checked extends Fields>(fields: Checked) =>
+  (input: unknown) => {
+    if (typeof input !== "object" || input === null || Array.isArray(input)) return NOT_AN_OBJECT;
+    const { values, refused } = readFields(new Map(Object.entries(input)), fields, input);
+    return refused.length ? new InnerRefusals(refused) : (values as Values<Checked>);
   };
 
 export const optional = <Value>(field: (input: unknown) => Value | Refusal, valueIfMissing: Value) => Object.assign((input: unknown) => field(input), { valueIfMissing });
 
 export const unchangedIfNull = <Value>(field: (input: unknown) => Value) => optional((input) => (input === null ? undefined : field(input)), undefined);
 
-export const optionalOrNull = <Value>(field: (input: unknown) => Value) => optional((input) => (input === null ? null : field(input)), undefined);
+export const orNull = <Value>(field: (input: unknown) => Value) => (input: unknown) => (input === null ? null : field(input));
+
+export const optionalOrNull = <Value>(field: (input: unknown) => Value) => optional(orNull(field), undefined);
 
 export async function readBody(http: Context): Promise<unknown> {
   const text = await http.req.text();
@@ -119,31 +172,23 @@ export function validate<Path extends Fields, Body extends Fields = {}, Query ex
   const problems: FieldProblem[] = [];
   const values: Record<string, unknown> = {};
 
-  const check = (place: "path" | "query" | "body", name: string, field: Field, input: unknown) => {
-    const value = field(input);
-    if (value instanceof Refusal) problems.push({ ...value, loc: [place, name], input });
-    else if (value instanceof ItemRefusals) for (const [position, refusal] of value.byPosition) problems.push({ ...refusal, loc: [place, name, position], input: (input as unknown[])[position] });
-    else values[name] = value;
-  };
-
-  const checkReceived = (place: "query" | "body", received: Map<string, unknown>, fields: Fields, sent: unknown) => {
-    for (const [name, field] of Object.entries(fields))
-      if (received.has(name)) check(place, name, field, received.get(name));
-      else if ("valueIfMissing" in field) values[name] = field.valueIfMissing;
-      else problems.push({ ...MISSING_FIELD, loc: [place, name], input: sent });
+  const check = (place: "path" | "query" | "body", received: Map<string, unknown>, fields: Fields, sent: unknown) => {
+    const read = readFields(received, fields, sent);
+    Object.assign(values, read.values);
+    problems.push(...read.refused.map(({ path, refusal, input }) => ({ ...refusal, loc: [place, ...path], input })));
   };
 
   const checkBody = (sent: unknown, fields: Body, rejectsOthers: boolean) => {
     if (sent === null) return problems.push({ type: "missing", loc: ["body"], msg: "Falta el cuerpo de la petición", input: null });
-    if (typeof sent !== "object" || Array.isArray(sent)) return problems.push({ type: "model_attributes_type", loc: ["body"], msg: "Tiene que ser un objeto JSON", input: sent });
+    if (typeof sent !== "object" || Array.isArray(sent)) return problems.push({ ...NOT_AN_OBJECT, loc: ["body"], input: sent });
     const received = new Map(Object.entries(sent));
-    checkReceived("body", received, fields, sent);
+    check("body", received, fields, sent);
     if (!rejectsOthers) return;
     for (const [name, input] of received) if (!Object.hasOwn(fields, name)) problems.push({ type: "extra_forbidden", loc: ["body", name], msg: "Este campo no existe", input });
   };
 
-  for (const [name, field] of Object.entries(path)) check("path", name, field, http.req.param(name));
-  if (query) checkReceived("query", new Map(new URL(http.req.url).searchParams), query, null);
+  check("path", new Map(Object.entries(http.req.param())), path, null);
+  if (query) check("query", new Map(new URL(http.req.url).searchParams), query, null);
   if (body) checkBody(body.sent, body.fields, body.rejectsOthers ?? false);
   if (problems.length) throw new Problem(422, problems);
   return values as Values<Path> & Values<Query> & Values<Body>;
