@@ -21,6 +21,7 @@ const refused: [unknown, string][] = [
   ["2026-11-15\n", "date_from_datetime_parsing"],
   ["0000-01-01T00:00", "date_parsing"],
   [0.000001, "date_from_datetime_inexact"],
+  [".5", "date_from_datetime_inexact"],
   [-62167219200001, "date_from_datetime_parsing"],
   [Infinity, "date_from_datetime_parsing"],
   [{}, "date_type"],
@@ -33,6 +34,9 @@ const acceptedMoments: [string | number, string][] = [
   ["2026-11-15 13:00:00,000001+0000", "2026-11-15 13:00:00.000001"],
   [1.9999999, "1970-01-01 00:00:02.000000"],
   [-0.000001, "1969-12-31 23:59:59.999999"],
+  [".5", "1970-01-01 00:00:00.500000"],
+  ["-.5", "1969-12-31 23:59:59.500000"],
+  ["5.", "1970-01-01 00:00:05.000000"],
 ];
 for (const [input, stored] of acceptedMoments) test(`${input} es el instante ${stored}`, () => expect(momentWithZone(input)).toBe(stored));
 
@@ -42,6 +46,9 @@ const refusedMoments: [unknown, string][] = [
   ["2026-11-15T13:00:60Z", "datetime_from_date_parsing"],
   ["2026-11-15T13:00:00+04:60", "datetime_from_date_parsing"],
   ["2026-11-15Z", "datetime_from_date_parsing"],
+  [".", "datetime_from_date_parsing"],
+  ["-.", "datetime_from_date_parsing"],
+  ["5.5.5", "datetime_from_date_parsing"],
   [[], "datetime_type"],
 ];
 for (const [input, type] of refusedMoments) test(`${JSON.stringify(input)} como instante da ${type}`, () => expect(momentWithZone(input)).toMatchObject({ type }));
