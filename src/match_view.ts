@@ -5,6 +5,7 @@ type StoredMatch = {
   id: number;
   status: string;
   phase: string;
+  area_id: number | null;
   queue_position: number | null;
   athlete_red_disqualified: number;
   athlete_blue_disqualified: number;
@@ -16,7 +17,10 @@ type StoredMatch = {
 type Place = { bracket_id: number; red_club_id: number | null; blue_club_id: number | null };
 type StoredRound = { match_id: number };
 
-export function showMatchesWithPlace(sql: SqlStorage, column: "id" | "bracket_id" | "area_id", value: number) {
+export type MatchWithPlace = ReturnType<typeof showMatchesWithPlace>[number];
+
+export function showMatchesWithPlace(sql: SqlStorage, column: "id" | "bracket_id" | "area_id", wanted: number | number[]) {
+  const [condition, value] = Array.isArray(wanted) ? ["IN (SELECT value FROM json_each(?))", JSON.stringify(wanted)] : ["= ?", wanted];
   const matches = sql.exec<StoredMatch & Place>(
     `SELECT matches.id, matches.round_number, matches.slot,
       matches.athlete_red_id, red.name AS athlete_red_name,
@@ -34,7 +38,7 @@ export function showMatchesWithPlace(sql: SqlStorage, column: "id" | "bracket_id
     LEFT JOIN athletes AS winner ON winner.id = matches.winner_id
     LEFT JOIN registrations AS red_registration ON red_registration.athlete_id = red.id AND red_registration.category_id = brackets.category_id
     LEFT JOIN registrations AS blue_registration ON blue_registration.athlete_id = blue.id AND blue_registration.category_id = brackets.category_id
-    WHERE matches.${column} = ?
+    WHERE matches.${column} ${condition}
     ORDER BY matches.id`,
     value,
   ).toArray();
@@ -42,7 +46,7 @@ export function showMatchesWithPlace(sql: SqlStorage, column: "id" | "bracket_id
   const rounds = sql.exec<StoredRound>(
     `SELECT round_scores.id, match_id, round_scores.round_number, red_points, blue_points, round_winner_id
     FROM round_scores JOIN matches ON matches.id = match_id
-    WHERE matches.${column} = ?
+    WHERE matches.${column} ${condition}
     ORDER BY round_scores.round_number`,
     value,
   ).toArray();

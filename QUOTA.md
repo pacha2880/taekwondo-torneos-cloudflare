@@ -113,7 +113,7 @@ Medido el 2026-12-30 al preparar el grupo 6, con el código de ensayo, que no se
 | `set_match_inspection` | 400 | 107, y 201 la que más | 42.938 |
 | `create_round_score` | 600 | 129, y 241 la que más | 77.260 |
 | `get_live_board`, `stream_live_board`, `list_athlete_matches`, `list_club_matches` | todos | 0 o 1, si el torneo ya está en memoria | casi nada |
-| La primera vez, o después de un cambio que no dice qué llave tocó | | 2.307 al empezar y 4.231 al terminar | |
+| La primera vez, o después de un cambio que no dice qué llave tocó | | 2.153 al empezar, medido con el código publicado en `test/quota.test.ts`, y 4.231 al terminar | |
 | `get_match` | | 17 | |
 
 - **Suma 2,5 % al cupo: el día queda en 41,8 %.** Es la suma de las tres primeras filas menos los 17.164 que `create_round_score` ya contaba arriba.

@@ -301,3 +301,40 @@ test("ver la cola de un área sin empezar lee lo que dice QUOTA.md", async () =>
 
   expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ shown: 34, read: 263 });
 });
+
+const ROUNDS_IN_OTHER_TOURNAMENTS = 3;
+
+function copyStartedTournament(sql: SqlStorage, copy: number) {
+  sql.exec("INSERT INTO tournaments (id, name, date, location, status) SELECT ?, name, date, location, status FROM tournaments WHERE id = 1", copy);
+  sql.exec(
+    "INSERT INTO categories (id, tournament_id, discipline, gender, age_label, min_age, max_age, weight_label, rounds_to_win, grade_group_id, age_division_id) SELECT id + 1000 * ?1, ?1, discipline, gender, age_label, min_age, max_age, weight_label, rounds_to_win, grade_group_id, age_division_id FROM categories WHERE tournament_id = 1",
+    copy,
+  );
+  sql.exec("INSERT INTO brackets (id, category_id, tournament_id, size, generated_at) SELECT id + 1000 * ?1, category_id + 1000 * ?1, ?1, size, generated_at FROM brackets WHERE tournament_id = 1", copy);
+  sql.exec("INSERT INTO matches (id, bracket_id, round_number, slot, athlete_red_id, athlete_blue_id, status) SELECT id + 1000 * ?1, bracket_id + 1000 * ?1, round_number, slot, athlete_red_id, athlete_blue_id, status FROM matches WHERE bracket_id < 1000", copy);
+  for (const round of numbered(ROUNDS_IN_OTHER_TOURNAMENTS, (id) => id))
+    sql.exec("INSERT INTO round_scores (match_id, round_number, red_points, blue_points, recorded_by) SELECT id, ?, 1, 0, 'table' FROM matches WHERE bracket_id / 1000 = ?", round, copy);
+}
+
+test("la pantalla en vivo lee lo que dice QUOTA.md, y nada si ya está en memoria", async () => {
+  const seen = await runInDurableObject(env.DATABASE.getByName("pantalla en vivo"), async (_, { storage }) => {
+    storage.transactionSync(() => {
+      for (const [table, rows] of Object.entries(tournamentOfThreeHundred())) for (const row of rows) insert(storage.sql, table, row);
+    });
+    const cursors: Cursor[] = [];
+    const api = createApi(recordingCursors(storage, cursors), env);
+    const headers = { Authorization: (await sentBy("admin", new Date().toISOString()))! };
+    expect((await api.request("/api/v1/tournaments/1/start", { method: "POST", headers })).ok).toBe(true);
+    storage.transactionSync(() => {
+      for (let copy = 2; copy <= SAVED_TOURNAMENTS; copy++) copyStartedTournament(storage.sql, copy);
+    });
+    const look = async () => {
+      cursors.length = 0;
+      const { areas } = await (await api.request("/api/v1/tournaments/1/live")).json<{ areas: { next_matches: unknown[] }[] }>();
+      return { shown: areas.flatMap(({ next_matches }) => next_matches).length, read: cursors.reduce((total, { rowsRead }) => total + rowsRead, 0) };
+    };
+    return { first: await look(), second: await look() };
+  });
+
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ first: { shown: 200, read: 2153 }, second: { shown: 200, read: 0 } });
+});
