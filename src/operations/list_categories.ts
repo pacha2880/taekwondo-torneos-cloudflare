@@ -1,5 +1,6 @@
 import { canSeeTournament, identifyIfTokenSent } from "../access";
 import type { Operation } from "../api";
+import { GENDERS } from "../category_structure";
 import { CATEGORY_COLUMNS, showCategory, type StoredCategory } from "../category_view";
 import { IS_FESTIVAL_IN_SQL } from "../festival";
 import { requireVisibleRegistrants } from "../registrants_access";
@@ -16,7 +17,7 @@ const IN_THE_LIST = "IN (SELECT value FROM json_each(?))";
 const FILTERS = {
   tournament_id: optional(integer(), undefined),
   grade_group_id: optional(integer(), undefined),
-  gender: optional(oneOf(["male", "female"]), undefined),
+  gender: optional(oneOf(GENDERS), undefined),
   discipline: optional(oneOf(["sparring", "poomsae"]), undefined),
   has_registrants: optional(yesOrNo, undefined),
 };

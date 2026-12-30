@@ -14,6 +14,8 @@ type WeightLimit = { age_division_id: number; gender: string; upper_limit: numbe
 
 export const GRADES = ["KUP_10", "KUP_9", "KUP_8", "KUP_7", "KUP_6", "KUP_5", "KUP_4", "KUP_3", "KUP_2", "KUP_1", "DAN"];
 
+export const SHOWN_GRADES = GRADES.map(shownOption);
+
 const lastGradeBefore = (next: GradeGroup | undefined) => GRADES.at(next ? GRADES.indexOf(next.from_grade) - 1 : -1)!;
 
 const lastAgeBefore = (next: AgeDivision | undefined) => (next ? next.from_age - 1 : null);
@@ -60,7 +62,7 @@ export const showStructure = ({ grade_groups, age_divisions }: ReturnType<typeof
   age_divisions,
 });
 
-const GENDERS = ["male", "female"] as const;
+export const GENDERS = ["male", "female"] as const;
 
 export function saveWeightLimits(sql: SqlStorage, divisions: { id: number; weight_limits: { male: number[]; female: number[] } }[]) {
   const limits = divisions.flatMap(({ id, weight_limits }) =>

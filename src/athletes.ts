@@ -1,5 +1,10 @@
+import { GENDERS, SHOWN_GRADES } from "./category_structure";
+import { date } from "./dates";
 import { Problem } from "./problems";
 import { shownOption } from "./stored_values";
+import { withoutCaseOrAccents } from "./text_search";
+import { integer, oneOf, orNull, Refusal, text } from "./validation";
+import { weight } from "./weight";
 
 export type StoredAthlete = {
   id: number;
@@ -14,6 +19,29 @@ export type StoredAthlete = {
   account_id: number | null;
 };
 type Club = { id: number; name: string };
+type MovedRegistration = { registration_id: number; category_id: number };
+
+const CI = /^[0-9]{5,9}(-[0-9A-Z]{2})?$/;
+const trimmedText = text({ minimum: 0, maximum: Infinity, trimmed: true });
+
+function ciOrNull(input: unknown) {
+  const sent = trimmedText(input);
+  if (sent instanceof Refusal) return sent;
+  const ci = sent.toUpperCase();
+  if (ci === "") return null;
+  return CI.test(ci) ? ci : new Refusal("value_error", "El CI debe tener de 5 a 9 dígitos y, si corresponde, un complemento (ej. 1234567-1A)", { error: {} });
+}
+
+export const ATHLETE_FIELDS = {
+  name: text({ minimum: 1, maximum: 120, trimmed: true }),
+  ci: orNull(ciOrNull),
+  birth_date: date,
+  gender: oneOf(GENDERS),
+  grade: oneOf(SHOWN_GRADES),
+  weight_kg: weight,
+  height_cm: orNull(integer(50, 250)),
+  club_id: integer(1),
+};
 
 export const ATHLETE_COLUMNS = "id, name, ci, birth_date, gender, grade, weight_kg, height_cm, club_id, account_id";
 
@@ -29,3 +57,25 @@ export function showAthletes(sql: SqlStorage, athletes: StoredAthlete[]) {
   const clubById = new Map(clubs.map((club) => [club.id, club]));
   return athletes.map((athlete) => ({ ...athlete, gender: shownOption(athlete.gender), grade: shownOption(athlete.grade), club: clubById.get(athlete.club_id)! }));
 }
+
+export function requireFreeCi(sql: SqlStorage, ci: string | null, ownerId: number | null) {
+  const owners = sql.exec<{ id: number }>("SELECT id FROM athletes WHERE ci = ?", ci).toArray();
+  if (owners.some(({ id }) => id !== ownerId)) throw new Problem(409, "Ya existe un atleta con ese CI");
+}
+
+const comparableName = (name: string) => withoutCaseOrAccents(name).trim().split(/\s+/).join(" ");
+
+const findSimilarIds = (sql: SqlStorage, { id, name, ci, birth_date }: StoredAthlete) =>
+  sql
+    .exec<Pick<StoredAthlete, "id" | "name" | "ci">>("SELECT id, name, ci FROM athletes WHERE birth_date = ?", birth_date)
+    .toArray()
+    .filter((other) => other.id !== id && (ci === null || other.ci === null) && comparableName(other.name) === comparableName(name))
+    .map((other) => other.id)
+    .sort((one, other) => one - other);
+
+export const showSavedAthlete = (sql: SqlStorage, athlete: StoredAthlete, moved_registrations: MovedRegistration[], withdrawn_category_ids: number[]) => ({
+  ...showAthletes(sql, [athlete])[0]!,
+  similar_athlete_ids: findSimilarIds(sql, athlete),
+  moved_registrations,
+  withdrawn_category_ids,
+});
