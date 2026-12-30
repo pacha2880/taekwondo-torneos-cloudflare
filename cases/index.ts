@@ -1,9 +1,10 @@
 import { access } from "./access.ts";
 import { alerts } from "./alerts.ts";
 import { areas } from "./areas.ts";
+import { athleteMatches } from "./athlete_matches.ts";
 import { athleteUpdates } from "./athlete_update.ts";
 import { athletes } from "./athletes.ts";
-import { athleteMatches } from "./athlete_matches.ts";
+import { awards } from "./awards.ts";
 import { calls } from "./calls.ts";
 import { categories } from "./categories.ts";
 import { categoryAreas } from "./category_areas.ts";
@@ -14,6 +15,7 @@ import { formats } from "./formats.ts";
 import { live } from "./live.ts";
 import { matches } from "./match.ts";
 import { medals } from "./medals.ts";
+import { poomsaeScores } from "./poomsae.ts";
 import { queues } from "./queues.ts";
 import { registrations } from "./registrations.ts";
 import { starting } from "./start.ts";
@@ -23,4 +25,4 @@ import { tournaments } from "./tournaments.ts";
 import { validation } from "./validation.ts";
 import { weighIns } from "./weigh_in.ts";
 
-export const cases = [...access, ...validation, ...matches, ...starting, ...medals, ...team, ...tournaments, ...structure, ...categories, ...formats, ...clubs, ...athletes, ...athleteUpdates, ...registrations, ...weighIns, ...areas, ...categoryAreas, ...queues, ...calls, ...athleteMatches, ...live, ...corrections, ...exhibition, ...alerts];
+export const cases = [...access, ...validation, ...matches, ...starting, ...medals, ...team, ...tournaments, ...structure, ...categories, ...formats, ...clubs, ...athletes, ...athleteUpdates, ...registrations, ...weighIns, ...areas, ...categoryAreas, ...queues, ...calls, ...athleteMatches, ...live, ...corrections, ...exhibition, ...poomsaeScores, ...awards, ...alerts];

@@ -3,8 +3,8 @@ import { type Case, type Row, athlete, automatic, category, detail, enrolled, fo
 const podium = (gold: number | null, silver: number | null, bronze: number | null, without_fight = false) => [
   { category_id: 1, gold: gold && { id: gold }, silver: silver && { id: silver }, bronze: bronze && { id: bronze }, without_fight },
 ];
-const poomsae = category(1, { discipline: "POOMSAE", weight_label: "Todos los pesos" });
-const scores = (values: (number | null)[], more: Record<string, Row[]> = {}) =>
+export const poomsae = category(1, { discipline: "POOMSAE", weight_label: "Todos los pesos" });
+export const scores = (values: (number | null)[], more: Record<string, Row[]> = {}) =>
   scene({
     categories: [poomsae],
     athletes: values.map((_, index) => athlete(index + 1, (index % 3) + 1)),
