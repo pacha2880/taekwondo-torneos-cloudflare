@@ -1,4 +1,5 @@
 import { sign, verify } from "hono/jwt";
+import { FAMILY_USER, type IdToken, idTokenOf } from "./google_keys";
 
 const EIGHT_HOURS = 8 * 3600;
 const FIVE_MINUTES = 5 * 60;
@@ -14,7 +15,8 @@ const TEAM: Record<string, Record<string, unknown>> = {
   inspector_claiming_admin: { sub: "inspector", roles: ["admin"] },
 };
 
-export async function tokenOf(who: string, now: string, secretKey: string): Promise<string> {
+export async function tokenOf(who: string, now: string, secretKey: string, idToken?: IdToken): Promise<string> {
+  if (who.startsWith(FAMILY_USER)) return idTokenOf(who.slice(FAMILY_USER.length), now, idToken);
   if (who === "garbage") return "esto-no-es-un-token";
   const issuedAt = Math.floor(Date.parse(now) / 1000);
   const claims: Record<string, unknown> = { sub: "admin", iat: issuedAt, exp: issuedAt + EIGHT_HOURS };

@@ -1,10 +1,11 @@
 import { env } from "cloudflare:workers";
+import type { IdToken } from "./google_keys";
 import { claimsOf, tokenOf } from "./tokens";
 
 export type Bindings = Env & { SECRET_KEY: string; JUDGED_OPERATIONS: string; GAMES_TO_PLAY: string; GAMES_PART: string; GAMES: Fetcher };
 
-export async function sentBy(who: string | null, now: string) {
-  return who && `Bearer ${await tokenOf(who, now, (env as Bindings).SECRET_KEY)}`;
+export async function sentBy(who: string | null, now: string, idToken?: IdToken) {
+  return who && `Bearer ${await tokenOf(who, now, (env as Bindings).SECRET_KEY, idToken)}`;
 }
 
 const WITHOUT_BODY = [204, 304];

@@ -1,5 +1,6 @@
 import type { LiveMessage } from "../cases/scene";
 import type { EmailAnswer, EmailSettings, SentEmail } from "./email_service";
+import type { IdToken } from "./google_keys";
 
 export type Row = SqlStorageValue[];
 export type TableChanges = { saved?: Record<string, Row[]>; deleted?: Record<string, (number | Row)[]> };
@@ -9,6 +10,7 @@ export type Step = {
   method: string;
   path: string;
   who: string | null;
+  id_token?: IdToken;
   body?: string;
   content_type?: string;
   before?: TableChanges;

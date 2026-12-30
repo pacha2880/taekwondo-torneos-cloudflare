@@ -9,6 +9,7 @@ import { firstDifference } from "./differences";
 import { EmailService } from "./email_service";
 import { checkExhibition, differenceIgnoringTheDraw, drawsAnExhibition, type DrawnBracket } from "./exhibition";
 import { withoutFreeTexts } from "./free_texts";
+import { standInForGoogle } from "./google_keys";
 import type { Game, Step } from "./games";
 import { type Message, WatchedStream } from "./live_messages";
 import { checkStart } from "./start";
@@ -31,9 +32,9 @@ let played = 0;
 
 const inStorage = <Result>(work: (storage: DurableObjectStorage) => Result) => runInDurableObject(database, (_, state) => work(state.storage));
 
-async function send({ method, path, who, body, now, content_type }: Step) {
+async function send({ method, path, who, id_token, body, now, content_type }: Step) {
   const headers = new Headers();
-  const credentials = await sentBy(who, now);
+  const credentials = await sentBy(who, now, id_token);
   if (credentials) headers.set("Authorization", credentials);
   if (body !== undefined) headers.set("Content-Type", content_type ?? "application/json");
   return exports.default.fetch(new Request(`http://judge${path}`, { method, headers, body }));
@@ -136,6 +137,7 @@ async function playSteps(name: string, game: Game, expected: ExpectedTables, str
 }
 
 vi.useFakeTimers({ toFake: ["Date"] });
+standInForGoogle();
 
 await alarm.takeControl();
 

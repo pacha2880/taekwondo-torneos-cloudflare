@@ -1,10 +1,11 @@
-import { runInDurableObject } from "cloudflare:test";
+import { evictDurableObject, runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { expect, test, vi } from "vitest";
 import { ControlledAlarm } from "../judge/alarm";
 import { type Bindings, readBody, sentBy, withReadableToken } from "../judge/bindings";
 import { EmailService, type SentEmail } from "../judge/email_service";
 import type { Game } from "../judge/games";
+import { FAMILY_USER, FIREBASE_PROJECT, google, standInForGoogle } from "../judge/google_keys";
 import { LiveMessages } from "../judge/live_messages";
 import { isExpectedValue, storedValue } from "../judge/passwords";
 import { checkStart } from "../judge/start";
@@ -27,6 +28,7 @@ function put(storage: DurableObjectStorage, scene: Scene) {
     const tables = sql.exec<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'table' AND sql LIKE '%STRICT%'").toArray();
     for (const { name } of tables) sql.exec(`DELETE FROM ${name}`);
     sql.exec("DELETE FROM sqlite_sequence");
+    for (const [name] of [...storage.kv.list()]) storage.kv.delete(name);
     for (const [name, rows] of Object.entries(scene))
       for (const row of rows) sql.exec(`INSERT INTO ${name} (${Object.keys(row).join(", ")}) VALUES (${Object.keys(row).map(() => "?").join(", ")})`, ...Object.values(row).map(storedValue));
   });
@@ -41,11 +43,12 @@ async function waitForAMinuteWithRoom() {
   if (second > 60 - SECONDS_TO_FILL_THE_LIMIT) await new Promise((resolve) => setTimeout(resolve, (61 - second) * 1000));
 }
 
-async function send({ method, path, who, body, authorization, contentType, connection, ifNoneMatch, at }: Request, lastEtag = "") {
+async function send({ method, path, who, body, authorization, contentType, connection, ifNoneMatch, at, idToken, afterSleeping }: Request, lastEtag = "") {
+  if (afterSleeping) await evictDurableObject(database);
   if (at) vi.setSystemTime(new Date(at));
   const headers = new Headers();
   if (ifNoneMatch) headers.set("If-None-Match", ifNoneMatch.replace(LAST_ETAG, lastEtag));
-  const credentials = authorization ?? (await sentBy(who, NOW));
+  const credentials = authorization ?? (await sentBy(who, who?.startsWith(FAMILY_USER) ? new Date().toISOString() : NOW, idToken));
   if (credentials) headers.set("Authorization", credentials);
   if (connection) headers.set("CF-Connecting-IP", connection);
   if (body !== undefined && contentType !== null) headers.set("Content-Type", contentType ?? "application/json");
@@ -93,6 +96,7 @@ async function checkWithTimers(example: Case, emails?: EmailService) {
 
 const letTimePass = (seconds: number) => runInDurableObject(database, () => vi.advanceTimersByTimeAsync(seconds * 1000));
 
+const usesGoogle = (requests: Request[]) => requests.some(({ who }) => who?.startsWith(FAMILY_USER));
 const usesEmails = ({ wakes, settings, nextWake, watched = [] }: Case) => Boolean(wakes || settings || nextWake !== undefined || watched.some(({ wake }) => wake));
 const ALREADY_DUE = 0;
 const alarm = new ControlledAlarm(database);
@@ -116,6 +120,18 @@ async function wakeUp({ at = NOW, settings, answers, sends, alerts = [], logged 
 }
 
 const namesIn = ({ accounts = [], athletes = [] }: Scene) => [...accounts, ...athletes].flatMap(({ name, email }) => [name, email]).filter((text): text is string => typeof text === "string" && text !== "");
+
+async function withoutProject(work: () => Promise<void>) {
+  const variables = await runInDurableObject(database, (instance) => (instance as unknown as { env: Record<string, unknown> }).env);
+  delete variables.FIREBASE_PROJECT_ID;
+  try {
+    await work();
+  } finally {
+    variables.FIREBASE_PROJECT_ID = FIREBASE_PROJECT;
+  }
+}
+
+const checkWithGoogle = (example: Case) => (example.google?.withoutProject ? withoutProject(() => checkWithEmails(example)) : checkWithEmails(example));
 
 async function checkWithEmails(example: Case) {
   if (!usesEmails(example)) return checkWithTimers(example);
@@ -149,26 +165,31 @@ async function watch(response: Response, sent: string, moments: WatchedMoment[],
   return messages.text;
 }
 
-async function check({ scene, before = [], request, status, body, headers = {}, absent = [], after = {}, passwords = {}, firstRound, laterRounds, storageFailure, alerts, watched, wakes = [], settings, nextWake, privateTexts = [] }: Case, alertService?: ReturnType<typeof startAlertService>, emails?: EmailService) {
+async function check({ scene, before = [], request, status, body, headers = {}, absent = [], after = {}, passwords = {}, firstRound, laterRounds, storageFailure, alerts, watched, wakes = [], settings, nextWake, privateTexts = [], google: expectedGoogle, atOnce = 1, count = {} }: Case, alertService?: ReturnType<typeof startAlertService>, emails?: EmailService) {
   vi.setSystemTime(new Date(NOW));
   await inStorage((storage) => put(storage, scene));
+  if (usesGoogle([...before, request])) await evictDurableObject(database);
+  google.expect(expectedGoogle?.answers);
   if (before.some(({ connection }) => connection)) await waitForAMinuteWithRoom();
   let lastEtag = "";
   for (const previous of before) {
     const answer = await send(previous, lastEtag);
-    expect(answer.ok).toBe(true);
+    if (previous.status) expect(answer.status, `${previous.method} ${previous.path}, antes del pedido`).toBe(previous.status);
+    else expect(answer.ok).toBe(true);
     await answer.arrayBuffer();
     lastEtag = answer.headers.get("ETag") ?? lastEtag;
   }
   for (const wake of wakes) await wakeUp(wake, emails!, privateTexts);
   if (wakes.length) vi.setSystemTime(new Date(NOW));
   emails?.configure(settings);
-  const response = await whileStorageFails(storageFailure, () => send(request, lastEtag));
+  const [response, ...others] = await whileStorageFails(storageFailure, () => Promise.all(Array.from({ length: atOnce }, () => send(request, lastEtag)))) as [Response, ...Response[]];
   const sent = `${request.method} ${request.path} ${request.body ?? ""} (${request.authorization ?? request.who ?? "sin token"})`;
   const text = watched && response.ok ? await watch(response, sent, watched, (wake) => wakeUp(wake, emails!, privateTexts)) : await response.text();
   alertService?.checkAnsweredFirst(sent);
   const received = watched && response.ok ? null : await withReadableToken(readExpectedBody(response.status, text), NOW);
   expect({ status: response.status, body: withPrintableTexts(received) }, sent).toMatchObject({ status, ...(body === undefined ? {} : { body: withPrintableTexts(body) }) });
+  for (const other of others) expect({ status: other.status, text: await other.text() }, `${sent}: otro pedido a la vez`).toEqual({ status, text });
+  if (expectedGoogle?.downloads !== undefined) expect(google.downloads, `${sent}: veces que se pidieron las claves a Google`).toBe(expectedGoogle.downloads);
   for (const [name, value] of Object.entries(headers)) expect(response.headers.get(name), `${sent}: cabecera ${name}`).toBe(value.replace(LAST_ETAG, lastEtag));
   expect(response.headers.get("ETag") ?? '"no lleva"', `${sent}: un ETag va entre comillas`).toMatch(/^"[^"]+"$/);
   for (const hidden of absent) expect(text, `${sent}: no tiene que salir ${hidden}`).not.toContain(hidden);
@@ -178,6 +199,7 @@ async function check({ scene, before = [], request, status, body, headers = {}, 
     const { sql } = storage;
     for (const [table, rows] of Object.entries(after))
       for (const [id, expected] of Object.entries(rows)) expect(sql.exec<Row>(`SELECT * FROM ${table} WHERE id = ?`, Number(id)).toArray()[0], `${sent}: tabla ${table}, fila ${id}`).toMatchObject(expected);
+    for (const [table, rows] of Object.entries(count)) expect(sql.exec<{ rows: number }>(`SELECT count(*) AS rows FROM ${table}`).one().rows, `${sent}: filas en ${table}`).toBe(rows);
     for (const [id, password] of Object.entries(passwords)) {
       const { password_hash } = sql.exec<{ password_hash: string }>("SELECT password_hash FROM team_users WHERE id = ?", Number(id)).one();
       expect(isExpectedValue(PASSWORD_MARK + password, password_hash), `${sent}: la contraseña guardada del usuario ${id} no es ${password}, o no tiene la forma de rules/data.md`).toBe(true);
@@ -198,6 +220,7 @@ vi.useFakeTimers({ toFake: ["Date"] });
 vi.setSystemTime(new Date(NOW));
 
 await alarm.takeControl();
+standInForGoogle();
 
 test("lo que se prueba está escrito", () => {
   expect(requested.filter((operation) => !written.includes(operation)), "faltan en src/operations/index.ts").toEqual([]);
@@ -205,5 +228,5 @@ test("lo que se prueba está escrito", () => {
 
 for (const example of cases.filter((candidate) => operationsOf(candidate).every((operation) => requested.includes(operation))))
   test(example.id, async () => {
-    for (let attempt = 0; attempt < (example.repeat ?? 1); attempt++) await checkWithEmails(example);
+    for (let attempt = 0; attempt < (example.repeat ?? 1); attempt++) await checkWithGoogle(example);
   });
