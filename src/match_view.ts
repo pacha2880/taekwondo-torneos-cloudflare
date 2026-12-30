@@ -14,11 +14,13 @@ type StoredMatch = {
   athlete_blue_disqualified: number;
   red_inspected: number;
   blue_inspected: number;
+  winner_id: number | null;
+  forfeited_athlete_id: number | null;
   finished_at: string | null;
   win_method: string | null;
 };
 type Place = { bracket_id: number; red_club_id: number | null; blue_club_id: number | null };
-type StoredRound = { match_id: number };
+type StoredRound = { match_id: number; round_number: number; red_points: number; blue_points: number };
 
 export type MatchWithPlace = ReturnType<typeof showMatchesWithPlace>[number];
 

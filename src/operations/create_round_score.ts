@@ -1,6 +1,6 @@
 import { requireRole } from "../access";
 import type { Operation } from "../api";
-import { findMatch, finishByPoints, hasRoundsToWin } from "../match_progress";
+import { findMatch, findRoundWinner, finishByPoints, hasRoundsToWin, saveRound } from "../match_progress";
 import { Problem } from "../problems";
 import { integer, readBody, validate } from "../validation";
 
@@ -27,20 +27,10 @@ export const create_round_score: Operation = async (call) => {
     if (round_number !== expectedRound) throw new Problem(409, `El round que sigue es el ${expectedRound}, no el ${round_number}; recargá el combate`);
     if (red_points === blue_points) throw new Problem(422, "Un round no puede terminar en empate");
 
-    const roundWinner = red_points > blue_points ? match.athlete_red_id : match.athlete_blue_id;
-    const round = sql
-      .exec(
-        `INSERT INTO round_scores (match_id, round_number, red_points, blue_points, round_winner_id, recorded_by) VALUES (?, ?, ?, ?, ?, ?)
-        RETURNING id, match_id, round_number, red_points, blue_points, round_winner_id`,
-        match_id,
-        round_number,
-        red_points,
-        blue_points,
-        roundWinner,
-        username,
-      )
-      .one();
-    if (hasRoundsToWin(sql, match, roundWinner)) finishByPoints(sql, match, roundWinner);
+    const { athlete_red_id, athlete_blue_id } = match;
+    const round_winner_id = findRoundWinner({ athlete_red_id, athlete_blue_id }, { red_points, blue_points });
+    const round = saveRound(sql, match_id, { round_number, red_points, blue_points, round_winner_id }, username);
+    if (hasRoundsToWin(sql, match, round_winner_id)) finishByPoints(sql, match, round_winner_id);
     return round;
   });
   return http.json(saved, 201);
