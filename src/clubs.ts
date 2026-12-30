@@ -1,7 +1,16 @@
 import { Problem } from "./problems";
+import { text } from "./validation";
+
+type Club = { id: number; name: string };
+
+export const newClubName = text({ minimum: 1, maximum: 120, trimmed: true });
 
 export function findClub(sql: SqlStorage, clubId: number) {
-  const club = sql.exec<{ id: number; name: string }>("SELECT id, name FROM clubs WHERE id = ?", clubId).toArray()[0];
+  const club = sql.exec<Club>("SELECT id, name FROM clubs WHERE id = ?", clubId).toArray()[0];
   if (!club) throw new Problem(404, "Club no encontrado");
   return club;
+}
+
+export function requireFreeClubName(sql: SqlStorage, name: string) {
+  if (sql.exec("SELECT id FROM clubs WHERE name = ?", name).toArray().length) throw new Problem(409, "Ya existe un club con ese nombre");
 }
