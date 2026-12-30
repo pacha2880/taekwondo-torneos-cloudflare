@@ -93,6 +93,7 @@ Responde 201 con la llave, con la forma de `get_exhibition_bracket`.
 | newexhibition-36 | Se arma, se pelea entera y se ven los candidatos | siguen siendo candidatos |
 | newexhibition-37 | Un nombre de 60 emojis, con espacios alrededor | 201 |
 | newexhibition-38 | Un nombre de solo espacios | 422 `string_too_short` |
+| newexhibition-39 | Un solo atleta, con su `id` mal escrito | 422 `int_parsing` en ese `id`, y no dice que faltan |
 
 ## Verlas: `list_exhibition_brackets` y `get_exhibition_bracket`
 
