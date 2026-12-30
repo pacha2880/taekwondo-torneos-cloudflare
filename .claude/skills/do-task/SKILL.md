@@ -36,7 +36,7 @@ Si `main` avanzó mientras trabajabas, trae `main` a tu rama antes de abrir el P
 
 ## Tareas de operación: decidir sin esperar a Pacha
 
-Vale para toda tarea de `tasks/` en `main` que tenga la línea «Operación:». Pacha ya aprobó las reglas de su grupo cuando se unió el PR que lo preparó, y pidió que hacerlas no necesite otra respuesta suya (2026-12-30). No vale para preparar un grupo: ese PR siempre espera su sí.
+Vale para toda tarea de `tasks/` en `main` que tenga la línea «Operación:». Pacha ya aprobó las reglas de su grupo cuando se unió el PR que lo preparó, y pidió que hacerlas no necesite otra respuesta suya (2026-12-30). Preparar un grupo tampoco espera su sí: sigue lo que dice `AGENTS.md`.
 
 Aquí esta sección manda sobre «Cuándo parar» y sobre los «pregunta» de `AGENTS.md`. Decide así:
 

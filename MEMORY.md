@@ -7,7 +7,7 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 ## Cómo quiere trabajar Pacha
 
 - Que Claude resuelva solo. No se le pide un clic, un comando ni una etiqueta que la sesión pueda hacer (2026-12-29).
-- Un PR terminado y comprobado se une sin preguntarle, aquí y en `dev` de la API anterior. Las reglas nuevas de un grupo sí esperan su sí. En `main` de la API anterior no se une: es publicar (2026-12-30).
+- Un PR terminado y comprobado se une sin preguntarle, aquí y en `dev` de la API anterior. Tampoco esperan las reglas nuevas de un grupo: las decide la sesión y las anota en el PR, en «Decidido sin Pacha». En `main` de la API anterior no se une: es publicar (2026-12-30).
 - Que baste con «haz la siguiente tarea» o «avanza en el proyecto». Lo que haga falta para eso vive en el repo, no en el chat ni en la memoria de una computadora (2026-12-29).
 - Respuestas cortas y en español, con lo que ya funciona y lo que sigue.
 
@@ -21,7 +21,7 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 | 2026-12-29 | La ruta nueva la comprueba en producción el CI (`scripts/published.mjs`), no la sesión | Pacha no quiere dar aprobaciones, y la red de una sesión puede no llegar a producción |
 | 2026-12-29 | El juez reinicia los ids en cada partida y salta los que la grabación usó y borró | Sin eso falla cualquier operación que crea filas |
 | 2026-12-29 | Podios y ranking se guardan ya calculados y los borran disparadores SQL, no las operaciones | Sin eso se pasaba el cupo gratis de filas leídas (`QUOTA.md`). Con disparadores, una operación nueva no puede olvidarse de borrarlos. Si una operación nueva hace que dependan de otro dato, se agrega su disparador y su prueba |
-| 2026-12-30 | Dos rutinas en la nube, «Taekwondo: siguiente tarea», hacen una tarea de operación por hora cada una: la cuenta de Claude 2881 al minuto 7 y la 2883 al 37. Se encienden cuando Pacha aprueba las reglas de un grupo y se une su PR; se apagan solas cuando no queda nada que puedan hacer. Se ven en https://claude.ai/code/routines, cada una en su cuenta | Pacha no quiere pedir cada tarea. Su única parte es mirar las reglas de cada grupo: si una está mal, el código y sus casos salen mal en verde. El experimento con las tareas 05 a 10 funcionó (2026-12-29) |
+| 2026-12-30 | Dos rutinas en la nube, «Taekwondo: siguiente tarea», hacen una tarea de operación por hora cada una: la cuenta de Claude 2881 al minuto 7 y la 2883 al 37. Desde el 30, otra de la 2883 prepara el grupo que sigue. Ese día corren solo hasta el mediodía: para seguir, se les cambia el horario. Se ven en https://claude.ai/code/routines, cada una en su cuenta | Pacha no quiere pedir cada tarea. Lo que le queda es mirar las listas «Decidido sin Pacha»: si una regla está mal, el código y sus casos salen mal en verde. El experimento con las tareas 05 a 10 funcionó (2026-12-29) |
 | 2026-12-29 | Las contraseñas se guardan con scrypt y se calculan dentro del Durable Object, nunca en el Worker | Es lo único seguro que entra en el plan gratis; la medición está en `GROUPS.md` |
 | 2026-12-30 | Las reglas del grupo 1 se apartan de la API anterior en lo que lista `rules/team.md`, con ★ en cada caso | Pacha dijo que sí; ninguna partida pasa por ahí |
 
