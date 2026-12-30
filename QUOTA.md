@@ -66,6 +66,24 @@ Medido el 2026-12-30 al preparar el grupo 3, con el código de ensayo, que no se
 - La búsqueda recorre a todos los atletas. Si la pantalla busca con cada letra, 1.000 búsquedas son 7,2 % del cupo.
 - **Crece con los años:** los atletas no se borran, y no hay índice por fecha de nacimiento. Con 3.000 guardados, registrar a otros 300 leería unas 950.000 filas, el 19 %. Un índice lo arregla, pero cambia la base ya publicada (`MEMORY.md` dice cómo).
 
+## Inscripción y pesaje
+
+Medido el 2026-12-30 al preparar el grupo 4, con el código de ensayo, que no se subió: nueve torneos de 242 categorías con 300 inscritos cada uno, en 60 categorías. Solo las usan el pesaje y un `ADMIN`.
+
+| Operación | Filas leídas por pedido |
+|---|---:|
+| `create_registration` | 86 |
+| `update_registration_category` | 63 |
+| `record_weigh_in`, `clear_weigh_in`, `allow_second_weigh_in`, `disqualify_for_weight` | 19 |
+| `delete_registration` | 4 |
+| `list_registrations` de una categoría | 15 |
+| `list_registrations` de un torneo | 1.105 |
+| `list_registrations` sin filtros | 9.358, con 2.701 inscripciones |
+
+- Inscribir a 300 y pesarlos una vez lee unas 31.500 filas: 0,6 % del cupo. Cada una de esas operaciones escribe 4 filas o menos.
+- **Lo que pesa es la lista.** Si la pantalla la pide entera tras cada uno de 300 pesajes, son 331.500 filas: 6,6 % del cupo. En el día del torneo, que ya usa 39,3 %, el 50 % se pasa con unos 480 pedidos de la lista entera. Conviene pedirla por categoría.
+- Sin filtros recorre las inscripciones de todos los torneos, y crece con los años. La aplicación tiene que mandar el torneo.
+
 ## Cómo se bajó
 
 Antes, `list_tournament_podiums` y `get_tournament_ranking` recorrían el torneo entero cada vez que alguien los miraba, y las filas leídas llegaban a 7.484.596: 149,7 % del cupo. Pacha aprobó guardarlos ya calculados (2026-12-29).

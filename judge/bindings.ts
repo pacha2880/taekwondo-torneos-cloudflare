@@ -7,6 +7,10 @@ export async function sentBy(who: string | null, now: string) {
   return who && `Bearer ${await tokenOf(who, now, (env as Bindings).SECRET_KEY)}`;
 }
 
+const NO_CONTENT = 204;
+
+export const readBody = (status: number, text: string): unknown => (status === NO_CONTENT && text === "" ? null : JSON.parse(text));
+
 export async function withReadableToken(body: unknown, now: string) {
   if (typeof body !== "object" || body === null || !("access_token" in body)) return body;
   return { ...body, access_token: await claimsOf(body.access_token, now, (env as Bindings).SECRET_KEY) };

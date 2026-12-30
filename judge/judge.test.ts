@@ -1,7 +1,7 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { afterAll, expect, test, vi } from "vitest";
-import { type Bindings, sentBy, withReadableToken } from "./bindings";
+import { type Bindings, readBody, sentBy, withReadableToken } from "./bindings";
 import { DATABASE_NAME } from "../src/index";
 import { operations } from "../src/operations";
 import { firstDifference } from "./differences";
@@ -40,7 +40,7 @@ async function judge(game: Game, step: Step, expected: ExpectedTables) {
   const response = await send(step);
   const text = await response.text();
   if (response.status !== step.response.status) throw new Error(`se esperaba ${step.response.status} ${JSON.stringify(step.response.body).slice(0, 300)} y llegó ${response.status} ${text.slice(0, 300)}`);
-  const difference = firstDifference(withoutFreeTexts(step.response.body), withoutFreeTexts(await withReadableToken(JSON.parse(text), step.now)));
+  const difference = firstDifference(withoutFreeTexts(step.response.body), withoutFreeTexts(await withReadableToken(readBody(response.status, text), step.now)));
   if (difference) throw new Error(difference);
   if (response.status === 401 && response.headers.get("WWW-Authenticate") !== "Bearer") throw new Error("un 401 lleva la cabecera WWW-Authenticate: Bearer");
   expected.apply(step.changes ?? {});

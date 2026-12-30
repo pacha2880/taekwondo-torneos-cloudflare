@@ -2,7 +2,7 @@ import { randomBytes, scryptSync } from "node:crypto";
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { describe, expect, test } from "vitest";
-import type { Bindings } from "../judge/bindings";
+import { type Bindings, readBody } from "../judge/bindings";
 import { firstDifference } from "../judge/differences";
 import { withoutFreeTexts } from "../judge/free_texts";
 import type { Game } from "../judge/games";
@@ -82,6 +82,12 @@ test("el juez lee el token de quien inicia sesión y rechaza uno con otra firma"
   expect(await claimsOf(await tokenOf("table", now, secretKey), now, secretKey)).toEqual({ sub: "table", team: true, starts: 0, lasts: 28800 });
   expect(await claimsOf(await tokenOf("admin", now, secretKey), now, secretKey)).toEqual({ sub: "admin", team: null, starts: 0, lasts: 28800 });
   await expect(claimsOf(await tokenOf("foreign_signature", now, secretKey), now, secretKey)).rejects.toThrow();
+});
+
+describe("el juez acepta una respuesta sin cuerpo solo en un 204", () => {
+  test("acepta un 204 vacío", () => expect(readBody(204, "")).toBeNull());
+  test("rechaza un 200 vacío", () => expect(() => readBody(200, "")).toThrow());
+  test("rechaza un 201 vacío", () => expect(() => readBody(201, "")).toThrow());
 });
 
 describe("el juez deja libre la explicación de una fecha mal escrita, y nada más", () => {

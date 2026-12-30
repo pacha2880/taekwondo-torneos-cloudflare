@@ -1,4 +1,4 @@
-import { above, below, CHALLENGE, empty, EXPIRED, FORBIDDEN, inBody, missing, MISSING_TOKEN, NO_TOURNAMENT, problems } from "./errors.ts";
+import { above, below, CHALLENGE, empty, EXPIRED, FORBIDDEN, inBody, missing, MISSING_TOKEN, NO_TOURNAMENT, NOT_OPEN, problems } from "./errors.ts";
 import { closeRegistration, createTournament, editTournament, listCategories, listTournaments, openRegistration, seeStructure, seeTournament } from "./requests.ts";
 import { athlete, type Case, category, detail, NOW_SHOWN, NOW_STORED, registration, type Row, scene, start, tournament } from "./scene.ts";
 import { INITIAL_CATEGORY_NAMES, INITIAL_STRUCTURE } from "./structure.ts";
@@ -182,7 +182,6 @@ const opening: Case[] = [
   { id: "open-09", scene: withDeadline("DRAFT", NEXT_WEEK), request: openRegistration(1, null), status: 401, body: MISSING_TOKEN, headers: CHALLENGE },
 ];
 
-const NOT_OPEN = detail("Las inscripciones no están abiertas");
 
 const closing: Case[] = [
   { id: "close-01", scene: open, request: closeRegistration(1, "chief"), status: 200, body: { id: 1, status: "weigh_in", registration_deadline: NOW_SHOWN }, after: untouched({ status: "REGISTRATION_OPEN", registration_deadline: NOW_STORED }) },

@@ -32,3 +32,7 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-s | Un cambio afecta varias inscripciones: en qué orden salen | no está definido; en la grabación, por el `id` de la categoría que tenían | el de la grabación |
 | gap-t | Dos atletas con el mismo nombre, al ver los atletas | el orden no está definido; en la grabación va antes el de `id` menor | el de `id` menor |
 | gap-u | Dos atletas que parecen el mismo | se guardan los dos y la respuesta avisa; si los dos tienen CI, no avisa | dejarlo |
+| gap-v | A un descalificado por peso lo retiran y lo inscriben de nuevo, o lo pasan a otra categoría | queda sin pesar: puede pesarse de nuevo | dejarlo: solo lo hace un administrador |
+| gap-w | Se borra el pesaje de quien ya no entró dos veces | se puede, y empieza de cero; no queda registro de los pesos ni de quién lo borró | dejarlo |
+| gap-x | Un peso imposible en la balanza, como 400 kg | se acepta; en una categoría sin máximo queda habilitado | rechazar más de 300 kg |
+| gap-y | El peso de la balanza es muy distinto del declarado | no se avisa y el declarado no cambia | dejarlo |

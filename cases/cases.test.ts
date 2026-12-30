@@ -1,7 +1,7 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { expect, test, vi } from "vitest";
-import { type Bindings, sentBy, withReadableToken } from "../judge/bindings";
+import { type Bindings, readBody, sentBy, withReadableToken } from "../judge/bindings";
 import type { Game } from "../judge/games";
 import { isExpectedValue, storedValue } from "../judge/passwords";
 import { checkStart } from "../judge/start";
@@ -52,7 +52,7 @@ async function check({ scene, before = [], request, status, body, headers = {}, 
   for (const previous of before) expect((await send(previous)).ok).toBe(true);
   const response = await send(request);
   const text = await response.text();
-  const received = await withReadableToken(JSON.parse(text), NOW);
+  const received = await withReadableToken(readBody(response.status, text), NOW);
   const sent = `${request.method} ${request.path} ${request.body ?? ""} (${request.authorization ?? request.who ?? "sin token"})`;
   expect({ status: response.status, body: withPrintableTexts(received) }, sent).toMatchObject({ status, ...(body === undefined ? {} : { body: withPrintableTexts(body) }) });
   for (const [name, value] of Object.entries(headers)) expect(response.headers.get(name), `${sent}: cabecera ${name}`).toBe(value);
