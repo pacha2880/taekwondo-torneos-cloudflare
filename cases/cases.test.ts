@@ -1,7 +1,9 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { expect, test, vi } from "vitest";
+import { ControlledAlarm } from "../judge/alarm";
 import { type Bindings, readBody, sentBy, withReadableToken } from "../judge/bindings";
+import { EmailService, type SentEmail } from "../judge/email_service";
 import type { Game } from "../judge/games";
 import { LiveMessages } from "../judge/live_messages";
 import { isExpectedValue, storedValue } from "../judge/passwords";
@@ -10,7 +12,7 @@ import { DATABASE_NAME } from "../src/index";
 import { operations } from "../src/operations";
 import { startAlertService } from "./alert_service";
 import { cases } from "./index";
-import { type Case, LAST_ETAG, NOW, operationsOf, PASSWORD_MARK, type Request, type Row, type Scene, type WatchedMoment } from "./scene";
+import { type Case, LAST_ETAG, NOW, operationsOf, PASSWORD_MARK, type Request, type Row, type Scene, type Wake, type WatchedMoment } from "./scene";
 
 const { JUDGED_OPERATIONS } = env as Bindings;
 const written = Object.keys(operations);
@@ -66,8 +68,8 @@ async function whileStorageFails<Result>(failure: Error | undefined, work: () =>
   }
 }
 
-async function checkWithAlerts(example: Case) {
-  if (!example.alerts) return check(example);
+async function checkWithAlerts(example: Case, emails?: EmailService) {
+  if (!example.alerts) return check(example, undefined, emails);
   const variables = await runInDurableObject(database, (instance) => (instance as unknown as { env: object }).env);
   const service = startAlertService(variables, example.alerts);
   try {
@@ -79,11 +81,11 @@ async function checkWithAlerts(example: Case) {
 
 const TIMERS = ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] as const;
 
-async function checkWithTimers(example: Case) {
-  if (!example.watched) return checkWithAlerts(example);
+async function checkWithTimers(example: Case, emails?: EmailService) {
+  if (!example.watched) return checkWithAlerts(example, emails);
   vi.useFakeTimers({ toFake: ["Date", ...TIMERS] });
   try {
-    await check(example);
+    await check(example, undefined, emails);
   } finally {
     vi.useFakeTimers({ toFake: ["Date"] });
   }
@@ -91,13 +93,52 @@ async function checkWithTimers(example: Case) {
 
 const letTimePass = (seconds: number) => runInDurableObject(database, () => vi.advanceTimersByTimeAsync(seconds * 1000));
 
-async function watch(response: Response, sent: string, moments: WatchedMoment[]) {
+const usesEmails = ({ wakes, settings, nextWake, watched = [] }: Case) => Boolean(wakes || settings || nextWake !== undefined || watched.some(({ wake }) => wake));
+const ALREADY_DUE = 0;
+const alarm = new ControlledAlarm(database);
+
+const checkNextWake = (expected: string | null | undefined, moment: string) => {
+  if (expected !== undefined) expect(alarm.time === null ? null : new Date(alarm.time).toISOString(), `${moment}: cuándo despierta de nuevo`).toBe(expected);
+};
+
+async function wakeUp({ at = NOW, settings, answers, sends, alerts = [], logged = [], nextWake }: Wake, emails: EmailService, privateTexts: string[]) {
+  vi.setSystemTime(new Date(at));
+  emails.configure(settings, answers);
+  await alarm.ringIfDue(at);
+  const moment = `vuelta de las ${at}`;
+  const sent = emails.takeSent();
+  expect(sent, `${moment}: correos que salen`).toMatchObject(sends);
+  for (const [position, { sender }] of (sends as Partial<SentEmail>[]).entries()) if (sender) expect(sent[position]!.sender, `${moment}: quién envía`).toEqual(sender);
+  await emails.checkAlerts((received) => expect(received, `${moment}: alertas`).toEqual(alerts));
+  expect(emails.missingInTheLog(logged), `${moment}: falta en el registro`).toEqual([]);
+  expect(emails.takeProblemsAndLeaks([...privateTexts, ...sent.map(({ to }) => to[0]!.email)]), moment).toEqual([]);
+  checkNextWake(nextWake, moment);
+}
+
+const namesIn = ({ accounts = [], athletes = [] }: Scene) => [...accounts, ...athletes].flatMap(({ name, email }) => [name, email]).filter((text): text is string => typeof text === "string" && text !== "");
+
+async function checkWithEmails(example: Case) {
+  if (!usesEmails(example)) return checkWithTimers(example);
+  const emails = await EmailService.start(database);
+  try {
+    emails.configure(example.settings);
+    alarm.time = example.wakes && !example.before ? ALREADY_DUE : null;
+    const privateTexts = [...(example.privateTexts ?? []), ...namesIn(example.scene)];
+    await checkWithTimers({ ...example, privateTexts }, emails);
+    expect(emails.takeProblemsAndLeaks(privateTexts), "durante el pedido").toEqual([]);
+  } finally {
+    emails.stop();
+  }
+}
+
+async function watch(response: Response, sent: string, moments: WatchedMoment[], wake: (moment: Wake) => Promise<void>) {
   const messages = new LiveMessages(response);
   try {
-    for (const { after, seconds = 0, receives, closes = false } of moments) {
+    for (const { after, wake: wakeMoment, seconds = 0, receives, closes = false } of moments) {
       if (after) expect((await send(after)).ok, `${sent}: ${after.method} ${after.path}`).toBe(true);
+      if (wakeMoment) await wake(wakeMoment);
       if (seconds) await letTimePass(seconds);
-      const moment = `${sent}: lo que llega ${after ? `tras ${after.method} ${after.path}` : seconds ? `tras ${seconds} segundos` : "al abrir"}`;
+      const moment = `${sent}: lo que llega ${after ? `tras ${after.method} ${after.path}` : wakeMoment ? "tras una vuelta" : seconds ? `tras ${seconds} segundos` : "al abrir"}`;
       expect(await messages.takeAll(receives.length), moment).toMatchObject(receives);
       if (closes) await messages.waitUntilClosed();
       expect(messages.isClosed, `${moment}: se cerró`).toBe(closes);
@@ -108,7 +149,7 @@ async function watch(response: Response, sent: string, moments: WatchedMoment[])
   return messages.text;
 }
 
-async function check({ scene, before = [], request, status, body, headers = {}, absent = [], after = {}, passwords = {}, firstRound, laterRounds, storageFailure, alerts, watched }: Case, alertService?: ReturnType<typeof startAlertService>) {
+async function check({ scene, before = [], request, status, body, headers = {}, absent = [], after = {}, passwords = {}, firstRound, laterRounds, storageFailure, alerts, watched, wakes = [], settings, nextWake, privateTexts = [] }: Case, alertService?: ReturnType<typeof startAlertService>, emails?: EmailService) {
   vi.setSystemTime(new Date(NOW));
   await inStorage((storage) => put(storage, scene));
   if (before.some(({ connection }) => connection)) await waitForAMinuteWithRoom();
@@ -119,15 +160,19 @@ async function check({ scene, before = [], request, status, body, headers = {}, 
     await answer.arrayBuffer();
     lastEtag = answer.headers.get("ETag") ?? lastEtag;
   }
+  for (const wake of wakes) await wakeUp(wake, emails!, privateTexts);
+  if (wakes.length) vi.setSystemTime(new Date(NOW));
+  emails?.configure(settings);
   const response = await whileStorageFails(storageFailure, () => send(request, lastEtag));
   const sent = `${request.method} ${request.path} ${request.body ?? ""} (${request.authorization ?? request.who ?? "sin token"})`;
-  const text = watched && response.ok ? await watch(response, sent, watched) : await response.text();
+  const text = watched && response.ok ? await watch(response, sent, watched, (wake) => wakeUp(wake, emails!, privateTexts)) : await response.text();
   alertService?.checkAnsweredFirst(sent);
   const received = watched && response.ok ? null : await withReadableToken(readExpectedBody(response.status, text), NOW);
   expect({ status: response.status, body: withPrintableTexts(received) }, sent).toMatchObject({ status, ...(body === undefined ? {} : { body: withPrintableTexts(body) }) });
   for (const [name, value] of Object.entries(headers)) expect(response.headers.get(name), `${sent}: cabecera ${name}`).toBe(value.replace(LAST_ETAG, lastEtag));
   expect(response.headers.get("ETag") ?? '"no lleva"', `${sent}: un ETag va entre comillas`).toMatch(/^"[^"]+"$/);
   for (const hidden of absent) expect(text, `${sent}: no tiene que salir ${hidden}`).not.toContain(hidden);
+  checkNextWake(nextWake, sent);
   if (alerts) await alertService?.check(sent, text, alerts);
   await inStorage((storage) => {
     const { sql } = storage;
@@ -152,11 +197,13 @@ async function check({ scene, before = [], request, status, body, headers = {}, 
 vi.useFakeTimers({ toFake: ["Date"] });
 vi.setSystemTime(new Date(NOW));
 
+await alarm.takeControl();
+
 test("lo que se prueba está escrito", () => {
   expect(requested.filter((operation) => !written.includes(operation)), "faltan en src/operations/index.ts").toEqual([]);
 });
 
 for (const example of cases.filter((candidate) => operationsOf(candidate).every((operation) => requested.includes(operation))))
   test(example.id, async () => {
-    for (let attempt = 0; attempt < (example.repeat ?? 1); attempt++) await checkWithTimers(example);
+    for (let attempt = 0; attempt < (example.repeat ?? 1); attempt++) await checkWithEmails(example);
   });

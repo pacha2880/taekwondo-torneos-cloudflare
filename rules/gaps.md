@@ -45,7 +45,7 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-ah | Se llama a un atleta que ya está llamado o peleando en otro combate | se acepta y no avisa | dejarlo: lo ve la mesa |
 | gap-ai | Se deshace el llamado de un combate ya inspeccionado | se borran las dos marcas y no queda registro | dejarlo |
 | gap-aj | Dos combates en curso en la misma área | la pantalla muestra como actual el primero de la cola; el otro sale entre los siguientes | dejarlo |
-| gap-ak | Con la pantalla abierta, vence la fecha límite de inscripción y nadie guarda nada | no llega ningún aviso; sale con el próximo cambio | dejarlo: antes de iniciar no hay combates que mirar |
+| gap-ak | Con la pantalla abierta, vence la fecha límite de inscripción y nadie guarda nada | llega `weigh_in` cuando se arman los correos de cierre, en menos de un minuto (closing-25) | dejarlo |
 | gap-al | Se le quita el permiso a un `ADMIN` que tiene abierta la pantalla de un torneo en preparación | la sigue viendo hasta 30 minutos | dejarlo: no trae ningún dato privado |
 | gap-am | La final se ganó sin pelear, y se corrige quién ganó la semifinal | no se puede: responde que el combate siguiente ya se peleó, aunque no fue así | poder corregirlo, y que el nuevo gane la final |
 | gap-an | Se corrige a retiro un combate donde el ganador ya tenía los rounds para ganar | se acepta, y después ese retiro no se puede deshacer | dejarlo: se corrige de nuevo |
@@ -58,3 +58,8 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-au | Se borra un puntaje de poomsae y la mesa carga otro | empieza un plazo nuevo para corregir | dejarlo: solo un administrador lo borra |
 | gap-av | Se corrige un puntaje de poomsae sin cambiarlo | se acepta, y queda en la bitácora | dejarlo |
 | gap-aw | El acta de una categoría de poomsae | no hay: responde 422 | dejarlo: la clasificación ya trae los datos |
+| gap-ax | Brevo está caído más de unos minutos | cada minuto gasta un intento del primer correo pendiente: a los 5 queda `failed` y sigue el próximo | esperar más entre un intento y otro |
+| gap-bb | Se reintenta varias veces seguidas con Brevo caído | cada vez empieza una vuelta y gasta un intento del primer pendiente; la API anterior esperaba hasta un minuto | dejarlo: lo hace un administrador a propósito |
+| gap-ay | Un correo salió y el servidor se corta antes de anotarlo | sale de nuevo | dejarlo: repetido es mejor que perdido |
+| gap-az | Se inscribe o se retira a alguien después del cierre | nadie recibe otro correo | dejarlo |
+| gap-ba | Un torneo termina sin que se hayan entregado los premios | se puede finalizar, y se siguen entregando | dejarlo |
