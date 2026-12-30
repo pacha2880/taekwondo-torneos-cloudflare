@@ -38,6 +38,7 @@ import { get_scoresheet } from "./get_scoresheet";
 import { get_tournament } from "./get_tournament";
 import { get_tournament_ranking } from "./get_tournament_ranking";
 import { health_check } from "./health_check";
+import { link_athlete_to_account } from "./link_athlete_to_account";
 import { list_accounts } from "./list_accounts";
 import { list_areas } from "./list_areas";
 import { list_athlete_matches } from "./list_athlete_matches";
@@ -130,6 +131,7 @@ export const operations: Record<string, Operation | undefined> = {
   get_tournament,
   get_tournament_ranking,
   health_check,
+  link_athlete_to_account,
   list_accounts,
   list_areas,
   list_athlete_matches,
