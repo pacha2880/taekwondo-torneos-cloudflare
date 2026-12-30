@@ -77,8 +77,8 @@ test("en un multipart, un nombre entre comillas con un signo igual es otro campo
   expect(await statusOf(request)).toBe(200);
 });
 
-test("un multipart con un archivo sin comillas sigue siendo un archivo", async () => {
-  const request = multipartWithHeaders((name) => `Content-Disposition: form-data; name=${name}; filename=clave.txt; filename*=utf-8''clave.txt`);
+test.each(["filename=clave.txt", "filename*=utf-8''clave.txt", 'filename=""'])("en un multipart, un campo con %s es un archivo", async (file) => {
+  const request = multipartWithHeaders((name) => `Content-Disposition: form-data; name=${name}; ${file}`);
   expect(await answerTo(request)).toMatchObject({ status: 422, body: { detail: [{ type: "string_type" }, { type: "string_type" }] } });
 });
 
@@ -105,6 +105,10 @@ test.each([
 
 test("en un multipart, el separador en medio de un valor es parte del valor", async () => {
   const password = "x--Limite\r\nContent-Disposition: form-data; name=a\r\n\r\nb";
+  expect(await statusWithPassword(password)).toBe(200);
+});
+
+test.each([" clave ", "clave\r\n", "clave\r", "\r\n\r\nclave"])("en un multipart, la contraseña %j llega con sus espacios y saltos", async (password) => {
   expect(await statusWithPassword(password)).toBe(200);
 });
 
