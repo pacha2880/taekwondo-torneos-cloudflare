@@ -86,3 +86,29 @@ test.each(["application/json-seq", "application/json.v1", "application/problem+j
     });
   },
 );
+
+const sendBytes = (bytes: number[]) => {
+  const { method, path } = loadRound(1, 1, 5, 3);
+  return ask(path, { method, body: new Uint8Array(bytes), headers: { "Content-Type": "application/json" } });
+};
+const bytesOf = (text: string) => [...new TextEncoder().encode(text)];
+const withName = (...name: number[]) => [...bytesOf('{"name":"'), ...name, ...bytesOf('"}')];
+const NOT_JSON = { status: 422, body: { detail: [{ type: "json_invalid", loc: ["body", expect.any(Number)], msg: "El cuerpo no es un JSON válido", input: {} }] } };
+
+test.each<[string, number[]]>([
+  ["una ñ en Latin-1", withName(0xf1)],
+  ["una ñ cortada por la mitad", withName(0xc3)],
+  ["medio emoji", withName(0xed, 0xa0, 0x80)],
+  ["un byte suelto al final", [...bytesOf("{}"), 0x80]],
+])("un cuerpo con %s no es UTF-8 y por eso no es un JSON", async (_, bytes) => {
+  expect(await sendBytes(bytes)).toMatchObject(NOT_JSON);
+});
+
+test.each<[string, number[]]>([
+  ["una ñ", withName(0xc3, 0xb1)],
+  ["un emoji", withName(0xf0, 0x9f, 0xa5, 0x8b)],
+  ["la marca de UTF-8 al principio", [0xef, 0xbb, 0xbf, ...bytesOf("{}")]],
+  ["el signo �, escrito a propósito", withName(0xef, 0xbf, 0xbd)],
+])("un cuerpo con %s es un JSON", async (_, bytes) => {
+  expect(await sendBytes(bytes)).toEqual(rejected("No autenticado: falta el token de acceso"));
+});
