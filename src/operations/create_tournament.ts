@@ -15,7 +15,7 @@ export const create_tournament: Operation = async (call) => {
 
   const created = storage.transactionSync(() => {
     const tournament = sql
-      .exec<StoredTournament & { id: number }>(`INSERT INTO tournaments (name, date, location, status) VALUES (?, ?, ?, 'DRAFT') RETURNING ${TOURNAMENT_COLUMNS}`, name, day, location)
+      .exec<StoredTournament>(`INSERT INTO tournaments (name, date, location, status) VALUES (?, ?, ?, 'DRAFT') RETURNING ${TOURNAMENT_COLUMNS}`, name, day, location)
       .one();
     sql.exec("INSERT INTO areas (tournament_id, name, color) VALUES (?1, 'Área 1', '#1E88E5'), (?1, 'Área 2', '#43A047')", tournament.id);
     saveInitialStructure(sql, tournament.id);

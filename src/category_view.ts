@@ -1,4 +1,5 @@
 import { categoryName } from "./category_name";
+import { IS_FESTIVAL_IN_SQL } from "./festival";
 import { shownOption } from "./stored_values";
 
 export type StoredCategory = {
@@ -22,3 +23,17 @@ export const showCategory = (category: StoredCategory) => ({
   has_bracket: category.has_bracket === 1,
   is_festival: category.is_festival === 1,
 });
+
+export const showCategoriesWithIds = (sql: SqlStorage, categoryIds: number[]) =>
+  sql
+    .exec<StoredCategory>(
+      `SELECT ${CATEGORY_COLUMNS}, grade_groups.name AS grade_group_name, ${IS_FESTIVAL_IN_SQL} AS is_festival
+      FROM categories
+      JOIN age_divisions ON age_divisions.id = age_division_id
+      LEFT JOIN grade_groups ON grade_groups.id = grade_group_id
+      WHERE categories.id IN (SELECT value FROM json_each(?))
+      ORDER BY categories.id`,
+      JSON.stringify(categoryIds),
+    )
+    .toArray()
+    .map(showCategory);

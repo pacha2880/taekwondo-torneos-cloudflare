@@ -194,3 +194,24 @@ test.each([
 
   expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual(expected);
 });
+
+test("ver dónde encaja un atleta, y una categoría, leen lo que dice QUOTA.md", async () => {
+  const seen = await runInDurableObject(env.DATABASE.getByName("dónde encaja"), async (_, { storage }) => {
+    const cursors: Cursor[] = [];
+    const api = createApi(recordingCursors(storage, cursors), env);
+    const headers = { Authorization: (await sentBy("admin", new Date().toISOString()))!, "Content-Type": "application/json" };
+    const ask = async (path: string, body?: object) => {
+      cursors.length = 0;
+      const response = await api.request(`/api/v1${path}`, { method: body ? "POST" : "GET", headers, body: body && JSON.stringify(body) });
+      expect(response.ok).toBe(true);
+      return { body: await response.json(), read: cursors.reduce((total, { rowsRead }) => total + rowsRead, 0) };
+    };
+    for (const id of numbered(SAVED_TOURNAMENTS, (id) => id)) await ask("/tournaments", { name: `Copa ${id}`, date: "2026-11-15", location: "Coliseo" });
+    insert(storage.sql, "clubs", { id: 1, name: "Club 1" });
+    insert(storage.sql, "athletes", athlete(1, 1));
+    const fits = await ask("/athletes/1/eligible-categories?tournament_id=1");
+    return { fits: (fits.body as unknown[]).length, readToFit: fits.read, readOneCategory: (await ask("/categories/1")).read };
+  });
+
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ fits: 2, readToFit: 288, readOneCategory: 6 });
+});
