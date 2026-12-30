@@ -3,10 +3,13 @@ import { env } from "cloudflare:workers";
 import { expect, test } from "vitest";
 import { callMatch, correctMatch, deliverAward, inspectMatch, listAwards, recordScore, seeAthleteMatches, seeClubMatches, seeLive, watchLive } from "../cases/requests";
 import { sentBy } from "../judge/bindings";
+import { standInForGoogle } from "../judge/google_keys";
 import { athlete, bracket, category, forfeit, loadRound, podiums, ranking, registration, type Request as Sent, type Row, scene, seeBracket, start, tournament, undo } from "../cases/scene";
 import { createApi } from "../src/api";
 import { scheduleIfForgotten } from "../src/closing_rounds";
 import { DATABASE_NAME } from "../src/index";
+
+standInForGoogle();
 
 const SPARRING_SIZES = Array.from({ length: 8 }, () => [2, 3, 5, 8, 12]).flat();
 const POOMSAE_SIZES = [10, 10, 10];
@@ -46,7 +49,7 @@ function recordingCursors(storage: DurableObjectStorage, cursors: Cursor[]) {
       return cursor;
     },
   };
-  return { sql, transactionSync: <Result>(work: () => Result) => storage.transactionSync(work) } as DurableObjectStorage;
+  return { sql, kv: storage.kv, transactionSync: <Result>(work: () => Result) => storage.transactionSync(work) } as DurableObjectStorage;
 }
 
 function insert(sql: SqlStorage, table: string, row: Row) {
@@ -476,4 +479,26 @@ test("con alguien mirando, entregar un premio en una llave de 12 lee lo que dice
   });
 
   expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ delivery: 170, board: 0 });
+});
+
+test("una familia con dos inscripciones lee lo que dice QUOTA.md, con el torneo o sin él", async () => {
+  const seen = await runInDurableObject(env.DATABASE.getByName("las inscripciones de una familia"), async (_, { storage }) => {
+    storage.transactionSync(() => {
+      for (const [table, rows] of Object.entries(registrationsOfNineTournaments())) for (const row of rows) insert(storage.sql, table, row);
+      storage.sql.exec("DELETE FROM registrations WHERE athlete_id = 1 AND id > ?", 2 * SAVED_ATHLETES);
+    });
+    const cursors: Cursor[] = [];
+    const api = createApi(recordingCursors(storage, cursors), env);
+    const headers = { Authorization: (await sentBy("family:ana", new Date().toISOString()))! };
+    const ask = async (query: string) => {
+      cursors.length = 0;
+      const response = await api.request(`/api/v1/account/registrations${query}`, { headers });
+      return { shown: (await response.json<unknown[]>()).length, read: cursors.reduce((total, { rowsRead }) => total + rowsRead, 0) };
+    };
+    await ask("");
+    storage.sql.exec("UPDATE athletes SET account_id = 1 WHERE id = 1");
+    return { all: await ask(""), ofTournament: await ask("?tournament_id=1") };
+  });
+
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ all: { shown: 2, read: 22 }, ofTournament: { shown: 1, read: 22 } });
 });
