@@ -20,6 +20,7 @@ import { closingEmails } from "./outbox.ts";
 import { poomsaeScores } from "./poomsae.ts";
 import { queues } from "./queues.ts";
 import { registrations } from "./registrations.ts";
+import { service } from "./service.ts";
 import { starting } from "./start.ts";
 import { structure } from "./structure.ts";
 import { team } from "./team.ts";
@@ -27,4 +28,4 @@ import { tournaments } from "./tournaments.ts";
 import { validation } from "./validation.ts";
 import { weighIns } from "./weigh_in.ts";
 
-export const cases = [...access, ...validation, ...matches, ...starting, ...medals, ...team, ...tournaments, ...structure, ...categories, ...formats, ...clubs, ...athletes, ...athleteUpdates, ...registrations, ...weighIns, ...areas, ...categoryAreas, ...queues, ...calls, ...athleteMatches, ...live, ...corrections, ...exhibition, ...poomsaeScores, ...awards, ...finishing, ...closingEmails, ...alerts];
+export const cases = [...access, ...validation, ...matches, ...starting, ...medals, ...team, ...tournaments, ...structure, ...categories, ...formats, ...clubs, ...athletes, ...athleteUpdates, ...registrations, ...weighIns, ...areas, ...categoryAreas, ...queues, ...calls, ...athleteMatches, ...live, ...corrections, ...exhibition, ...poomsaeScores, ...awards, ...finishing, ...closingEmails, ...alerts, ...service];
