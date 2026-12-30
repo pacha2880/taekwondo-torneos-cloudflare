@@ -2,6 +2,8 @@ export type Value = string | number | null;
 export type Row = Record<string, Value>;
 export type Scene = Record<string, Row[]>;
 export type Request = { operation: string; method: string; path: string; body?: string; who: string | null; authorization?: string; contentType?: string | null; connection?: string };
+export type AlertService = "accepts" | "rejects" | "redirects" | "unreachable" | "slow";
+export type ExpectedAlerts = { service?: AlertService; without?: "ALERTS_URL" | "ALERTS_KEY"; sent: object[]; logged?: string[]; absent?: string[] };
 export type Case = {
   id: string;
   scene: Scene;
@@ -16,7 +18,12 @@ export type Case = {
   firstRound?: string[];
   laterRounds?: string[];
   repeat?: number;
+  needs?: string[];
+  missingTable?: string;
+  alerts?: ExpectedAlerts;
 };
+
+export const operationsOf = ({ request, before = [], needs = [] }: Case) => [request.operation, ...before.map(({ operation }) => operation), ...needs];
 
 export const NOW = "2026-11-15T14:00:00.000Z";
 export const NOW_STORED = "2026-11-15 14:00:00.000000";
