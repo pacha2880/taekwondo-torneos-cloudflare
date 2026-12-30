@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      checked_code:
+        description: Huella del código que ya pasó las pruebas en su PR. Vacía, se prueba todo.
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -16,36 +21,44 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  protected:
-    name: Reglas, casos y juez sin tocar
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
+  check:
+    name: Comprobar
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    outputs:
+      code: ${{ steps.code.outputs.fingerprint }}
     steps:
-      - uses: actions/checkout@v6
+      - &checkout
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - run: node scripts/protected.mjs
+      - &protected
+        name: Reglas, casos y juez sin tocar
+        run: node scripts/protected.mjs
         env:
           GH_TOKEN: ${{ github.token }}
-
-  check:
-    name: Pruebas, casos y juez
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - &fingerprint
+        name: Huella del código
+        id: code
+        run: |
+          fingerprint=$(git rev-parse 'HEAD^{tree}')
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+      - &node
+        uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run check
+      - &install
+        run: npm ci
+      - name: Pruebas, casos y juez
+        run: npm run check
 
   merge:
     name: Unir
-    needs: [protected, check]
+    needs: check
     if: github.event_name == 'pull_request' && !github.event.pull_request.draft
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     permissions:
       contents: write
@@ -54,27 +67,31 @@ jobs:
     steps:
       - run: |
           gh pr merge "$PULL" --squash --delete-branch --match-head-commit "$REVIEWED"
-          gh workflow run ci.yml --ref main
+          gh workflow run ci.yml --ref main -f checked_code="$CHECKED_CODE"
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           PULL: ${{ github.event.pull_request.number }}
           REVIEWED: ${{ github.event.pull_request.head.sha }}
+          CHECKED_CODE: ${{ needs.check.outputs.code }}
 
-  deploy:
+  publish:
     name: Publicar en Cloudflare
-    needs: [protected, check]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: node scripts/deploy.mjs
+      - *checkout
+      - *protected
+      - *fingerprint
+      - *node
+      - *install
+      - name: Pruebas, casos y juez, si este código no pasó ya en su PR
+        if: github.actor != 'github-actions[bot]' || inputs.checked_code != steps.code.outputs.fingerprint
+        run: npm run check
+      - name: Publicar
+        if: github.ref == 'refs/heads/main'
+        run: node scripts/deploy.mjs
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
