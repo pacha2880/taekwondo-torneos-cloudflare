@@ -35,6 +35,16 @@
        }
       }
      },
+     "400": {
+      "description": "No se pudo leer el formulario.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
+        }
+       }
+      }
+     },
      "401": {
       "description": "Usuario o contraseña incorrectos (el mismo mensaje si el usuario no existe o está desactivado).",
       "content": {
@@ -51,6 +61,16 @@
        "application/json": {
         "schema": {
          "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Demasiados intentos desde la misma conexión.",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorResponse"
         }
        }
       }

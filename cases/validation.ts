@@ -50,6 +50,8 @@ export const validation: Case[] = [
   { id: "validation-31", scene: people, request: createUser({ username: 5 }), ...wrong(inBody("string_type", "username", "Tiene que ser un texto", 5)) },
   { id: "validation-32", scene: people, request: createUser({ password: null }), ...wrong(inBody("string_type", "password", "Tiene que ser un texto", null)) },
   { id: "validation-33", scene: people, request: createUser({ username: "" }), ...wrong(NO_NAME) },
+  { id: "validation-52", scene: people, request: createUser({ username: "   " }), ...wrong({ ...NO_NAME, input: "   " }) },
+  { id: "validation-53", scene: people, request: createUser({ username: "mesa\ud800", password: "12345678\ud800" }), ...wrong(inBody("string_type", "username", "Tiene que ser un texto", "mesa\ud800"), inBody("string_type", "password", "Tiene que ser un texto", "12345678\ud800")) },
   { id: "validation-34", scene: people, request: updateUser(1, { password: "1234567" }), ...wrong(tooShort("1234567")) },
   { id: "validation-35", scene: people, request: createUser({ password: "🥋".repeat(7) }), ...wrong(tooShort("🥋".repeat(7))) },
   { id: "validation-36", scene: people, request: createUser({ username: "x".repeat(61) }), ...wrong(inBody("string_too_long", "username", "Puede tener hasta 60 caracteres", "x".repeat(61), { max_length: 60 })) },

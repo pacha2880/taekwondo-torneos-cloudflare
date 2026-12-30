@@ -4,11 +4,15 @@ Amplía `rules/validation.md`: el orden de las comprobaciones y la forma del 422
 
 El largo de un texto se cuenta en caracteres: un emoji es uno, aunque ocupe dos lugares en JavaScript.
 
+Los casos con ★ son distintos de la API anterior a propósito: `rules/team.md` dice cuáles y por qué.
+
 | Caso | Situación | `type` | `msg` | `ctx` |
 |---|---|---|---|---|
 | validation-31 | Un número donde va un texto | `string_type` | `Tiene que ser un texto` | |
 | validation-32 | `null` donde va un texto obligatorio | `string_type` | igual | |
 | validation-33 | Texto vacío donde el mínimo es 1 | `string_too_short` | `No puede quedar vacío` | `{"min_length": 1}` |
+| validation-52 ★ | Solo espacios, en un texto que se recorta; `input` es lo que llegó | `string_too_short` | igual | igual |
+| validation-53 ★ | Un texto con medio emoji, `"\ud800"`, donde va un texto | `string_type` | `Tiene que ser un texto` | |
 | validation-34 | Texto corto, con otro mínimo | `string_too_short` | `Tiene que tener al menos 8 caracteres` | `{"min_length": 8}` |
 | validation-35 | 7 emojis donde el mínimo es 8 | `string_too_short` | igual | igual |
 | validation-36 | Texto largo, por uno | `string_too_long` | `Puede tener hasta 60 caracteres` | `{"max_length": 60}` |

@@ -40,4 +40,10 @@ Medido el 2026-12-29 con un Worker de prueba en la cuenta pacha2881, ya borrado:
 | En el Durable Object | 120 de 120 | 208 ms, y 313 el más lento |
 | En el Worker | 97 de 120; los demás, 503 `exceededCpu` | 209 ms, y 426 el más lento |
 
-Mientras calcula, el objeto no atiende otra cosa: con unas decenas de inicios de sesión al día no se nota. Con miles sí: es el vacío gap-l de `rules/gaps.md`.
+Mientras calcula, el objeto no atiende otra cosa: unos 5 inicios de sesión por segundo lo ocuparían entero. Por eso `login` tiene un tope.
+
+**Grupo 1, tope de `login`: el [Rate Limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) de Cloudflare, llamado desde la operación, dentro del Durable Object.** Lo caro es calcular la contraseña, no llegar al objeto, y así ninguna forma rara de escribir la ruta se lo salta.
+
+- Son 30 por minuto porque en un coliseo todos salen por la misma conexión. Treinta contraseñas ocupan unos 6 segundos de cada minuto.
+- La cuenta es aproximada, y con `period` solo se puede elegir 10 o 60 segundos.
+- Medido el 2026-12-30 con un Worker de prueba en la cuenta pacha2881, ya borrado, con tope de 30: de 60 pedidos seguidos pasaron 31, igual en el objeto que en el Worker. Tras 65 segundos, de 90 pedidos de a 6 pasaron 18 en el objeto y 19 en el Worker. `CF-Connecting-IP` llega al objeto.

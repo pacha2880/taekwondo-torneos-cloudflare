@@ -22,6 +22,7 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 | 2026-12-29 | Podios y ranking se guardan ya calculados y los borran disparadores SQL, no las operaciones | Sin eso se pasaba el cupo gratis de filas leídas (`QUOTA.md`). Con disparadores, una operación nueva no puede olvidarse de borrarlos. Si una operación nueva hace que dependan de otro dato, se agrega su disparador y su prueba |
 | 2026-12-29 | Experimento: dos rutinas en la nube, «Taekwondo: siguiente tarea», hacen una tarea por hora cada una, cruzadas cada media hora: la cuenta de Claude 2881 al minuto 7 y la 2883 al 37. Terminan con la tarea 10. Se ven y se apagan en https://claude.ai/code/routines, cada una en su cuenta | Pacha no quiere pedir cada tarea. La 11 queda fuera: con los números de la 08, 09 y 10 se decide si se sigue, necesita el otro repo y su PR espera el sí de Pacha |
 | 2026-12-29 | Las contraseñas se guardan con scrypt y se calculan dentro del Durable Object, nunca en el Worker | Es lo único seguro que entra en el plan gratis; la medición está en `GROUPS.md` |
+| 2026-12-30 | Las reglas del grupo 1 se apartan de la API anterior en lo que lista `rules/team.md`, con ★ en cada caso | Pacha dijo que sí a las propuestas; el juez no las contradice, porque ninguna partida pasa por ahí |
 
 ## Tropiezos ya resueltos
 

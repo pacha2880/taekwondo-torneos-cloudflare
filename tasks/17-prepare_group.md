@@ -8,7 +8,7 @@ Esta tarea no escribe nada en `src/`: quien define las reglas no es quien las im
 
 1. **Choques.** Si el grupo está en «Lo que puede chocar con Cloudflare», resuélvelo primero. Si la salida cambia algo que nota quien usa la API, para y pregunta.
 2. **Reglas.** Lee en la API anterior las operaciones del grupo y escribe sus tablas en `rules/`, sin nombrar su código. Una fila por situación, con sus vecinas: justo antes, justo después, vacío, repetido, sin permiso.
-3. **Casos.** Un caso por fila en `cases/`. Córrelos contra la API anterior con su script `check_cases.py`. Si uno no coincide, el equivocado es el caso.
+3. **Casos.** Un caso por fila en `cases/`. Córrelos contra la API anterior con su script `check_cases.py`. Si uno no coincide, el equivocado es el caso. Los que llevan ★ en `rules/` no coinciden a propósito.
 4. **Vacíos.** Lo que nadie decidió va a `rules/gaps.md`, con lo de hoy y una propuesta.
 5. **Partidas.** En el script `record_games.py` de la API anterior, agrega una clase como `TeamGameRecorder` con las operaciones del grupo, graba torneos nuevos y súmalos a `judge/games/`. Ese cambio va en un PR a la rama `dev` de aquel repo.
 6. **Ensayo.** En una copia fuera del repo, escribe las operaciones, mira pasar los casos y el juez, y mete errores a propósito. Lo que nadie detecta es un caso que falta. Esa copia no se sube.

@@ -2,6 +2,15 @@
 
 Quién puede llamar cada operación está en `rules/access.md`; la forma de los 422, en `rules/validation.md` y `rules/fields.md`; cómo se guarda una contraseña, en `rules/data.md`.
 
+## Distinto de la API anterior
+
+Pacha lo decidió el 2026-12-30. Los casos marcados con ★ no coinciden con la API anterior a propósito, y las partidas grabadas no los muestran.
+
+- `login` tiene un tope de pedidos por conexión.
+- El nombre de un usuario nuevo se recorta, y uno de solo espacios se rechaza.
+- Un formulario roto, un archivo donde va un texto o un texto con medio emoji dan un error claro en español.
+- Los usuarios del equipo de la API anterior no se copian: sus contraseñas están en argon2, que Cloudflare no tiene. Se crean de nuevo.
+
 ## Palabras
 
 - **Administrador:** el de las variables `ADMIN_USERNAME` y `ADMIN_PASSWORD`. No tiene fila en `team_users` y no aparece en la lista.
@@ -14,10 +23,12 @@ Los roles salen siempre en orden alfabético: `admin`, `awards`, `control_table`
 
 Recibe un formulario con `username` y `password`. La cabecera `Authorization` no se mira.
 
+Antes que nada, incluso de leer el formulario, se cuenta el pedido: una misma conexión puede hacer 30 por minuto, entre buenos y malos. El que pasa el tope recibe 429 `Demasiados intentos. Espera un minuto y vuelve a probar`. La conexión es la cabecera `CF-Connecting-IP`, que en producción pone Cloudflare y nadie puede falsear; un pedido sin ella no se cuenta. La cuenta de Cloudflare es aproximada: puede dejar pasar alguno de más o cortar un poco antes.
+
 1. Si `username` es igual al del administrador, solo vale `ADMIN_PASSWORD`. No se busca en `team_users`.
 2. Si no, se busca en `team_users`. Tiene que estar activo y la contraseña tiene que coincidir.
 
-Los dos textos se comparan tal como llegan: cuentan las mayúsculas y los espacios. Cuando no hay usuario con quien comparar, se calcula igual una contraseña guardada cualquiera: si respondiera antes, se sabría qué usuarios existen.
+Los dos textos se comparan tal como llegan: cuentan las mayúsculas y los espacios, y no se recortan. Cuando no hay usuario con quien comparar, se calcula igual una contraseña guardada cualquiera: si respondiera antes, se sabría qué usuarios existen.
 
 Responde 200 con `access_token`, `token_type` `bearer`, `expires_in` 28800 y `roles`. El token lleva lo que dice `rules/access.md`: `sub`, `iat` con la hora actual en segundos enteros, `exp` 28800 segundos después y `team` en `true` solo si es del equipo. Lleva además `roles`, para quien lo quiera leer; el servidor no los usa.
 
@@ -36,10 +47,17 @@ Responde 200 con `access_token`, `token_type` `bearer`, `expires_in` 28800 y `ro
 | login-11 | La contraseña con otra mayúscula | 401, el mismo texto |
 | login-12 | Un token inválido en `Authorization` | 200 |
 | login-13 | Hay un usuario del equipo que se llama como el administrador, y llega la contraseña del administrador | 200 como administrador |
+| login-26 ★ | Es el pedido 31 del minuto desde la misma conexión, con la contraseña bien | 429 `Demasiados intentos. Espera un minuto y vuelve a probar` |
+| login-27 | Es el pedido 30 | 200 |
+| login-28 | Otra conexión ya pasó el tope | 200 |
+| login-29 | Su conexión pasó el tope y llama a otra operación | 200 |
+| login-30 ★ | Es el pedido 31, y el formulario está vacío | 429, el mismo texto |
 
 ### El formulario
 
 Un campo que falta es un error `missing`, `Falta este campo`, con `loc` `["body", "username"]` e `input` `null`. No es como en un cuerpo JSON, donde `input` es el cuerpo entero.
+
+El `Content-Type` vale en mayúsculas o minúsculas, con `charset` o sin él.
 
 | Caso | Situación | Resultado |
 |---|---|---|
@@ -55,6 +73,10 @@ Un campo que falta es un error `missing`, `Falta este campo`, con `loc` `["body"
 | login-23 | Un campo de más, como `grant_type` | se ignora |
 | login-24 | Una contraseña con bytes que no son UTF-8 | 401, el mismo texto que login-03 |
 | login-25 | Una contraseña con `+` y con `%2B` | un espacio y un signo más |
+| login-31 ★ | `Content-Type` en mayúsculas y con `charset` | vale |
+| login-32 ★ | Un `multipart/form-data` que no dice su `boundary` | 400 `No se pudo leer el formulario` |
+| login-34 ★ | Un `multipart/form-data` cortado por la mitad | 400, el mismo texto |
+| login-33 ★ | `password` llega como archivo | 422 `string_type`, `Tiene que ser un texto`, con `input` `null` |
 
 ## Quién soy: `read_current_user`
 
@@ -86,11 +108,11 @@ Una lista con los datos de cada usuario, por `id`.
 
 | Campo | Qué acepta |
 |---|---|
-| `username` | texto de 1 a 60 caracteres |
-| `password` | texto de 8 a 128 caracteres |
+| `username` | texto de 1 a 60 caracteres, contados después de quitarle los espacios de los costados |
+| `password` | texto de 8 a 128 caracteres; no se recorta |
 | `roles` | lista de 1 a 5 roles, sin repetir; si se repite uno, `value_error` con `Un rol no puede repetirse` |
 
-El nombre no puede ser el de otro usuario ni el del administrador, sin importar las mayúsculas, tampoco las de letras con tilde (gap-o de `rules/gaps.md`): 409 `Ya existe un usuario con ese nombre`. Si todo está bien, se guarda activo y responde 201 con sus datos.
+El nombre no puede ser el de otro usuario ni el del administrador, sin importar las mayúsculas, tampoco las de letras con tilde: 409 `Ya existe un usuario con ese nombre`. Se compara ya recortado. Si todo está bien, se guarda recortado y activo y responde 201 con sus datos.
 
 | Caso | Situación | Resultado |
 |---|---|---|
@@ -101,7 +123,7 @@ El nombre no puede ser el de otro usuario ni el del administrador, sin importar 
 | create-05 | Ya existe con otra mayúscula | 409 |
 | create-06 | Ya existe, pero está desactivado | 409 |
 | create-07 | El nombre del administrador, en mayúsculas | 409 |
-| create-08 | Un nombre con espacios alrededor | 201, y se guarda con los espacios |
+| create-08 ★ | Un nombre con espacios alrededor | 201, y se guarda sin ellos |
 | create-09 | El nombre ya existe y la contraseña es corta | 422 |
 | create-10 | `id` e `is_active` en `false`, que no son campos de esta operación | 201: se ignoran y nace activo |
 | create-11 | La mesa | 403 `No tienes permiso para esta acción` |
@@ -111,6 +133,10 @@ El nombre no puede ser el de otro usuario ni el del administrador, sin importar 
 | create-15 | Una contraseña de 8 emojis | 201 |
 | create-16 | Una contraseña de 128 caracteres | 201 |
 | create-17 | La misma contraseña que otro usuario | 201, y lo guardado es distinto |
+| create-18 ★ | El nombre de otro usuario, con espacios alrededor | 409 |
+| create-19 ★ | El nombre de otro usuario, con otra mayúscula en una letra con tilde: `Ñandú` y `ñANDÚ` | 409; así era con Postgres, y la grabación corrió en SQLite |
+| create-20 ★ | Un nombre de 60 caracteres, con espacios alrededor | 201 |
+| create-21 | Una contraseña con espacios en los costados | 201, y se guarda con ellos |
 
 ## Editar un usuario: `update_team_user`
 

@@ -1,4 +1,4 @@
-import { ADMIN_PASSWORD, type Case, createUser, detail, login, loginWithBody, passwordOf, seeTeam, team as teamOf, updateUser, whoAmI } from "./scene.ts";
+import { ADMIN_PASSWORD, type Case, createUser, detail, login, loginWithBody, passwordOf, type Request, seeTeam, team as teamOf, updateUser, whoAmI } from "./scene.ts";
 
 const WRONG = detail("Usuario o contraseña incorrectos");
 const INVALID = detail("Token inválido");
@@ -14,6 +14,11 @@ const missingField = (name: string) => ({ type: "missing", loc: ["body", name], 
 const BOTH_MISSING = { detail: [missingField("username"), missingField("password")] };
 const form = (fields: string[][]) => new URLSearchParams(fields).toString();
 const MULTIPART = [["username", "table"], ["password", passwordOf("table")]].map(([name, value]) => `--${BOUNDARY}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`).join("") + `--${BOUNDARY}--\r\n`;
+const CUT_MULTIPART = `--${BOUNDARY}\r\nContent-Disposition: form-data; name="username"\r\n\r\ntable`;
+const PASSWORD_AS_FILE = `--${BOUNDARY}\r\nContent-Disposition: form-data; name="username"\r\n\r\ntable\r\n--${BOUNDARY}\r\nContent-Disposition: form-data; name="password"; filename="clave.txt"\r\nContent-Type: text/plain\r\n\r\n${passwordOf("table")}\r\n--${BOUNDARY}--\r\n`;
+const TOO_MANY = detail("Demasiados intentos. Espera un minuto y vuelve a probar");
+const from = (connection: string, request: Request): Request => ({ ...request, connection });
+const attempts = (count: number, connection: string) => Array.from({ length: count }, () => from(connection, login("table")));
 const token = (username: string, roles: string[], team: true | null) => ({ access_token: { sub: username, team, roles, starts: 0, lasts: 28800 }, token_type: "bearer", expires_in: 28800, roles });
 
 const everyone = teamOf(["table", ["CONTROL_TABLE"]], ["weigher", ["WEIGH_IN", "AWARDS"]], ["chief", ["ADMIN"]], ["inactive_table", ["CONTROL_TABLE"], false]);
@@ -23,6 +28,7 @@ const NEW_PASSWORD = "otra clave más larga";
 const table = { id: 1, username: "table", roles: ["control_table"], is_active: true };
 const sixty = "🥋".repeat(60);
 const eight = "🥋".repeat(8);
+const spaced = "  clave con espacios  ";
 const longest = "x".repeat(128);
 const SECRETS = ["password", "clave", "scrypt", "argon2"];
 
@@ -52,6 +58,15 @@ const loggingIn: Case[] = [
   { id: "login-23", scene: everyone, request: loginWithBody(form([["grant_type", "password"], ["username", "table"], ["password", passwordOf("table")]])), status: 200, body: token("table", ["control_table"], true) },
   { id: "login-24", scene: everyone, request: loginWithBody("username=table&password=%F1%F1"), status: 401, body: WRONG },
   { id: "login-25", scene: teamOf(["a b+c", ["INSPECTOR"]]), request: loginWithBody("username=a+b%2Bc&password=clave-de-a+b%2Bc"), status: 200, body: token("a b+c", ["inspector"], true) },
+  { id: "login-26", scene: everyone, before: attempts(30, "192.0.2.26"), request: from("192.0.2.26", login("table")), status: 429, body: TOO_MANY },
+  { id: "login-27", scene: everyone, before: attempts(29, "192.0.2.27"), request: from("192.0.2.27", login("table")), status: 200, body: token("table", ["control_table"], true) },
+  { id: "login-28", scene: everyone, before: attempts(30, "192.0.2.28"), request: from("198.51.100.28", login("table")), status: 200, body: token("table", ["control_table"], true) },
+  { id: "login-29", scene: everyone, before: attempts(30, "192.0.2.29"), request: from("192.0.2.29", whoAmI("table")), status: 200, body: { username: "table" } },
+  { id: "login-30", scene: everyone, before: attempts(30, "192.0.2.30"), request: from("192.0.2.30", loginWithBody("")), status: 429, body: TOO_MANY },
+  { id: "login-31", scene: everyone, request: { ...login("table"), contentType: `${FORM}; charset=UTF-8`.toUpperCase() }, status: 200, body: token("table", ["control_table"], true) },
+  { id: "login-32", scene: everyone, request: loginWithBody(MULTIPART, "multipart/form-data"), status: 400, body: detail("No se pudo leer el formulario") },
+  { id: "login-34", scene: everyone, request: loginWithBody(CUT_MULTIPART, `multipart/form-data; boundary=${BOUNDARY}`), status: 400, body: detail("No se pudo leer el formulario") },
+  { id: "login-33", scene: everyone, request: loginWithBody(PASSWORD_AS_FILE, `multipart/form-data; boundary=${BOUNDARY}`), status: 422, body: { detail: [{ type: "string_type", loc: ["body", "password"], msg: "Tiene que ser un texto", input: null }] } },
 ];
 
 const identifying: Case[] = [
@@ -83,7 +98,7 @@ const creating: Case[] = [
   { id: "create-05", scene: everyone, request: createUser({ username: "TABLE" }), status: 409, body: TAKEN },
   { id: "create-06", scene: everyone, request: createUser({ username: "Inactive_Table" }), status: 409, body: TAKEN },
   { id: "create-07", scene: everyone, request: createUser({ username: "ADMIN" }), status: 409, body: TAKEN },
-  { id: "create-08", scene: everyone, request: createUser({ username: " table " }), status: 201, body: { username: " table " }, after: { team_users: { 5: { username: " table " } } } },
+  { id: "create-08", scene: everyone, request: createUser({ username: " mesa1  " }), status: 201, body: { username: "mesa1" }, after: { team_users: { 5: { username: "mesa1" } } } },
   { id: "create-09", scene: everyone, request: createUser({ username: "table", password: "corta" }), status: 422, body: { detail: [{ type: "string_too_short", loc: ["body", "password"] }] } },
   { id: "create-10", scene: everyone, request: createUser({ id: 99, is_active: false }), status: 201, body: { id: 5, is_active: true } },
   { id: "create-11", scene: everyone, request: createUser({}, "table"), status: 403, body: FORBIDDEN },
@@ -93,6 +108,10 @@ const creating: Case[] = [
   { id: "create-15", scene: everyone, request: createUser({ password: eight }), status: 201, passwords: { 5: eight } },
   { id: "create-16", scene: everyone, request: createUser({ password: longest }), status: 201, passwords: { 5: longest } },
   { id: "create-17", scene: everyone, before: [createUser({ username: "mesa2" })], request: createUser(), status: 201, passwords: { 5: passwordOf("mesa1"), 6: passwordOf("mesa1") } },
+  { id: "create-18", scene: everyone, request: createUser({ username: " Table " }), status: 409, body: TAKEN },
+  { id: "create-19", scene: teamOf(["Ñandú", ["INSPECTOR"]]), request: createUser({ username: "ñANDÚ" }), status: 409, body: TAKEN },
+  { id: "create-20", scene: everyone, request: createUser({ username: ` ${sixty} ` }), status: 201, body: { username: sixty } },
+  { id: "create-21", scene: everyone, request: createUser({ password: spaced }), status: 201, passwords: { 5: spaced } },
 ];
 
 const updating: Case[] = [

@@ -28,22 +28,33 @@ function put(storage: DurableObjectStorage, scene: Scene) {
   });
 }
 
-async function send({ method, path, who, body, authorization, contentType }: Request) {
+const LONE_SURROGATE = /\\u(?=d[89a-f][0-9a-f]{2})/gi;
+const withPrintableTexts = (value: unknown) => JSON.parse(JSON.stringify(value).replace(LONE_SURROGATE, "\\\\u"));
+const SECONDS_TO_FILL_THE_LIMIT = 20;
+
+async function waitForAMinuteWithRoom() {
+  const second = (vi.getRealSystemTime() / 1000) % 60;
+  if (second > 60 - SECONDS_TO_FILL_THE_LIMIT) await new Promise((resolve) => setTimeout(resolve, (61 - second) * 1000));
+}
+
+async function send({ method, path, who, body, authorization, contentType, connection }: Request) {
   const headers = new Headers();
   const credentials = authorization ?? (await sentBy(who, NOW));
   if (credentials) headers.set("Authorization", credentials);
+  if (connection) headers.set("CF-Connecting-IP", connection);
   if (body !== undefined && contentType !== null) headers.set("Content-Type", contentType ?? "application/json");
   return exports.default.fetch(new Request(`http://cases${path}`, { method, headers, body: contentType === null ? new TextEncoder().encode(body) : body }));
 }
 
 async function check({ scene, before = [], request, status, body, headers = {}, absent = [], after = {}, passwords = {}, firstRound, laterRounds }: Case) {
   await inStorage((storage) => put(storage, scene));
+  if (before.some(({ connection }) => connection)) await waitForAMinuteWithRoom();
   for (const previous of before) expect((await send(previous)).ok).toBe(true);
   const response = await send(request);
   const text = await response.text();
   const received = await withReadableToken(JSON.parse(text), NOW);
   const sent = `${request.method} ${request.path} ${request.body ?? ""} (${request.authorization ?? request.who ?? "sin token"})`;
-  expect({ status: response.status, body: received }, sent).toMatchObject({ status, ...(body === undefined ? {} : { body }) });
+  expect({ status: response.status, body: withPrintableTexts(received) }, sent).toMatchObject({ status, ...(body === undefined ? {} : { body: withPrintableTexts(body) }) });
   for (const [name, value] of Object.entries(headers)) expect(response.headers.get(name), `${sent}: cabecera ${name}`).toBe(value);
   for (const hidden of absent) expect(text, `${sent}: no tiene que salir ${hidden}`).not.toContain(hidden);
   await inStorage((storage) => {
