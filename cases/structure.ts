@@ -75,7 +75,7 @@ const small = (status = "DRAFT", more: Scene = {}): Scene =>
 
 const twoGroups = (more: Scene = {}) =>
   small("DRAFT", {
-    grade_groups: [group(1, 0, "Básicos", "KUP_10", { poomsae_min_gold: 8, poomsae_min_silver: 7 }), group(2, 1, "Medios", "KUP_5"), group(3, 2, "Avanzados", "KUP_1")],
+    grade_groups: [group(1, 0, "Básicos", "KUP_10", { poomsae_min_gold: 8, poomsae_min_silver: 7, poomsae_min_bronze: 6 }), group(2, 1, "Medios", "KUP_5"), group(3, 2, "Avanzados", "KUP_1")],
     weight_limits: [],
     categories: [
       category(1, FESTIVAL_CATEGORY),
@@ -223,7 +223,7 @@ const replacing: Case[] = [
     id: "replace-11", scene: small("DRAFT", { categories: small().categories!.map((row) => (row.id === 3 ? { ...row, area_id: 2, rounds_to_win: 3 } : row)) }),
     request: replaceStructure(sent(undefined, [cadete({ weight_limits: { male: [42], female: [] } })])), status: 200, body: {}, after: { categories: { 3: { area_id: 2, rounds_to_win: 3, max_weight: 42 } } },
   },
-  { id: "replace-12", scene: twoGroups(), request: replaceStructure(three({ poomsae_min_gold: 9 })), status: 200, body: { grade_groups: [{ poomsae_min_gold: 9, poomsae_min_silver: null }, {}, {}] }, after: { grade_groups: { 1: { poomsae_min_gold: 9, poomsae_min_silver: null, poomsae_min_bronze: null } } } },
+  { id: "replace-12", scene: twoGroups(), request: replaceStructure(three({ poomsae_min_gold: 9 })), status: 200, body: { grade_groups: [{ poomsae_min_gold: 9, poomsae_min_silver: null, poomsae_min_bronze: null }, {}, {}] }, after: { grade_groups: { 1: { poomsae_min_gold: 9, poomsae_min_silver: null, poomsae_min_bronze: null } } } },
   { id: "replace-13", scene: small(), before: [replaceStructure(sent([only({ name: "Otra" })], [loose({ id: null, name: "Nueva" })]), { query: "?validate_only=true" })], request: seeStructure(1, "admin"), status: 200, body: SMALL_SHOWN, after: { categories: { 3: { age_label: "Cadete" } } } },
   {
     id: "replace-14", scene: small(), request: replaceStructure(sent(undefined, [loose(), { name: "Mayores", from_age: 18, weight_limits: NO_LIMITS }]), { query: "?validate_only=true" }), status: 200,
@@ -247,7 +247,7 @@ const replacing: Case[] = [
   rejected("replace-23", sent([basics(), middles(), { name: " Medios", from_grade: "kup_3" }, { name: "Básicos", from_grade: "kup_2" }, advanced()], [loose()]), "Hay grupos de grado con el mismo nombre: Básicos, Medios"),
   { id: "replace-24", scene: twoGroups(), request: replaceStructure(three({}, { name: "básicos" })), status: 200, body: { grade_groups: [{ name: "Básicos" }, { name: "básicos" }, {}] } },
   rejected("replace-25", three({}, { id: 1 }), "Hay grupos de grado repetidos"),
-  rejected("replace-26", three({ id: 99 }, { id: 4 }), "Estos ids de grupos de grado no son de este torneo: 4, 99", twoStructures),
+  rejected("replace-26", three({ id: 100 }, { id: 4 }), "Estos ids de grupos de grado no son de este torneo: 4, 100", twoStructures),
   rejected("replace-27", three({ from_grade: "kup_9" }), FIRST_GRADE),
   rejected("replace-28", three({}, { name: " Medios ", from_grade: "kup_1" }), "El grupo «Avanzados» tiene que empezar en un grado mayor que « Medios »"),
   rejected("replace-29", three({}, { poomsae_min_gold: 7, poomsae_min_silver: 8 }), "Los mínimos de poomsae de «Medios» no pueden ir de menor a mayor: oro, plata y bronce"),
@@ -290,6 +290,15 @@ const replacing: Case[] = [
   { id: "replace-63", scene: small(), request: replaceStructure(sent(undefined, [cadete({ weight_limits: { male: [100000.5], female: [] } })])), status: 200, body: { categories: [...festivalPreview, ...maleWeights("Hasta 100000.5 kg", "Más de 100000.5 kg"), femaleWeight, ...poomsaePreview] } },
   rejected("replace-64", sent([only({ from_grade: "kup_9" })], [loose({ name: "" })]), FIRST_GRADE, small()),
   { id: "replace-65", scene: small(), request: replaceStructure(sent(undefined, [cadete({ weight_limits: { male: [0.1, 0.2], female: [] } })])), status: 200, body: { categories: [...festivalPreview, ...maleWeights("Hasta 0.1 kg", "0.2–0.2 kg"), femaleWeight, ...poomsaePreview, ...maleWeights("Más de 0.2 kg")] } },
+  rejected("replace-66", sent(undefined, [loose({ name: "Festival" }), loose({ name: "Mayores", from_age: 18 })]), "Festival es fijo: no se envía en la estructura", small()),
+  rejected("replace-67", three({ from_grade: "kup_5" }), FIRST_GRADE),
+  rejected("replace-68", three({ id: 100, from_grade: "kup_9" }), "Estos ids de grupos de grado no son de este torneo: 100"),
+  rejected("replace-69", sent([advanced({ from_grade: "kup_10" }), basics({ from_grade: "kup_5" })], [loose()]), LAST_GROUP),
+  rejected("replace-70", three({}, { id: 1, name: "Básicos" }), "Hay grupos de grado con el mismo nombre: Básicos"),
+  rejected("replace-71", sent([basics({ poomsae_min_gold: 7, poomsae_min_silver: 8 })], [loose()]), "Los mínimos de poomsae de «Básicos» no pueden ir de menor a mayor: oro, plata y bronce"),
+  rejected("replace-72", sent(undefined, [loose({ id: 100, from_age: 11 })]), "Estos ids de divisiones de edad no son de este torneo: 100", small()),
+  rejected("replace-73", sent(undefined, [loose({ from_age: 11 }), loose({ id: null, name: "Mayores", from_age: 11 })]), FIRST_AGE, small()),
+  rejected("replace-74", sent(undefined, [cadete({ weight_limits: { male: [40, 35], female: [] } }), loose({ id: null, name: "Mayores" })]), "La división «Mayores» tiene que empezar en una edad mayor que «Cadete»", small()),
 ];
 
 export const structure = [...seeing, ...replacing];

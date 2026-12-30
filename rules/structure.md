@@ -12,9 +12,9 @@ Un torneo tiene grupos de grado, divisiones de edad y límites de peso. De ahí 
 
 | `weight_position` | `min_weight` | `max_weight` | `weight_label` |
 |---|---|---|---|
-| única, sin límites | `null` | `null` | `Todos los pesos` |
-| la primera | `null` | su límite | `Hasta 26 kg` |
-| del medio | el límite anterior más 0,1 | su límite | `26.1–29 kg` |
+| 0, y no hay límites | `null` | `null` | `Todos los pesos` |
+| 0, y hay límites | `null` | su límite | `Hasta 26 kg` |
+| las del medio | el límite anterior más 0,1 | su límite | `26.1–29 kg` |
 | la última | el último límite más 0,1 | `null` | `Más de 56 kg` |
 
 El mínimo se redondea a un decimal. Los números van con punto y sin ceros de más, y la raya es `–`.

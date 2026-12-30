@@ -110,6 +110,10 @@ const enrolling: Case[] = [
   { id: "registrants-12", scene: scene(secrets), request: seeRegistrants(), status: 200, body: [{ athlete_id: 1, name: "Atleta 1" }, { athlete_id: 2 }], absent: PRIVATE },
 ];
 
+const weigherOnly: Scene = {
+  team_users: [{ id: 1, username: "weigher", password_hash: "no-se-usa", is_active: 1 }],
+  team_user_roles: [{ user_id: 1, role: "WEIGH_IN" }, { user_id: 1, role: "AWARDS" }],
+};
 const boundary = (values: Row, athletes: Row[], more: Scene = {}): Scene =>
   scene({ categories: [category(1, { min_age: 12, max_age: 14, min_weight: 36.1, max_weight: 40, ...values })], athletes: athletes.map((changes, index) => ({ ...athlete(index + 1, 1), ...changes })), ...more });
 const threeGroups: Scene = {
@@ -145,6 +149,7 @@ const fitting: Case[] = [
   { id: "eligible-18", scene: scene(secrets), request: seeEligible(1, "table"), status: 403, body: FORBIDDEN, absent: PRIVATE.slice(0, 6) },
   { id: "eligible-19", scene: scene(secrets), request: seeEligible(1, null), status: 401, body: MISSING_TOKEN, headers: CHALLENGE, absent: PRIVATE.slice(0, 6) },
   eligible("eligible-20", boundary({}, [{ name: "Zoe" }, { name: "José Quispe" }, { name: "José Quispe" }]), ids(2, 3, 1)),
+  { id: "eligible-22", scene: scene({ ...secrets, ...weigherOnly }), request: seeEligible(1, "weigher"), status: 403, body: FORBIDDEN, absent: PRIVATE.slice(0, 6) },
   { id: "eligible-21", scene: draft, request: seeEligible(1, "chief"), status: 200, body: ids(1) },
 ];
 

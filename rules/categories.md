@@ -103,3 +103,4 @@ Un atleta encaja si cumple todo:
 | eligible-19 | Sin token | 401 `No autenticado: falta el token de acceso`, sin ningún dato |
 | eligible-20 | Dos atletas con el mismo nombre | primero el de `id` menor |
 | eligible-21 | De un torneo en preparación | 200 |
+| eligible-22 | El pesaje | 403, sin ningún dato |

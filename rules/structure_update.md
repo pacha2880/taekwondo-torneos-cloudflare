@@ -34,7 +34,7 @@ En este orden. El primero que falla responde y no se guarda nada. Donde dice «N
 | 2 | un grupo con el nombre vacío o de solo espacios | `Hay grupos de grado sin nombre` |
 | 3 | dos grupos con el mismo nombre; cuentan las mayúsculas y las tildes | `Hay grupos de grado con el mismo nombre: Avanzados, Novatos`, recortados, en orden y una vez cada uno |
 | 4 | un `id` de grupo repetido | `Hay grupos de grado repetidos` |
-| 5 | un `id` que no es de un grupo de este torneo | `Estos ids de grupos de grado no son de este torneo: 1, 99`, de menor a mayor |
+| 5 | un `id` que no es de un grupo de este torneo | `Estos ids de grupos de grado no son de este torneo: 4, 100`, de menor a mayor |
 | 6 | el primero no empieza en `kup_10` | `El primer grupo de grado tiene que empezar en 10mo Kup` |
 | 7 | uno no empieza en un grado mayor que el anterior | `El grupo «Nombre» tiene que empezar en un grado mayor que «Nombre del anterior»` |
 | 8 | los mínimos de un grupo, sin contar los `null`, suben de oro a plata a bronce; iguales vale | `Los mínimos de poomsae de «Nombre» no pueden ir de menor a mayor: oro, plata y bronce` |
@@ -128,3 +128,12 @@ Con `validate_only` hace lo mismo y responde lo mismo, pero no guarda nada. Los 
 | replace-63 ★ | Un peso de 100000.5 | `Hasta 100000.5 kg` y `Más de 100000.5 kg` |
 | replace-64 | Falla la 6 y también el nombre de una división | la 6 |
 | replace-65 | Dos pesos a 0,1 de distancia | 200, `0.2–0.2 kg` |
+| replace-66 | Falla la 13 y también la 14 | la 13 |
+| replace-67 | Fallan la 6 y la 7 | la 6 |
+| replace-68 | Fallan la 5 y la 6 | la 5 |
+| replace-69 | El que era último llega primero | la 9 |
+| replace-70 | Fallan la 3 y la 4 | la 3 |
+| replace-71 | Fallan la 8 y la 9 | la 8 |
+| replace-72 | Fallan la 15 y la 16 | la 15 |
+| replace-73 | Fallan la 16 y la 17 | la 16 |
+| replace-74 | Fallan la 17 y la 18 | la 17 |
