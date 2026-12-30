@@ -6,10 +6,10 @@ import { Problem } from "./problems";
 import { storedNow } from "./stored_values";
 import { invalidToken } from "./tokens";
 
-type StoredAccount = { id: number; email: string; name: string | null; is_active: number };
+export type StoredAccount = { id: number; email: string; name: string | null; is_active: number };
 type Family = { sub: string; email: string; name: string | null };
 
-const ACCOUNT_COLUMNS = "id, email, name, is_active";
+export const ACCOUNT_COLUMNS = "id, email, name, is_active";
 const LONGEST_EMAIL = 254;
 const LONGEST_NAME = 120;
 
