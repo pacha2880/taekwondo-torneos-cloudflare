@@ -1,7 +1,7 @@
 import { canSeeTournament, identifyIfTokenSent } from "../access";
 import type { Operation } from "../api";
 import { GENDERS } from "../category_structure";
-import { CATEGORY_WITH_BRACKET, type ListedCategory, showCategories } from "../category_view";
+import { CATEGORY_WITH_BRACKET, DISCIPLINES, type ListedCategory, showCategories } from "../category_view";
 import { requireVisibleRegistrants } from "../registrants_access";
 import { whereAll } from "../sql_filters";
 import { storedOption } from "../stored_values";
@@ -14,7 +14,7 @@ const FILTERS = {
   tournament_id: optional(integer(), undefined),
   grade_group_id: optional(integer(), undefined),
   gender: optional(oneOf(GENDERS), undefined),
-  discipline: optional(oneOf(["sparring", "poomsae"]), undefined),
+  discipline: optional(oneOf(DISCIPLINES), undefined),
   has_registrants: optional(yesOrNo, undefined),
 };
 

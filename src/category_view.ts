@@ -2,6 +2,8 @@ import { categoryName } from "./category_name";
 import { IS_FESTIVAL_IN_SQL } from "./festival";
 import { shownOption } from "./stored_values";
 
+export const DISCIPLINES = ["sparring", "poomsae"] as const;
+
 type StoredCategory = {
   discipline: string;
   gender: string;
