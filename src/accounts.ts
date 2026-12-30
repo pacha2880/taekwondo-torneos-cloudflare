@@ -1,6 +1,6 @@
 import { readIdentity, requireSentToken } from "./access";
 import type { Call } from "./api";
-import { athleteNotFound, findAthlete } from "./athletes";
+import { ATHLETE_COLUMNS, athleteNotFound, findAthlete, showAthletes, type StoredAthlete } from "./athletes";
 import { findGoogleKeyName, readFamilyToken } from "./family_token";
 import { Problem } from "./problems";
 import { storedNow } from "./stored_values";
@@ -62,4 +62,13 @@ export function saveIfActive(sql: SqlStorage, accountId: number, isActive: boole
   const account = sql.exec<StoredAccount>(`UPDATE accounts SET is_active = ? WHERE id = ? RETURNING ${ACCOUNT_COLUMNS}`, Number(isActive), accountId).toArray()[0];
   if (!account) throw accountNotFound();
   return showAccount(account);
+}
+
+export function requireExistingAccount(sql: SqlStorage, accountId: number) {
+  if (!sql.exec("SELECT id FROM accounts WHERE id = ?", accountId).toArray().length) throw accountNotFound();
+}
+
+export function saveAccountOfAthlete(sql: SqlStorage, athleteId: number, accountId: number | null) {
+  const athletes = sql.exec<StoredAthlete>(`UPDATE athletes SET account_id = ? WHERE id = ? RETURNING ${ATHLETE_COLUMNS.join(", ")}`, accountId, athleteId).toArray();
+  return showAthletes(sql, athletes)[0];
 }
