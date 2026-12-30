@@ -1,8 +1,8 @@
 import type { StoredAthlete } from "./athletes";
 import { categoryName } from "./category_name";
 import { findEligibleCategories } from "./eligibility";
-import { IS_FESTIVAL_IN_SQL } from "./festival";
 import { Problem } from "./problems";
+import { INITIAL_WEIGH_IN_STATUS_IN_SQL } from "./registrations";
 
 type Enrollment = {
   registration_id: number;
@@ -48,7 +48,7 @@ function findDisplaced(sql: SqlStorage, athlete: StoredAthlete) {
 function moveRegistration(sql: SqlStorage, registrationId: number, categoryId: number) {
   sql.exec(
     `UPDATE registrations SET category_id = categories.id, first_weight_kg = NULL, second_weight_kg = NULL,
-      weigh_in_status = iif(discipline = 'POOMSAE' OR ${IS_FESTIVAL_IN_SQL}, 'NOT_REQUIRED', 'PENDING')
+      weigh_in_status = ${INITIAL_WEIGH_IN_STATUS_IN_SQL}
     FROM categories JOIN age_divisions ON age_divisions.id = age_division_id
     WHERE registrations.id = ? AND categories.id = ?`,
     registrationId,
