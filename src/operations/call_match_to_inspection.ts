@@ -1,6 +1,6 @@
 import { requireRole } from "../access";
 import type { Operation } from "../api";
-import { requireNotFought, saveCall } from "../match_calls";
+import { requirePendingWithoutRounds, saveCall } from "../match_calls";
 import { findMatch } from "../match_progress";
 import { showMatches } from "../match_view";
 import { Problem } from "../problems";
@@ -15,7 +15,7 @@ export const call_match_to_inspection: Operation = async (call) => {
   const called = storage.transactionSync(() => {
     const match = findMatch(sql, match_id);
     if (match.tournament_status !== "IN_PROGRESS") throw new Problem(409, "Solo se puede llamar un combate con el torneo en curso");
-    requireNotFought(match, "llamar");
+    requirePendingWithoutRounds(match, "llamar");
     if (match.athlete_red_id === null || match.athlete_blue_id === null) throw new Problem(409, "El combate todavía no tiene ambos atletas definidos: no se puede llamar");
     if (match.phase !== "PENDING") throw new Problem(409, "El combate ya fue llamado");
 
