@@ -21,10 +21,13 @@ test.each([
   ["ΟΔΟΣ", "οδοσ"],
   ["οδοσ", "ΟΔΟΣ"],
   ["ΟΔΟΣ", "οδος"],
-  ["οδος", "οδοσ"],
   ["ΣΑΣ", "σασ"],
 ])("existe %s y se crea %s: solo cambia la mayúscula", async (existing, username) => {
   expect(await createAfter(existing, username)).toBe(409);
+});
+
+test("dos nombres que se escriben igual en mayúsculas chocan entre sí", async () => {
+  expect(await createAfter("οδος", "οδοσ")).toBe(409);
 });
 
 test.each([
