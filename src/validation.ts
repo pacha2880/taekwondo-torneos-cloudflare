@@ -143,6 +143,13 @@ export const list =
     return refused.length ? new InnerRefusals(refused) : (items as Item[]);
   };
 
+export const withoutRepeating =
+  <Item>(items: (input: unknown) => Item[] | Refusal | InnerRefusals, refusal: string) =>
+  (input: unknown) => {
+    const values = items(input);
+    return Array.isArray(values) && new Set(values).size < values.length ? new Refusal("value_error", refusal, { error: {} }) : values;
+  };
+
 export const object =
   <Checked extends Fields>(fields: Checked) =>
   (input: unknown) => {
@@ -158,6 +165,11 @@ export const unchangedIfNull = <Value>(field: (input: unknown) => Value) => opti
 export const orNull = <Value>(field: (input: unknown) => Value) => (input: unknown) => (input === null ? null : field(input));
 
 export const optionalOrNull = <Value>(field: (input: unknown) => Value) => optional(orNull(field), undefined);
+
+export function requireFilled(changes: Record<string, unknown>, namesThatCanBeEmpty: string[] = []) {
+  const emptied = Object.entries(changes).filter(([name, value]) => value === null && !namesThatCanBeEmpty.includes(name));
+  if (emptied.length) throw new Problem(422, `Estos campos no pueden quedar vacíos: ${emptied.map(([name]) => name).join(", ")}`);
+}
 
 export const decodeKeepingFirstMark = (bytes: ArrayBuffer) => new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes);
 

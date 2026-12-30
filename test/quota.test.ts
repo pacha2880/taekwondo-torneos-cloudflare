@@ -284,3 +284,20 @@ test("ver las inscripciones lee lo que dice QUOTA.md", async () => {
 
   expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ ofTournament: { shown: 300, read: 1112 }, ofCategory: { shown: 5, read: 22 }, all: { shown: 2700, read: 9485 } });
 });
+
+test("ver la cola de un área sin empezar lee lo que dice QUOTA.md", async () => {
+  const seen = await runInDurableObject(env.DATABASE.getByName("ver la cola"), async (_, { storage }) => {
+    storage.transactionSync(() => {
+      for (const [table, rows] of Object.entries(tournamentOfThreeHundred())) for (const row of rows) insert(storage.sql, table, row);
+    });
+    const cursors: Cursor[] = [];
+    const api = createApi(recordingCursors(storage, cursors), env);
+    const headers = { Authorization: (await sentBy("admin", new Date().toISOString()))! };
+    expect((await api.request("/api/v1/tournaments/1/start", { method: "POST", headers })).ok).toBe(true);
+    cursors.length = 0;
+    const response = await api.request("/api/v1/areas/1/queue");
+    return { shown: (await response.json<unknown[]>()).length, read: cursors.reduce((total, { rowsRead }) => total + rowsRead, 0) };
+  });
+
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ shown: 34, read: 263 });
+});

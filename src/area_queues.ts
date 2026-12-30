@@ -1,3 +1,7 @@
+import { Problem } from "./problems";
+
+const IS_WAITING_IN_SQL = "matches.status = 'PENDING' AND NOT EXISTS (SELECT 1 FROM round_scores WHERE match_id = matches.id)";
+
 type WaitingCategory = { id: number; area_id: number | null; pending_matches: number };
 
 function assignAreas(sql: SqlStorage, tournamentId: number) {
@@ -47,4 +51,52 @@ function numberQueues(sql: SqlStorage, tournamentId: number) {
 export function fillAreaQueues(sql: SqlStorage, tournamentId: number) {
   assignAreas(sql, tournamentId);
   numberQueues(sql, tournamentId);
+}
+
+export function requireQueueThatChanges(tournamentStatus: string | null) {
+  if (tournamentStatus !== "IN_PROGRESS") throw new Problem(409, "La cola solo se mueve y se reordena con el torneo en curso");
+}
+
+export function moveToEndOfQueue(sql: SqlStorage, areaId: number, matchIds: number[]) {
+  const { last } = sql.exec<{ last: number }>("SELECT coalesce(max(queue_position), 0) AS last FROM matches WHERE area_id = ?", areaId).one();
+  sql.exec("UPDATE matches SET area_id = ?, queue_position = ? + key + 1 FROM json_each(?) WHERE matches.id = value", areaId, last, JSON.stringify(matchIds));
+}
+
+export function renumberQueue(sql: SqlStorage, areaId: number) {
+  sql.exec(
+    `UPDATE matches SET queue_position = numbered.position
+    FROM (SELECT id, row_number() OVER (ORDER BY queue_position, id) AS position FROM matches WHERE area_id = ?) AS numbered
+    WHERE matches.id = numbered.id AND queue_position <> numbered.position`,
+    areaId,
+  );
+}
+
+export function moveCategoriesToQueue(sql: SqlStorage, areaId: number, categoryIds: number[]) {
+  const moved = sql
+    .exec<{ id: number; area_id: number }>(
+      `SELECT matches.id, area_id
+      FROM brackets JOIN matches ON bracket_id = brackets.id
+      WHERE category_id IN (SELECT value FROM json_each(?)) AND area_id <> ? AND ${IS_WAITING_IN_SQL}
+      ORDER BY area_id, queue_position, matches.id`,
+      JSON.stringify(categoryIds),
+      areaId,
+    )
+    .toArray();
+  moveToEndOfQueue(sql, areaId, moved.map(({ id }) => id));
+  for (const leftId of new Set(moved.map(({ area_id }) => area_id))) renumberQueue(sql, leftId);
+}
+
+export function reorderQueue(sql: SqlStorage, areaId: number, matchIds: number[]) {
+  const pending = sql
+    .exec<{ id: number; queue_position: number }>(
+      `SELECT id, queue_position FROM matches WHERE area_id = ? AND ${IS_WAITING_IN_SQL}`,
+      areaId,
+    )
+    .toArray();
+  const positionById = new Map(pending.map(({ id, queue_position }) => [id, queue_position]));
+  if (matchIds.length !== pending.length || !matchIds.every((id) => positionById.has(id)))
+    throw new Problem(422, "`match_ids` tiene que ser exactamente los combates pendientes del área, sin rounds");
+  const positions = [...positionById.values()].sort((one, other) => one - other);
+  const changed = matchIds.map((id, place) => ({ id, position: positions[place]! })).filter(({ id, position }) => positionById.get(id) !== position);
+  sql.exec("UPDATE matches SET queue_position = value ->> 'position' FROM json_each(?) WHERE matches.id = value ->> 'id'", JSON.stringify(changed));
 }

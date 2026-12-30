@@ -1,5 +1,6 @@
 import type { Operation } from "../api";
 import { allow_second_weigh_in } from "./allow_second_weigh_in";
+import { assign_areas_to_categories } from "./assign_areas_to_categories";
 import { clear_weigh_in } from "./clear_weigh_in";
 import { close_registration } from "./close_registration";
 import { create_area } from "./create_area";
@@ -12,6 +13,7 @@ import { create_tournament } from "./create_tournament";
 import { delete_registration } from "./delete_registration";
 import { disqualify_for_weight } from "./disqualify_for_weight";
 import { forfeit_match } from "./forfeit_match";
+import { get_area_queue } from "./get_area_queue";
 import { get_athlete } from "./get_athlete";
 import { get_bracket } from "./get_bracket";
 import { get_category } from "./get_category";
@@ -32,12 +34,15 @@ import { list_team_users } from "./list_team_users";
 import { list_tournament_podiums } from "./list_tournament_podiums";
 import { list_tournaments } from "./list_tournaments";
 import { login } from "./login";
+import { move_match_to_area } from "./move_match_to_area";
 import { open_registration } from "./open_registration";
 import { read_current_user } from "./read_current_user";
 import { record_weigh_in } from "./record_weigh_in";
+import { reorder_area_queue } from "./reorder_area_queue";
 import { send_test_alert } from "./send_test_alert";
 import { start_tournament } from "./start_tournament";
 import { undo_forfeit } from "./undo_forfeit";
+import { update_area } from "./update_area";
 import { update_athlete } from "./update_athlete";
 import { update_category_structure } from "./update_category_structure";
 import { update_club } from "./update_club";
@@ -47,6 +52,7 @@ import { update_tournament } from "./update_tournament";
 
 export const operations: Record<string, Operation | undefined> = {
   allow_second_weigh_in,
+  assign_areas_to_categories,
   clear_weigh_in,
   close_registration,
   create_area,
@@ -59,6 +65,7 @@ export const operations: Record<string, Operation | undefined> = {
   delete_registration,
   disqualify_for_weight,
   forfeit_match,
+  get_area_queue,
   get_athlete,
   get_bracket,
   get_category,
@@ -79,12 +86,15 @@ export const operations: Record<string, Operation | undefined> = {
   list_tournament_podiums,
   list_tournaments,
   login,
+  move_match_to_area,
   open_registration,
   read_current_user,
   record_weigh_in,
+  reorder_area_queue,
   send_test_alert,
   start_tournament,
   undo_forfeit,
+  update_area,
   update_athlete,
   update_category_structure,
   update_club,

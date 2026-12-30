@@ -11,3 +11,5 @@ export const storedOption = (shown: string) => shown.toUpperCase();
 export const storedTime = (milliseconds: number, microseconds: number) => new Date(milliseconds).toISOString().replace("T", " ").replace("Z", String(microseconds).padStart(3, "0"));
 
 export const storedNow = () => storedTime(Date.now(), 0);
+
+export const storedMinutesAfter = (stored: string, minutes: number) => storedTime(Date.parse(`${stored.slice(0, -3)}Z`) + minutes * 60_000, Number(stored.slice(-3)));

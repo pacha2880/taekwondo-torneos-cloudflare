@@ -22,7 +22,6 @@ Se resuelve al preparar el grupo, con la documentación oficial a la vista y una
 
 | Grupo | La API anterior | Qué averiguar |
 |---|---|---|
-| 6 | la pantalla en vivo mira la base cada 0,2 s y mantiene la conexión hasta 30 minutos | cómo avisar solo cuando algo cambia, y cuánto cupo gasta cada persona mirando |
 | 9 | un vigilante revisa cada 60 s qué correos de cierre salen | cómo despertar solo cuando hace falta |
 | 10 | valida tokens de Google con claves que cambian | dónde se guardan esas claves para no pedirlas en cada pedido |
 
@@ -63,3 +62,13 @@ Mientras calcula, el objeto no atiende otra cosa: unos 5 inicios de sesión por 
 - El hub está en la misma cuenta. La [documentación](https://developers.cloudflare.com/workers/runtime-apis/fetch/) pide `global_fetch_strictly_public` para llamar así a otro Worker.
 - Medido el 2026-12-30 con dos Workers de prueba en la cuenta pacha2881, ya borrados: el objeto llegó al hub en 5 de 5 pedidos con ese ajuste y en 5 de 5 sin él. Se pone igual, porque es lo que está documentado.
 - En la misma prueba, lo que quedó en marcha con `ctx.waitUntil` terminó 3 segundos después de responder, y un `console.error` del objeto apareció en `wrangler tail`. No se miró si queda guardado los 7 días.
+
+**Grupo 6, pantalla en vivo: el Durable Object guarda en memoria las conexiones abiertas y les escribe cuando una operación cambia algo.** Quien usa la API no nota nada: mismos eventos, `: ping` cada 15 s y cierre a los 30 minutos.
+
+Medido el 2026-12-30 con Workers de prueba en la cuenta pacha2881, ya borrados: 6 áreas, 200 combates pendientes y 600 conexiones a la vez, todas desde una computadora. Entraron las 600 sin errores. Un aviso chico tardó 0,6 s en llegar a la mitad y 2,6 s a la última; con el área entera, 29 KB, de 2 a 4 s y 9 s, en buena parte por la bajada de esa computadora. Cada cambio usó 11 ms de procesador.
+
+- **Filas: rehacer solo el área que cambió.** Lee unas 390; la pantalla entera, 2.205. Con 1.200 cambios en el día son 9 % del cupo contra 53 %. Es el peor caso, y con el 39,3 % de `QUOTA.md` queda en 48 %: hay que medirlo en el ensayo. Quien se conecta no lee filas si la pantalla ya está en memoria.
+- **Pedidos:** 600 personas durante 10 horas, reconectando cada 30 minutos, son 12.000: 12 % del cupo. Un aviso no gasta pedidos.
+- **Duración:** se cobra por el objeto despierto, no por persona. `QUOTA.md` ya cuenta las 10 horas.
+- **Al publicar con gente mirando, el objeto sigue 5 minutos con el código viejo.** El CI espera 30 segundos: saldría en rojo. La tarea de `stream_live_board` tiene que sumar `"code_update_strategy": { "mode": "immediate" }` dentro de `durable_objects`, en `wrangler.jsonc`. Probado: corta a todos, y a los 5 segundos responde el código nuevo ([documentación](https://developers.cloudflare.com/durable-objects/deployments/durable-objects-code-updates/)).
+- **Puede cortarse antes de los 30 minutos.** De siete conexiones largas, una se cerró a los 5 y no se supo por qué. `EventSource` vuelve solo a los 3 s y recibe todo de nuevo.
