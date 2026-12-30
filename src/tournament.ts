@@ -9,8 +9,10 @@ export type StoredTournament = { status: string; registration_deadline: string |
 export const TOURNAMENT_COLUMNS = `id, name, date, location, status, registration_deadline, matches_start_at, match_duration_minutes, correction_window_minutes,
   points_gold, points_silver, points_bronze, points_without_fight, points_festival`;
 
+export const isPast = (deadline: string) => deadline <= storedNow();
+
 export function currentStatus({ status, registration_deadline }: Pick<StoredTournament, "status" | "registration_deadline">) {
-  const hasClosedRegistration = status === "REGISTRATION_OPEN" && registration_deadline !== null && registration_deadline <= storedNow();
+  const hasClosedRegistration = status === "REGISTRATION_OPEN" && registration_deadline !== null && isPast(registration_deadline);
   return hasClosedRegistration ? "WEIGH_IN" : status;
 }
 
@@ -32,3 +34,6 @@ export function findVisibleTournament(sql: SqlStorage, tournamentId: number, req
   if (!canSeeTournament(tournament.status, requester)) throw tournamentNotFound();
   return tournament;
 }
+
+export const saveTournamentStatus = (sql: SqlStorage, tournamentId: number, status: string) =>
+  sql.exec<StoredTournament>(`UPDATE tournaments SET status = ? WHERE id = ? RETURNING ${TOURNAMENT_COLUMNS}`, status, tournamentId).one();
