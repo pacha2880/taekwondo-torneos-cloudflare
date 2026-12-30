@@ -27,3 +27,19 @@ Hoy vale `*`, igual que el servicio de prueba de la API anterior, para que el fr
 | El mismo `OPTIONS`, de otra dirección | el 405 de siempre, sin esas cabeceras |
 
 Con una lista, toda respuesta lleva `Vary: Origin`. Se prueba en `test/cors.test.ts`.
+
+## Un pedido demasiado grande
+
+El cuerpo de cualquier pedido puede pesar hasta 1 MB: 1.000.000 de bytes. Con uno más, 413 `El pedido es demasiado grande`. Se mira antes que nada, también antes que el token y que el tope de `login`, y no se termina de leer: alcanza con `Content-Length` o, si falta, con lo que ya llegó.
+
+Sin este tope, un solo pedido sin token podía dejar sin memoria a la API entera. Pacha lo aprobó el 2026-12-30; la API anterior no lo tiene. El pedido más grande de uso normal, la estructura de categorías, pesa decenas de KB.
+
+| Caso | Situación | Resultado |
+|---|---|---|
+| size-01 ★ | Sin token, un byte más que el tope | 413 |
+| size-02 | Sin token, justo el tope | 401, como siempre |
+| size-03 | Un `ADMIN` crea un club con justo el tope | 201 |
+| size-04 ★ | Un `ADMIN` cambia el nombre de un club con un byte más | 413, y el nombre no cambia |
+| size-05 ★ | `login` con un byte más | 413 |
+
+Cuando falta `Content-Length` se prueba en `test/body_size.test.ts`.
