@@ -13,6 +13,11 @@ const inSeconds = (secondsFromNow: number) => ({ secondsFromNow });
 const letters = (count: number) => "x".repeat(count);
 const emailOf = (length: number) => `${letters(length - "@correo.example".length)}@correo.example`;
 
+const encodedJson = (value: object) => btoa(JSON.stringify(value)).replaceAll("=", "");
+const HEADER_OF_A_FAMILY = encodedJson({ alg: "RS256", typ: "JWT", kid: "clave-1" });
+const badlyMade = (request: Request, ...parts: string[]): Request => ({ ...request, who: null, authorization: `Bearer ${[HEADER_OF_A_FAMILY, ...parts].join(".")}` });
+const IN_THE_TOKEN = ["eyJ", "ana@correo.example", "uid-ana"];
+const withoutLeaks = (example: Case): Case => ({ ...example, settings: {}, privateTexts: IN_THE_TOKEN });
 const enters = (id: string, idToken: IdToken, shown: object = {}): Case => ({ id, scene: scene(), request: seeMyAccount(FAMILY, idToken), status: 200, body: { ...ANA_SHOWN, ...shown }, count: ONE_ACCOUNT });
 const refused = (id: string, idToken: IdToken, body: object = INVALID_TOKEN, status = 401): Case => ({ id, scene: scene(), request: seeMyAccount(FAMILY, idToken), status, body, count: NO_ACCOUNTS });
 const unverified = (id: string, claims: object) => refused(id, { claims: { ...claims } }, NOT_VERIFIED, 403);
@@ -34,7 +39,7 @@ const entering: Case[] = [
   { ...refused("family-10", { kid: null }), google: { downloads: 0 } },
   { ...refused("family-11", { kid: "" }), google: { downloads: 0 } },
   refused("family-12", { kid: "clave-ajena" }),
-  refused("family-13", { signedWith: "clave-ajena" }),
+  withoutLeaks(refused("family-13", { signedWith: "clave-ajena" })),
   refused("family-14", { tamperedWith: { sub: "uid-beto" } }),
   { ...refused("family-15", { claims: { exp: inSeconds(-40) } }, EXPIRED), headers: CHALLENGE },
   enters("family-16", { claims: { exp: inSeconds(-20) } }),
@@ -54,7 +59,7 @@ const entering: Case[] = [
   refused("family-30", { claims: { sub: letters(129) } }),
   { ...enters("family-31", { claims: { sub: letters(128) } }), after: { accounts: { 1: { firebase_uid: letters(128) } } } },
   unverified("family-32", { email: null }),
-  unverified("family-33", { email_verified: false }),
+  withoutLeaks(unverified("family-33", { email_verified: false })),
   unverified("family-34", { email_verified: "true" }),
   unverified("family-35", { email: emailOf(255) }),
   enters("family-36", { claims: { email: emailOf(254) } }, { email: emailOf(254) }),
@@ -75,6 +80,13 @@ const entering: Case[] = [
   { id: "family-51", scene: scene(), before: [seeMyAccount()], request: seeMyAccount(), status: 200, body: ANA_SHOWN, count: ONE_ACCOUNT },
   { id: "family-52", scene: scene(), request: seeMyAccount(), atOnce: 3, status: 200, body: ANA_SHOWN, count: ONE_ACCOUNT, google: { downloads: 1 } },
   { id: "family-53", scene: withAna(), before: [seeMyAccount(FAMILY, { claims: { name: "Ana" } }), seeMyAccount(FAMILY, { claims: { name: "Ana María" } })], request: seeMyAccount("family:beto"), status: 200, body: { id: 2 }, count: { accounts: 2 } },
+  { id: "family-54", scene: scene(), request: badlyMade(seeMyAccount(), encodedJson({ sub: "uid-ana" }), "***"), status: 401, body: INVALID_TOKEN, count: NO_ACCOUNTS },
+  { id: "family-55", scene: scene(), request: badlyMade(seeMyAccount(), encodedJson({ sub: "uid-ana" })), status: 401, body: INVALID_TOKEN, count: NO_ACCOUNTS },
+  { id: "family-56", scene: scene(), request: badlyMade(seeMyAccount(), "***", ""), status: 401, body: INVALID_TOKEN, count: NO_ACCOUNTS },
+  { ...refused("family-57", { kid: 5 }), google: { downloads: 0 } },
+  refused("family-58", { claims: { exp: inSeconds(-40), auth_time: null } }),
+  refused("family-59", { claims: { exp: inSeconds(-40), iat: inSeconds(40) } }),
+  refused("family-60", { claims: { exp: inSeconds(-40), sub: "" } }, EXPIRED),
 ];
 
 const elsewhere = (id: string, request: Request, status: number, body: object, from: Scene = scene(), idToken?: IdToken): Case => ({ id, scene: from, request: { ...request, ...(idToken && { idToken }) }, status, body, needs: ["read_my_account"] });
@@ -98,6 +110,7 @@ const inTheRestOfTheApi: Case[] = [
   elsewhere("outside-14", createClub({ name: "Intruso" }, FAMILY), 401, INVALID_TOKEN, scene(), { signedWith: "clave-ajena" }),
   elsewhere("outside-15", seeLive(1, FAMILY), 200, { tournament_id: 1 }),
   { ...elsewhere("outside-16", seeTournament(1, FAMILY), 401, INVALID_TOKEN), google: { withoutProject: true, downloads: 0 } },
+  elsewhere("outside-17", badlyMade(seeTournament(), encodedJson({ sub: "uid-ana" }), "***"), 401, INVALID_TOKEN),
 ];
 
 const NOON = Date.parse("2026-11-15T14:00:00Z");
@@ -117,7 +130,7 @@ const keys: Case[] = [
   asked("keys-05", 1, [seeMyAccount()], later(59, seeMyAccount(FAMILY, NEW_KEY)), 401, [["clave-1"], ["clave-1", "clave-2"]]),
   asked("keys-06", 2, [seeMyAccount()], later(60, seeMyAccount(FAMILY, NEW_KEY)), 200, [["clave-1"], ["clave-1", "clave-2"]]),
   asked("keys-07", 2, [seeMyAccount(), later(60, { ...seeMyAccount(FAMILY, NEW_KEY), status: 401 })], later(119, seeMyAccount(FAMILY, NEW_KEY)), 401),
-  failing("keys-08", "unreachable"),
+  withoutLeaks(failing("keys-08", "unreachable")),
   failing("keys-09", "slow"),
   failing("keys-10", "fails"),
   failing("keys-11", "redirects"),
@@ -130,6 +143,7 @@ const keys: Case[] = [
   asked("keys-18", 2, [seeMyAccount()], later(60, seeMyAccount(FAMILY, NEW_KEY)), 503, [["clave-1"], "unreachable"]),
   asked("keys-19", 2, [seeMyAccount(), later(60, { ...seeMyAccount(FAMILY, NEW_KEY), status: 503 })], later(61), 200, [["clave-1"], "unreachable"]),
   asked("keys-20", 2, [seeMyAccount(), later(60, seeMyAccount(FAMILY, NEW_KEY))], later(61), 401, [["clave-1"], ["clave-2"]]),
+  failing("keys-22", "one_broken_key"),
   asked("keys-21", 1, [seeMyAccount()], { ...later(59, seeMyAccount(FAMILY, NEW_KEY)), afterSleeping: true }, 401, [["clave-1"], ["clave-1", "clave-2"]]),
 ];
 

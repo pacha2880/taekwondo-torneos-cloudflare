@@ -174,9 +174,9 @@ async function check({ scene, before = [], request, status, body, headers = {}, 
   let lastEtag = "";
   for (const previous of before) {
     const answer = await send(previous, lastEtag);
+    await answer.arrayBuffer();
     if (previous.status) expect(answer.status, `${previous.method} ${previous.path}, antes del pedido`).toBe(previous.status);
     else expect(answer.ok).toBe(true);
-    await answer.arrayBuffer();
     lastEtag = answer.headers.get("ETag") ?? lastEtag;
   }
   for (const wake of wakes) await wakeUp(wake, emails!, privateTexts);
@@ -185,10 +185,11 @@ async function check({ scene, before = [], request, status, body, headers = {}, 
   const [response, ...others] = await whileStorageFails(storageFailure, () => Promise.all(Array.from({ length: atOnce }, () => send(request, lastEtag)))) as [Response, ...Response[]];
   const sent = `${request.method} ${request.path} ${request.body ?? ""} (${request.authorization ?? request.who ?? "sin token"})`;
   const text = watched && response.ok ? await watch(response, sent, watched, (wake) => wakeUp(wake, emails!, privateTexts)) : await response.text();
+  const otherTexts = await Promise.all(others.map(async (other) => ({ status: other.status, text: await other.text() })));
   alertService?.checkAnsweredFirst(sent);
   const received = watched && response.ok ? null : await withReadableToken(readExpectedBody(response.status, text), NOW);
   expect({ status: response.status, body: withPrintableTexts(received) }, sent).toMatchObject({ status, ...(body === undefined ? {} : { body: withPrintableTexts(body) }) });
-  for (const other of others) expect({ status: other.status, text: await other.text() }, `${sent}: otro pedido a la vez`).toEqual({ status, text });
+  for (const other of otherTexts) expect(other, `${sent}: otro pedido a la vez`).toEqual({ status, text });
   if (expectedGoogle?.downloads !== undefined) expect(google.downloads, `${sent}: veces que se pidieron las claves a Google`).toBe(expectedGoogle.downloads);
   for (const [name, value] of Object.entries(headers)) expect(response.headers.get(name), `${sent}: cabecera ${name}`).toBe(value.replace(LAST_ETAG, lastEtag));
   expect(response.headers.get("ETag") ?? '"no lleva"', `${sent}: un ETag va entre comillas`).toMatch(/^"[^"]+"$/);

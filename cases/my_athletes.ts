@@ -90,6 +90,7 @@ const editing: Case[] = [
   notEdited("myeditathlete-13", mine(), editMyAthlete({ name: "" }, { id: "abc", query: "?confirm_withdrawal=si" }), 422, problems(badPathId("athlete_id", "abc"), { type: "bool_parsing", loc: ["query", "confirm_withdrawal"], msg: "Tiene que ser true o false", input: "si" }, empty("name", ""))),
   notEdited("myeditathlete-14", mine(), editMyAthlete({ ci: HALF_EMOJI }), 422, problems(notText("ci", HALF_EMOJI))),
   ...["admin", "table", null].map((who, index) => refused(`myeditathlete-${15 + index}`, mine(), editMyAthlete({ name: "Otro" }, { who }), UNCHANGED)),
+  notEdited("myeditathlete-19", mine(), editMyAthlete({ name: "" }, { who: BETO }), 422, problems(empty("name", ""))),
   { id: "myeditathlete-18", scene: mine(), request: editMyAthlete("{", { who: null }), status: 422, body: BROKEN_JSON },
 ];
 

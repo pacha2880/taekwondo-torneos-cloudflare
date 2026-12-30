@@ -15,7 +15,17 @@ Va en la misma cabecera. Es un JWT con `alg` `RS256` y un `kid` que no está vac
 | `iss` | `https://securetoken.google.com/` y el proyecto |
 | `sub` | un texto de 1 a 128 caracteres: es quién es |
 
-Se aceptan 30 segundos de diferencia de reloj en `exp`, `iat` y `auth_time`. Si algo falla, 401 `Token inválido`. La firma se mira primero, y un token vencido dice `El token venció; inicia sesión de nuevo` aunque también falle otro campo. Sin `FIREBASE_PROJECT_ID`, todo token de familia es inválido y no se le pide nada a Google.
+Se aceptan 30 segundos de diferencia de reloj en `exp`, `iat` y `auth_time`; vencido hace 30 segundos exactos ya no vale. Firebase no manda `nbf`: no se mira. Si algo falla, 401 `Token inválido`, también si el token está mal armado. Se mira en este orden:
+
+1. La firma.
+2. Que estén todos los campos obligatorios.
+3. `iat`.
+4. `exp`: vencido, el texto es `El token venció; inicia sesión de nuevo`.
+5. Los demás.
+
+Ni el token ni el correo van en los registros, tampoco cuando falla el pedido a Google (family-13, family-33 y keys-08).
+
+Sin `FIREBASE_PROJECT_ID`, todo token de familia es inválido y no se le pide nada a Google.
 
 El correo es `email`: un texto de 1 a 254 caracteres. Está verificado solo si `email_verified` es `true`.
 
@@ -88,6 +98,13 @@ La cuenta queda guardada aunque después el pedido termine en error.
 | family-51 | Entra dos veces | una sola cuenta |
 | family-52 | Tres pedidos a la vez, los primeros de todos | los tres 200, una sola cuenta y un solo pedido a Google |
 | family-53 | Una cuenta cambió dos veces de nombre, y entra otra persona | la nueva tiene el `id` siguiente: cambiar una no gasta ninguno |
+| family-54 | La firma no es base64 | 401 `Token inválido` |
+| family-55 | Le falta la firma: solo dos partes | 401 |
+| family-56 | Los datos no son base64 y la firma está vacía | 401 |
+| family-57 | `kid` es un número | 401, y no se le pide nada a Google |
+| family-58 | Vencido y sin `auth_time` | 401 `Token inválido` |
+| family-59 | Vencido y con `iat` en el futuro | 401 `Token inválido` |
+| family-60 | Vencido y con `sub` vacío | 401 `El token venció; inicia sesión de nuevo` |
 
 ## En el resto de la API
 
@@ -116,6 +133,7 @@ Donde el token se ignora, tampoco se comprueba.
 | outside-14 | Crea un club con firma ajena | 401 `Token inválido` |
 | outside-15 | La pantalla en vivo | 200 |
 | outside-16 | Ve un torneo y falta `FIREBASE_PROJECT_ID` | 401 `Token inválido` |
+| outside-17 | Ve un torneo con una firma que no es base64 | 401 `Token inválido` |
 
 ## Las claves de Google
 
@@ -123,7 +141,7 @@ Son públicas y cambian cada tanto. Se bajan con `GET` de `https://www.googleapi
 
 - Se guardan todas juntas y valen una hora desde que se bajaron, aunque el objeto se duerma. No se piden en cada pedido.
 - Se piden de nuevo cuando pasó la hora o cuando llega un `kid` que no está, y como mucho una vez por minuto, haya salido bien o mal. Si el objeto se durmió, olvida que salió mal y puede pedirlas antes. Las nuevas reemplazan a todas las anteriores.
-- Pedirlas sale mal si Google no contesta en 3 segundos, si responde algo que no es 200, también una redirección, o si no llega ninguna clave que se pueda usar. Lo que había queda como estaba.
+- Pedirlas sale mal si Google no contesta en 3 segundos, si responde algo que no es 200, también una redirección, o si la lista llega vacía o alguna de sus claves no se puede usar. Lo que había queda como estaba.
 - Mientras se están pidiendo, los demás pedidos que las necesitan esperan esa misma respuesta.
 
 Un `kid` guardado y dentro de la hora se usa siempre, sin mirar nada más. Si no, y la última vez que se pidieron salió mal: 503 `No se pudo verificar la sesión; intenta de nuevo`. Si salió bien, ese `kid` no existe: 401 `Token inválido`.
@@ -151,3 +169,4 @@ Un `kid` guardado y dentro de la hora se usa siempre, sin mirar nada más. Si no
 | keys-19 | Después de keys-18, un `kid` guardado | 200, sin pedirlas |
 | keys-20 | Google cambió la clave, y vuelve un token de la anterior | 401 |
 | keys-21 | Como keys-05, y el objeto se durmió en el medio | 401, sin pedirlas |
+| keys-22 | Llega una clave buena y una incompleta | 503 |

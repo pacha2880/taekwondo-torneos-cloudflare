@@ -71,7 +71,7 @@ Los campos y la respuesta son los de `create_athlete`, y el atleta nace en la cu
 
 Todo es como en `update_athlete`, con tres diferencias:
 
-- Primero de todo, si no es suyo: 404 `Atleta no encontrado`.
+- Después del formato, y antes que lo demás, si no es suyo: 404 `Atleta no encontrado`.
 - El 409 del CI es el de `create_my_athlete`.
 - Una familia solo cambia inscripciones con el torneo en `REGISTRATION_OPEN`. Si dejaría de encajar en un torneo en `WEIGH_IN`, también por la fecha límite vencida, recibe el mismo 409 que en `IN_PROGRESS`, aunque lo confirme.
 
@@ -95,6 +95,7 @@ Todo es como en `update_athlete`, con tres diferencias:
 | myeditathlete-16 | La mesa | 403, y no cambia |
 | myeditathlete-17 | Sin token | 401, y no cambia |
 | myeditathlete-18 | Un JSON roto, sin token | 422 `json_invalid` |
+| myeditathlete-19 | Es de otra cuenta y el nombre está vacío | 422: el formato va primero, y no dice si existe |
 
 Con inscripciones. Los pesos van de «Hasta 40 kg» a «Más de 40 kg»:
 

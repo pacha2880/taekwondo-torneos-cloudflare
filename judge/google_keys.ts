@@ -1,7 +1,8 @@
 const ADDRESS = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
 const RSA = { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" };
 const USUAL_KEY = "clave-1";
-const SLOW_ANSWER_MILLISECONDS = 5000;
+const BROKEN_KEY = { kid: "clave-rota", kty: "RSA" };
+const SLOW_ANSWER_MILLISECONDS = 3500;
 const realSetTimeout = setTimeout;
 const realClearTimeout = clearTimeout;
 
@@ -9,7 +10,7 @@ export const FIREBASE_PROJECT = "torneos-inventados";
 export const FAMILY_USER = "family:";
 export type SecondsFromNow = { secondsFromNow: number };
 export type IdToken = { claims?: Record<string, unknown>; kid?: unknown; signedWith?: string; tamperedWith?: Record<string, unknown> };
-export type GoogleAnswer = string[] | "unreachable" | "slow" | "fails" | "redirects" | "not_json" | "without_keys" | "broken_key";
+export type GoogleAnswer = string[] | "unreachable" | "slow" | "fails" | "redirects" | "not_json" | "without_keys" | "broken_key" | "one_broken_key";
 
 const keyPairs = new Map<string, Promise<CryptoKeyPair>>();
 const encodeBytes = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
@@ -94,7 +95,8 @@ class Google {
     if (answer === "redirects" && redirect === "manual") return new Response(null, { status: 302, headers: { Location: "https://otra.example/" } });
     if (answer === "not_json") return new Response("<html>no son claves</html>");
     if (answer === "without_keys") return Response.json({ keys: [] });
-    if (answer === "broken_key") return Response.json({ keys: [{ kid: USUAL_KEY, kty: "RSA" }] });
+    if (answer === "one_broken_key") return Response.json({ keys: [await publicKeyOf(USUAL_KEY), BROKEN_KEY] });
+    if (answer === "broken_key") return Response.json({ keys: [BROKEN_KEY] });
     return withKeys([USUAL_KEY]);
   }
 }
