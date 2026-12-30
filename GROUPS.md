@@ -4,7 +4,7 @@ Las 84 operaciones que quedan después del piloto, en el orden en que se hacen. 
 
 | Grupo | Operaciones | Estado |
 |---|---|---|
-| 1. Entrar y equipo | `login`, `read_current_user`, `list_team_users`, `create_team_user`, `update_team_user` | sin preparar |
+| 1. Entrar y equipo | `login`, `read_current_user`, `list_team_users`, `create_team_user`, `update_team_user` | preparado |
 | 2. Torneo y categorías | `list_tournaments`, `create_tournament`, `get_tournament`, `update_tournament`, `open_registration`, `close_registration`, `get_category_structure`, `update_category_structure`, `list_categories`, `get_category`, `list_category_registrants`, `list_eligible_athletes` | sin preparar |
 | 3. Clubes y atletas | `list_clubs`, `create_club`, `get_club`, `update_club`, `create_athlete`, `list_athletes`, `get_athlete`, `update_athlete`, `list_eligible_categories` | sin preparar |
 | 4. Inscripción y pesaje | `create_registration`, `list_registrations`, `update_registration_category`, `delete_registration`, `record_weigh_in`, `clear_weigh_in`, `allow_second_weigh_in`, `disqualify_for_weight` | sin preparar |
@@ -21,7 +21,23 @@ Se resuelve al preparar el grupo, con la documentación oficial a la vista y una
 
 | Grupo | La API anterior | Qué averiguar |
 |---|---|---|
-| 1 | guarda las claves con argon2 | si entra en el tiempo de procesador del plan gratis; si no, qué otra forma segura entra |
 | 6 | la pantalla en vivo mira la base cada 0,2 s y mantiene la conexión hasta 30 minutos | cómo avisar solo cuando algo cambia, y cuánto cupo gasta cada persona mirando |
 | 9 | un vigilante revisa cada 60 s qué correos de cierre salen | cómo despertar solo cuando hace falta |
 | 10 | valida tokens de Google con claves que cambian | dónde se guardan esas claves para no pedirlas en cada pedido |
+
+## Lo que ya se resolvió
+
+**Grupo 1, contraseñas: scrypt, calculado dentro del Durable Object.** Quien usa la API no nota nada.
+
+- Argon2 no está: la [página de `node:crypto`](https://developers.cloudflare.com/workers/runtime-apis/nodejs/crypto/) dice que `argon2` no se admite, y no se suman dependencias. PBKDF2 tampoco sirve: Cloudflare corta en 100.000 vueltas y [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) pide 600.000.
+- Scrypt con N 32768, r 8 y p 3 es una de las cinco combinaciones que OWASP da por iguales. Usa 32 MB de los 128 que tiene el objeto.
+- Ninguna forma segura entra en los 10 ms de procesador que el plan gratis da a un [Worker](https://developers.cloudflare.com/workers/platform/limits/). La página de [Durable Objects](https://developers.cloudflare.com/durable-objects/platform/limits/) da 30 s por pedido sin separar planes. Como no quedaba claro, se midió.
+
+Medido el 2026-12-29 con un Worker de prueba en la cuenta pacha2881, ya borrado: 120 pedidos por lado, de a 6, con una contraseña cada uno. El procesador es la mediana de los pedidos que registró Cloudflare: 42 en el objeto y 96 en el Worker.
+
+| Dónde se calcula | Respondieron bien | Procesador por pedido |
+|---|---:|---:|
+| En el Durable Object | 120 de 120 | 208 ms, y 313 el más lento |
+| En el Worker | 97 de 120; los demás, 503 `exceededCpu` | 209 ms, y 426 el más lento |
+
+Mientras calcula, el objeto no atiende otra cosa: con unas decenas de inicios de sesión al día no se nota. Con miles sí: es el vacío gap-l de `rules/gaps.md`.

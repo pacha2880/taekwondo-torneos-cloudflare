@@ -60,6 +60,9 @@ Todo 401 lleva la cabecera `WWW-Authenticate: Bearer`.
 | `create_round_score`, `forfeit_match`, `undo_forfeit` | `CONTROL_TABLE` o `ADMIN` |
 | `get_bracket` | cualquiera; el token es opcional |
 | `list_tournament_podiums`, `get_tournament_ranking` | cualquiera; el token se ignora aunque sea inválido |
+| `login` | cualquiera; el token se ignora |
+| `read_current_user` | cualquier usuario, con cualquier rol |
+| `list_team_users`, `create_team_user`, `update_team_user` | `ADMIN` |
 
 | Caso | Situación | Resultado |
 |---|---|---|

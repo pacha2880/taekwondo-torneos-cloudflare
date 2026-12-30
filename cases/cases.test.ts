@@ -1,13 +1,14 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { expect, test, vi } from "vitest";
-import { type Bindings, sentBy } from "../judge/bindings";
+import { type Bindings, sentBy, withReadableToken } from "../judge/bindings";
 import type { Game } from "../judge/games";
+import { isExpectedValue, storedValue } from "../judge/passwords";
 import { checkStart } from "../judge/start";
 import { DATABASE_NAME } from "../src/index";
 import { operations } from "../src/operations";
 import { cases } from "./index";
-import { type Case, NOW, type Request, type Row, type Scene } from "./scene";
+import { type Case, NOW, PASSWORD_MARK, type Request, type Row, type Scene } from "./scene";
 
 const { JUDGED_OPERATIONS } = env as Bindings;
 const written = Object.keys(operations);
@@ -23,7 +24,7 @@ function put(storage: DurableObjectStorage, scene: Scene) {
     for (const { name } of tables) sql.exec(`DELETE FROM ${name}`);
     sql.exec("DELETE FROM sqlite_sequence");
     for (const [name, rows] of Object.entries(scene))
-      for (const row of rows) sql.exec(`INSERT INTO ${name} (${Object.keys(row).join(", ")}) VALUES (${Object.keys(row).map(() => "?").join(", ")})`, ...Object.values(row));
+      for (const row of rows) sql.exec(`INSERT INTO ${name} (${Object.keys(row).join(", ")}) VALUES (${Object.keys(row).map(() => "?").join(", ")})`, ...Object.values(row).map(storedValue));
   });
 }
 
@@ -31,16 +32,16 @@ async function send({ method, path, who, body, authorization, contentType }: Req
   const headers = new Headers();
   const credentials = authorization ?? (await sentBy(who, NOW));
   if (credentials) headers.set("Authorization", credentials);
-  if (body !== undefined && contentType !== null) headers.set("Content-Type", "application/json");
+  if (body !== undefined && contentType !== null) headers.set("Content-Type", contentType ?? "application/json");
   return exports.default.fetch(new Request(`http://cases${path}`, { method, headers, body: contentType === null ? new TextEncoder().encode(body) : body }));
 }
 
-async function check({ scene, before = [], request, status, body, headers = {}, absent = [], after = {}, firstRound, laterRounds }: Case) {
+async function check({ scene, before = [], request, status, body, headers = {}, absent = [], after = {}, passwords = {}, firstRound, laterRounds }: Case) {
   await inStorage((storage) => put(storage, scene));
   for (const previous of before) expect((await send(previous)).ok).toBe(true);
   const response = await send(request);
   const text = await response.text();
-  const received = JSON.parse(text);
+  const received = await withReadableToken(JSON.parse(text), NOW);
   const sent = `${request.method} ${request.path} ${request.body ?? ""} (${request.authorization ?? request.who ?? "sin token"})`;
   expect({ status: response.status, body: received }, sent).toMatchObject({ status, ...(body === undefined ? {} : { body }) });
   for (const [name, value] of Object.entries(headers)) expect(response.headers.get(name), `${sent}: cabecera ${name}`).toBe(value);
@@ -49,6 +50,10 @@ async function check({ scene, before = [], request, status, body, headers = {}, 
     const { sql } = storage;
     for (const [table, rows] of Object.entries(after))
       for (const [id, expected] of Object.entries(rows)) expect(sql.exec<Row>(`SELECT * FROM ${table} WHERE id = ?`, Number(id)).toArray()[0], `${sent}: tabla ${table}, fila ${id}`).toMatchObject(expected);
+    for (const [id, password] of Object.entries(passwords)) {
+      const { password_hash } = sql.exec<{ password_hash: string }>("SELECT password_hash FROM team_users WHERE id = ?", Number(id)).one();
+      expect(isExpectedValue(PASSWORD_MARK + password, password_hash), `${sent}: la contraseña guardada del usuario ${id} no es ${password}, o no tiene la forma de rules/data.md`).toBe(true);
+    }
     const statuses = (condition: string) => sql.exec<{ status: string }>(`SELECT status FROM matches WHERE round_number ${condition} ORDER BY id`).toArray().map((match) => match.status);
     if (firstRound) expect(statuses("= 1"), `${sent}: primera ronda`).toEqual(firstRound);
     if (laterRounds) expect(statuses("> 1"), `${sent}: rondas siguientes`).toEqual(laterRounds);

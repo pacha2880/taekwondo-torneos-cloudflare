@@ -13,6 +13,7 @@ function recordedGames(request: Request) {
 }
 
 process.env.SECRET_KEY = "clave-del-juez-solo-para-comparar-0123456789";
+process.env.ADMIN_PASSWORD = "clave-del-administrador-del-juez";
 
 export default defineConfig({
   plugins: [

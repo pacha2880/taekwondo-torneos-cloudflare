@@ -1,7 +1,7 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { afterAll, expect, test, vi } from "vitest";
-import { type Bindings, sentBy } from "./bindings";
+import { type Bindings, sentBy, withReadableToken } from "./bindings";
 import { DATABASE_NAME } from "../src/index";
 import { operations } from "../src/operations";
 import { firstDifference } from "./differences";
@@ -13,10 +13,14 @@ const judging = env as Bindings;
 const written = Object.keys(operations);
 const requested = judging.JUDGED_OPERATIONS ? judging.JUDGED_OPERATIONS.split(",") : written;
 const names = await (await judging.GAMES.fetch("http://games/")).json<string[]>();
-const chosen = judging.GAMES_TO_PLAY === "all" ? names : names.slice(0, Number(judging.GAMES_TO_PLAY));
+const kindOf = (name: string) => name.replace(/\d+\.json\.gz$/, "");
+const firstOfEachKind = (count: number) => Object.values(Object.groupBy(names, kindOf)).flatMap((ofOneKind) => ofOneKind!.slice(0, count));
+const chosen = judging.GAMES_TO_PLAY === "all" ? names : firstOfEachKind(Number(judging.GAMES_TO_PLAY));
 const database = env.DATABASE.getByName(DATABASE_NAME);
 const DRAWN_TABLES = ["brackets", "matches", "categories"];
 const judged = new Map<string, number>();
+const gamesWith = new Map<string, number>();
+let played = 0;
 
 const inStorage = <Result>(work: (storage: DurableObjectStorage) => Result) => runInDurableObject(database, (_, state) => work(state.storage));
 
@@ -26,11 +30,11 @@ function withoutJsonPosition(body: unknown) {
   return { detail: [{ ...problems[0], loc: ["body"], ctx: null }] };
 }
 
-async function send({ method, path, who, body, now }: Step) {
+async function send({ method, path, who, body, now, content_type }: Step) {
   const headers = new Headers();
   const credentials = await sentBy(who, now);
   if (credentials) headers.set("Authorization", credentials);
-  if (body !== undefined) headers.set("Content-Type", "application/json");
+  if (body !== undefined) headers.set("Content-Type", content_type ?? "application/json");
   return exports.default.fetch(new Request(`http://judge${path}`, { method, headers, body }));
 }
 
@@ -41,7 +45,7 @@ async function judge(game: Game, step: Step, expected: ExpectedTables) {
   const response = await send(step);
   const text = await response.text();
   if (response.status !== step.response.status) throw new Error(`se esperaba ${step.response.status} ${JSON.stringify(step.response.body).slice(0, 300)} y llegó ${response.status} ${text.slice(0, 300)}`);
-  const difference = firstDifference(withoutJsonPosition(step.response.body), withoutJsonPosition(JSON.parse(text)));
+  const difference = firstDifference(withoutJsonPosition(step.response.body), withoutJsonPosition(await withReadableToken(JSON.parse(text), step.now)));
   if (difference) throw new Error(difference);
   if (response.status === 401 && response.headers.get("WWW-Authenticate") !== "Bearer") throw new Error("un 401 lleva la cabecera WWW-Authenticate: Bearer");
   expected.apply(step.changes ?? {});
@@ -57,6 +61,8 @@ async function judge(game: Game, step: Step, expected: ExpectedTables) {
 
 async function play(name: string) {
   const game = await (await judging.GAMES.fetch(`http://games/${name}`)).json<Game>();
+  const toJudge = new Set(game.steps.map(({ operation }) => operation).filter((operation) => requested.includes(operation)));
+  if (!toJudge.size) return;
   const expected = new ExpectedTables(game);
   await inStorage((storage) => {
     storage.sql.exec("DELETE FROM sqlite_sequence");
@@ -82,6 +88,8 @@ async function play(name: string) {
     }
     judged.set(step.operation, (judged.get(step.operation) ?? 0) + 1);
   }
+  played++;
+  for (const operation of toJudge) gamesWith.set(operation, (gamesWith.get(operation) ?? 0) + 1);
 }
 
 vi.useFakeTimers({ toFake: ["Date"] });
@@ -108,5 +116,5 @@ test.runIf(requested.includes("start_tournament"))("el sorteo cambia de una vez 
 for (const name of chosen) test(`partida ${name}`, () => play(name));
 
 afterAll(() => {
-  console.log(`Juez: ${chosen.length} partidas. Pasos iguales: ${JSON.stringify(Object.fromEntries(judged))}`);
+  console.log(`Juez: ${played} partidas. Pasos iguales: ${JSON.stringify(Object.fromEntries(judged))}. Partidas con cada operación: ${JSON.stringify(Object.fromEntries(gamesWith))}`);
 });

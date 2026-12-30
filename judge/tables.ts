@@ -1,4 +1,5 @@
 import type { Game, Row, TableChanges } from "./games";
+import { isExpectedValue, storedValue } from "./passwords";
 
 type Tables = Map<string, Map<string, Row>>;
 
@@ -18,7 +19,7 @@ export class ExpectedTables {
   }
 
   apply({ saved = {}, deleted = {} }: TableChanges) {
-    for (const [name, ids] of Object.entries(deleted)) for (const id of ids) this.rows.get(name)!.delete(String(id));
+    for (const [name, ids] of Object.entries(deleted)) for (const id of ids) this.rows.get(name)!.delete(Array.isArray(id) ? id.join("/") : String(id));
     for (const [name, rows] of Object.entries(saved)) for (const row of rows) this.rows.get(name)!.set(this.#key(name, row), row);
   }
 
@@ -30,7 +31,7 @@ export class ExpectedTables {
         const [left, right] = [expected.get(key), received.get(key)];
         if (!left) return `tabla ${name}: sobra la fila ${key} ${JSON.stringify(right)}`;
         if (!right) return `tabla ${name}: falta la fila ${key} ${JSON.stringify(left)}`;
-        const column = left.findIndex((value, position) => value !== right[position]);
+        const column = left.findIndex((value, position) => !isExpectedValue(value, right[position]!));
         if (column >= 0)
           return `tabla ${name}, fila ${key}, columna ${this.columns[name]![column]}: se esperaba ${JSON.stringify(left[column])} y quedó ${JSON.stringify(right[column])}`;
       }
@@ -40,11 +41,11 @@ export class ExpectedTables {
 
   write(sql: SqlStorage, { saved = {}, deleted = {} }: TableChanges) {
     sql.exec("PRAGMA defer_foreign_keys = ON");
-    for (const [name, ids] of Object.entries(deleted)) for (const id of ids) sql.exec(`DELETE FROM ${name} WHERE id = ?`, id);
+    for (const [name, ids] of Object.entries(deleted)) for (const id of ids) sql.exec(`DELETE FROM ${name} WHERE ${Array.isArray(id) ? this.columns[name]!.map((column) => `${column} = ?`).join(" AND ") : "id = ?"}`, ...[id].flat());
     for (const [name, rows] of Object.entries(saved)) {
       const columns = this.columns[name]!;
       const target = columns[0] === "id" ? `ON CONFLICT (id) DO UPDATE SET ${columns.slice(1).map((column) => `${column} = excluded.${column}`).join(", ")}` : "";
-      for (const row of rows) sql.exec(`INSERT INTO ${name} (${columns.join(", ")}) VALUES (${quoted(row)}) ${target}`, ...row);
+      for (const row of rows) sql.exec(`INSERT INTO ${name} (${columns.join(", ")}) VALUES (${quoted(row)}) ${target}`, ...row.map(storedValue));
     }
   }
 
