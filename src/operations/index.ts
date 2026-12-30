@@ -27,6 +27,7 @@ import { get_club } from "./get_club";
 import { get_exhibition_bracket } from "./get_exhibition_bracket";
 import { get_live_board } from "./get_live_board";
 import { get_match } from "./get_match";
+import { get_poomsae_ranking } from "./get_poomsae_ranking";
 import { get_tournament } from "./get_tournament";
 import { get_tournament_ranking } from "./get_tournament_ranking";
 import { health_check } from "./health_check";
@@ -95,6 +96,7 @@ export const operations: Record<string, Operation | undefined> = {
   get_exhibition_bracket,
   get_live_board,
   get_match,
+  get_poomsae_ranking,
   get_tournament,
   get_tournament_ranking,
   health_check,
