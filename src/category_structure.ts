@@ -12,7 +12,7 @@ type GradeGroup = {
 type AgeDivision = { id: number; name: string; from_age: number; is_festival: number };
 type WeightLimit = { age_division_id: number; gender: string; upper_limit: number };
 
-const GRADES = ["KUP_10", "KUP_9", "KUP_8", "KUP_7", "KUP_6", "KUP_5", "KUP_4", "KUP_3", "KUP_2", "KUP_1", "DAN"];
+export const GRADES = ["KUP_10", "KUP_9", "KUP_8", "KUP_7", "KUP_6", "KUP_5", "KUP_4", "KUP_3", "KUP_2", "KUP_1", "DAN"];
 
 const lastGradeBefore = (next: GradeGroup | undefined) => GRADES.at(next ? GRADES.indexOf(next.from_grade) - 1 : -1)!;
 
@@ -87,6 +87,14 @@ function weightRanges(limits: number[]) {
   });
 }
 
+type StructuralCategory = {
+  discipline: string;
+  gender: string;
+  grade_group_id: number | null;
+  age_division_id: number;
+  weight_position: number | null;
+};
+
 function categoriesOf({ grade_groups, age_divisions }: ReturnType<typeof readStructure>) {
   const groupIds = grade_groups.map(({ id }) => id);
   const categoriesIn = (discipline: string, divisions: typeof age_divisions, rangesOf: (limits: number[]) => { weight_position: number | null }[]) =>
@@ -110,13 +118,35 @@ function categoriesOf({ grade_groups, age_divisions }: ReturnType<typeof readStr
   return [...categoriesIn("SPARRING", age_divisions, weightRanges), ...categoriesIn("POOMSAE", divisionsWithPoomsae, () => [{ weight_position: null, ...ANY_WEIGHT }])];
 }
 
-export function createCategories(sql: SqlStorage, tournamentId: number) {
+const structuralPlace = ({ discipline, gender, grade_group_id, age_division_id, weight_position }: StructuralCategory) =>
+  JSON.stringify([discipline, gender, grade_group_id, age_division_id, weight_position]);
+
+export function adjustCategories(sql: SqlStorage, tournamentId: number) {
+  const saved = sql
+    .exec<StructuralCategory & { id: number }>("SELECT id, discipline, gender, grade_group_id, age_division_id, weight_position FROM categories WHERE tournament_id = ?", tournamentId)
+    .toArray();
+  const savedIds = new Map(saved.map(({ id, ...category }) => [structuralPlace(category), id]));
+  const wanted = categoriesOf(readStructure(sql, tournamentId)).map((category) => ({ ...category, id: savedIds.get(structuralPlace(category)) }));
+  const kept = wanted.filter(({ id }) => id !== undefined);
+  const missing = wanted.filter(({ id }) => id === undefined);
+
+  sql.exec(
+    "DELETE FROM categories WHERE tournament_id = ? AND id NOT IN (SELECT value FROM json_each(?))",
+    tournamentId,
+    JSON.stringify(kept.map(({ id }) => id)),
+  );
+  sql.exec(
+    `UPDATE categories SET age_label = value ->> 'age_label', min_age = value ->> 'min_age', max_age = value ->> 'max_age',
+      weight_label = value ->> 'weight_label', min_weight = value ->> 'min_weight', max_weight = value ->> 'max_weight'
+    FROM json_each(?) WHERE categories.id = value ->> 'id'`,
+    JSON.stringify(kept),
+  );
   sql.exec(
     `INSERT INTO categories (tournament_id, discipline, gender, age_label, min_age, max_age, weight_label, min_weight, max_weight, rounds_to_win, grade_group_id, age_division_id, weight_position)
     SELECT ?, value ->> 'discipline', value ->> 'gender', value ->> 'age_label', value ->> 'min_age', value ->> 'max_age', value ->> 'weight_label', value ->> 'min_weight', value ->> 'max_weight',
       2, value ->> 'grade_group_id', value ->> 'age_division_id', value ->> 'weight_position'
     FROM json_each(?) ORDER BY key`,
     tournamentId,
-    JSON.stringify(categoriesOf(readStructure(sql, tournamentId))),
+    JSON.stringify(missing),
   );
 }
