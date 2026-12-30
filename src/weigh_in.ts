@@ -11,6 +11,8 @@ const SITUATIONS: Record<string, string> = {
   NO_SHOW: "no se presentó",
 };
 
+export const STATUSES_THAT_WEIGH = Object.keys(SITUATIONS);
+
 export function findRegistrationAtWeighIn(sql: SqlStorage, registrationId: number, admittedStatuses: string[]) {
   const registration = findRegistration(sql, registrationId);
   const { weigh_in_status } = registration;
