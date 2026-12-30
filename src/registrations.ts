@@ -29,6 +29,7 @@ type RegistrationWithTournament = {
   max_weight: number | null;
   status: string;
   registration_deadline: string | null;
+  correction_window_minutes: number;
 };
 
 const STATUSES_THAT_ADMIT_CHANGES = ["REGISTRATION_OPEN", "WEIGH_IN"];
@@ -42,7 +43,7 @@ export function requireOpenRegistrations(tournament: Pick<StoredTournament, "sta
 export function findRegistration(sql: SqlStorage, registrationId: number) {
   const registration = sql
     .exec<RegistrationWithTournament>(
-      `SELECT registrations.id, athlete_id, category_id, weigh_in_status, poomsae_absence, tournament_id, discipline, min_weight, max_weight, status, registration_deadline
+      `SELECT registrations.id, athlete_id, category_id, weigh_in_status, poomsae_absence, tournament_id, discipline, min_weight, max_weight, status, registration_deadline, correction_window_minutes
       FROM registrations
       JOIN categories ON categories.id = category_id
       JOIN tournaments ON tournaments.id = tournament_id
