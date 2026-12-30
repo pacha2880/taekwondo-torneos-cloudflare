@@ -52,6 +52,7 @@ En el mensaje y en las dos listas van por el `id` de la categoría que tenían, 
 | editathlete-12 | Llegan `account_id` e `id` | 200: se ignoran |
 | editathlete-13 | Fallan la ruta, la consulta y dos campos | los cuatro errores, en ese orden |
 | editathlete-14 | La mesa | 403 `No tienes permiso para esta acción`, sin ningún dato |
+| editathlete-22 | El pesaje | 403, sin ningún dato |
 | editathlete-15 | Sin token | 401 `No autenticado: falta el token de acceso`, sin ningún dato |
 | editathlete-16 | Un usuario del equipo con rol `ADMIN` | 200 |
 | editathlete-17 | El nombre nuevo es el de otro que nació el mismo día | sale en `similar_athlete_ids`, y él mismo no |

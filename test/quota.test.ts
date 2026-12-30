@@ -173,3 +173,24 @@ test("ver las 242 categorías de un torneo lee lo que dice QUOTA.md", async () =
 
   expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ shown: CATEGORIES, read: 335 });
 });
+
+const SAVED_ATHLETES = 300;
+
+test.each([
+  { query: "", shown: SAVED_ATHLETES, read: 360 },
+  { query: "?q=atleta", shown: SAVED_ATHLETES, read: 360 },
+  { query: "?q=nadie", shown: 0, read: 301 },
+])("ver los atletas$query lee lo que dice QUOTA.md", async ({ query, ...expected }) => {
+  const seen = await runInDurableObject(env.DATABASE.getByName(`ver los atletas${query}`), async (_, { storage }) => {
+    storage.transactionSync(() => {
+      for (const id of numbered(CLUBS, (id) => id)) insert(storage.sql, "clubs", { id, name: `Club ${id}` });
+      for (const id of numbered(SAVED_ATHLETES, (id) => id)) insert(storage.sql, "athletes", athlete(id, (id % CLUBS) + 1));
+    });
+    const cursors: Cursor[] = [];
+    const headers = { Authorization: (await sentBy("admin", new Date().toISOString()))! };
+    const response = await createApi(recordingCursors(storage, cursors), env).request(`/api/v1/athletes${query}`, { headers });
+    return { shown: (await response.json<unknown[]>()).length, read: cursors.reduce((total, { rowsRead }) => total + rowsRead, 0) };
+  });
+
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual(expected);
+});

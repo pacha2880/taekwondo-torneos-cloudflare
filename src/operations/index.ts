@@ -5,6 +5,7 @@ import { create_round_score } from "./create_round_score";
 import { create_team_user } from "./create_team_user";
 import { create_tournament } from "./create_tournament";
 import { forfeit_match } from "./forfeit_match";
+import { get_athlete } from "./get_athlete";
 import { get_bracket } from "./get_bracket";
 import { get_category } from "./get_category";
 import { get_category_structure } from "./get_category_structure";
@@ -12,6 +13,7 @@ import { get_club } from "./get_club";
 import { get_tournament } from "./get_tournament";
 import { get_tournament_ranking } from "./get_tournament_ranking";
 import { health_check } from "./health_check";
+import { list_athletes } from "./list_athletes";
 import { list_categories } from "./list_categories";
 import { list_category_registrants } from "./list_category_registrants";
 import { list_clubs } from "./list_clubs";
@@ -36,6 +38,7 @@ export const operations: Record<string, Operation | undefined> = {
   create_team_user,
   create_tournament,
   forfeit_match,
+  get_athlete,
   get_bracket,
   get_category,
   get_category_structure,
@@ -43,6 +46,7 @@ export const operations: Record<string, Operation | undefined> = {
   get_tournament,
   get_tournament_ranking,
   health_check,
+  list_athletes,
   list_categories,
   list_category_registrants,
   list_clubs,

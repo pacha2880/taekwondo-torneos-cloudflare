@@ -3,13 +3,10 @@ import type { Operation } from "../api";
 import { storedPassword } from "../passwords";
 import { Problem } from "../problems";
 import { addRoles, distinctRoles, findTeamUser, newPassword } from "../team";
+import { withoutUppercase } from "../text_search";
 import { readBody, text, validate } from "../validation";
 
 const newUsername = text({ minimum: 1, maximum: 60, trimmed: true });
-
-const FINAL_SIGMA = "ς";
-
-const withoutUppercase = (username: string) => username.toLowerCase().replaceAll(FINAL_SIGMA, "σ");
 
 function isUsernameTaken(sql: SqlStorage, username: string, administrator: string) {
   const teamUsers = sql.exec<{ username: string }>("SELECT username FROM team_users").toArray();

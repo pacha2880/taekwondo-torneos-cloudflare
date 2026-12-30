@@ -57,7 +57,7 @@ Medido el 2026-12-30 al preparar el grupo 3, con el código de ensayo, que no se
 |---|---:|
 | `list_clubs` | 20: una por club |
 | `get_club`, `create_club`, `update_club`, `get_athlete` | 7 o menos |
-| `list_athletes`, con búsqueda o sin ella | 360 si se ordena en JavaScript; 660 si ordena SQL |
+| `list_athletes`, con búsqueda o sin ella | 360, medido con el código publicado en `test/quota.test.ts`; 301 si nadie coincide |
 | `list_eligible_categories` | 580 |
 | `create_athlete` | 316, casi todas para avisar de un parecido |
 | `update_athlete` | 350 si sigue encajando; unas 900 si pasa a otra categoría |
