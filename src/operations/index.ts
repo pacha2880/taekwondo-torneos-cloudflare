@@ -1,6 +1,7 @@
 import type { Operation } from "../api";
 import { allow_second_weigh_in } from "./allow_second_weigh_in";
 import { assign_areas_to_categories } from "./assign_areas_to_categories";
+import { call_match_to_inspection } from "./call_match_to_inspection";
 import { clear_weigh_in } from "./clear_weigh_in";
 import { close_registration } from "./close_registration";
 import { create_area } from "./create_area";
@@ -55,6 +56,7 @@ import { update_tournament } from "./update_tournament";
 export const operations: Record<string, Operation | undefined> = {
   allow_second_weigh_in,
   assign_areas_to_categories,
+  call_match_to_inspection,
   clear_weigh_in,
   close_registration,
   create_area,
