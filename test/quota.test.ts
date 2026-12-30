@@ -2,7 +2,7 @@ import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { expect, test } from "vitest";
 import { sentBy } from "../judge/bindings";
-import { athlete, category, forfeit, loadRound, podiums, ranking, registration, type Request as Sent, type Row, scene, seeBracket, start, undo } from "../cases/scene";
+import { athlete, bracket, category, forfeit, loadRound, podiums, ranking, registration, type Request as Sent, type Row, scene, seeBracket, start, tournament, undo } from "../cases/scene";
 import { createApi } from "../src/api";
 import { DATABASE_NAME } from "../src/index";
 
@@ -137,4 +137,39 @@ test("un torneo de 300 inscritos gasta lo que dice QUOTA.md", async () => {
     readOnWaking: 57,
     bytes: 274432,
   });
+});
+
+const SAVED_TOURNAMENTS = 10;
+const GRADE_GROUPS = 3;
+const AGE_DIVISIONS = 6;
+const CATEGORIES = 242;
+const BRACKETS = 60;
+
+function tenTournaments() {
+  const inEachTournament = (count: number, build: (id: number, tournament_id: number, position: number) => Row) =>
+    numbered(SAVED_TOURNAMENTS * count, (id) => build(id, Math.ceil(id / count), (id - 1) % count));
+  return {
+    tournaments: numbered(SAVED_TOURNAMENTS, (id) => tournament(id, "IN_PROGRESS")),
+    grade_groups: inEachTournament(GRADE_GROUPS, (id, tournament_id, position) => ({ id, tournament_id, position, name: `Grupo ${id}`, from_grade: "KUP_10" })),
+    age_divisions: inEachTournament(AGE_DIVISIONS, (id, tournament_id, position) => ({ id, tournament_id, position, name: `División ${id}`, from_age: position * 10 })),
+    categories: inEachTournament(CATEGORIES, (id, tournament_id, position) => {
+      const division = position % AGE_DIVISIONS;
+      const grade_group_id = division === 0 ? null : (tournament_id - 1) * GRADE_GROUPS + (position % GRADE_GROUPS) + 1;
+      return category(id, { tournament_id, grade_group_id, age_division_id: (tournament_id - 1) * AGE_DIVISIONS + division + 1 });
+    }),
+    brackets: numbered(BRACKETS, (id) => bracket(2, { id, category_id: id })),
+  };
+}
+
+test("ver las 242 categorías de un torneo lee lo que dice QUOTA.md", async () => {
+  const seen = await runInDurableObject(env.DATABASE.getByName("ver las categorías"), async (_, { storage }) => {
+    storage.transactionSync(() => {
+      for (const [table, rows] of Object.entries(tenTournaments())) for (const row of rows) insert(storage.sql, table, row);
+    });
+    const cursors: Cursor[] = [];
+    const response = await createApi(recordingCursors(storage, cursors), env).request("/api/v1/categories?tournament_id=1");
+    return { shown: (await response.json<unknown[]>()).length, read: cursors.reduce((total, { rowsRead }) => total + rowsRead, 0) };
+  });
+
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ shown: CATEGORIES, read: 335 });
 });
