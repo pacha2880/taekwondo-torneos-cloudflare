@@ -3,6 +3,7 @@ import { date } from "./dates";
 import { withSingleSpaces } from "./outer_spaces";
 import { Problem } from "./problems";
 import { shownOption } from "./stored_values";
+import { compareByLetterCode } from "./text_order";
 import { withoutCaseOrAccents } from "./text_search";
 import { integer, oneOf, orNull, Refusal, text } from "./validation";
 import { weight } from "./weight";
@@ -45,6 +46,8 @@ export const ATHLETE_FIELDS = {
 };
 
 export const ATHLETE_COLUMNS = ["id", "name", "ci", "birth_date", "gender", "grade", "weight_kg", "height_cm", "club_id", "account_id"];
+
+export const byNameAndId = (one: StoredAthlete, other: StoredAthlete) => compareByLetterCode(one.name, other.name) || one.id - other.id;
 
 export function findAthlete(sql: SqlStorage, athleteId: number) {
   const athlete = sql.exec<StoredAthlete>(`SELECT ${ATHLETE_COLUMNS.join(", ")} FROM athletes WHERE id = ?`, athleteId).toArray()[0];
