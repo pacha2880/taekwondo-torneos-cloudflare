@@ -46,6 +46,7 @@ import { list_eligible_categories } from "./list_eligible_categories";
 import { list_exhibition_brackets } from "./list_exhibition_brackets";
 import { list_match_corrections } from "./list_match_corrections";
 import { list_exhibition_candidates } from "./list_exhibition_candidates";
+import { list_poomsae_score_corrections } from "./list_poomsae_score_corrections";
 import { list_registrations } from "./list_registrations";
 import { list_team_users } from "./list_team_users";
 import { list_tournament_podiums } from "./list_tournament_podiums";
@@ -120,6 +121,7 @@ export const operations: Record<string, Operation | undefined> = {
   list_exhibition_brackets,
   list_match_corrections,
   list_exhibition_candidates,
+  list_poomsae_score_corrections,
   list_registrations,
   list_team_users,
   list_tournament_podiums,

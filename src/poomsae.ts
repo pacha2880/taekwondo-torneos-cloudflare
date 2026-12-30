@@ -25,7 +25,7 @@ export function requireScoreOfNobodyElse(sql: SqlStorage, { id, category_id }: {
   if (tied.length) throw new Problem(422, "Otro competidor de la categoría ya tiene ese puntaje: cargá el del desempate");
 }
 
-const showCorrections = (sql: SqlStorage, registrationId: number) =>
+export const showCorrections = (sql: SqlStorage, registrationId: number) =>
   sql
     .exec<StoredCorrection>("SELECT corrected_by, corrected_at, previous_score FROM poomsae_score_corrections WHERE registration_id = ? ORDER BY corrected_at, id", registrationId)
     .toArray()
