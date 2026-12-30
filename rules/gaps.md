@@ -47,3 +47,9 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-aj | Dos combates en curso en la misma área | la pantalla muestra como actual el primero de la cola; el otro sale entre los siguientes | dejarlo |
 | gap-ak | Con la pantalla abierta, vence la fecha límite de inscripción y nadie guarda nada | no llega ningún aviso; sale con el próximo cambio | dejarlo: antes de iniciar no hay combates que mirar |
 | gap-al | Se le quita el permiso a un `ADMIN` que tiene abierta la pantalla de un torneo en preparación | la sigue viendo hasta 30 minutos | dejarlo: no trae ningún dato privado |
+| gap-am | La final se ganó sin pelear, y se corrige quién ganó la semifinal | no se puede: responde que el combate siguiente ya se peleó, aunque no fue así | poder corregirlo, y que el nuevo gane la final |
+| gap-an | Se corrige a retiro un combate donde el ganador ya tenía los rounds para ganar | se acepta, y después ese retiro no se puede deshacer | dejarlo: se corrige de nuevo |
+| gap-ao | Se corrige sin cambiar nada | se acepta, y queda en la bitácora | dejarlo |
+| gap-ap | Quien ya peleó una exhibición | sigue siendo candidato, y puede entrar en otra | dejarlo |
+| gap-aq | Se borra una llave de exhibición con un combate corregido | se borra también su bitácora | dejarlo: solo se borra si nadie peleó |
+| gap-ar | Dos llaves de exhibición con el mismo nombre | se aceptan | dejarlo |
