@@ -13,6 +13,8 @@ const IPV6_GROUPS_OF_ONE_CONNECTION = 4;
 const URL_ENCODED_CONTENT = /^application\/x-www-form-urlencoded\s*(;|$)/i;
 const MULTIPART_CONTENT = /^multipart\/form-data\s*(;|$)/i;
 const BOUNDARY = /;\s*boundary=(?:"([^"]*)"|([^;\s]*))/i;
+const LONGEST_BOUNDARY = 256;
+const LONGEST_FIELD_HEADERS = 8 * 4224;
 const END_OF_BOUNDARY_LINE = /^[ \t]*\r?\n/;
 const BLANK_LINE = /\r?\n\r?\n/;
 const FIELD_HEADER = /^content-disposition:[ \t]*form-data(.*)$/im;
@@ -47,13 +49,12 @@ const readFieldParameters = (headers: string) =>
 
 function readField(section: string) {
   const headersEnd = BLANK_LINE.exec(section);
-  if (!END_OF_BOUNDARY_LINE.test(section) || !headersEnd) throw unreadableForm();
+  if (!END_OF_BOUNDARY_LINE.test(section) || !headersEnd || headersEnd.index > LONGEST_FIELD_HEADERS) throw unreadableForm();
   const parameters = readFieldParameters(section.slice(0, headersEnd.index));
   const name = parameters.get("name");
   if (name === undefined) throw unreadableForm();
   const value = Buffer.from(section.slice(headersEnd.index + headersEnd[0].length).replace(/\r$/, ""), "latin1");
-  const isFile = parameters.has("filename") || parameters.has("filename*");
-  return { name, value: isFile ? new Blob([value]) : value.toString() };
+  return { name, value: parameters.has("filename") ? new Blob([value]) : value.toString() };
 }
 
 function readMultipart(body: ArrayBuffer, boundary: string) {
@@ -75,7 +76,7 @@ async function readForm(http: Context): Promise<FormData | URLSearchParams> {
   if (!MULTIPART_CONTENT.test(contentType)) return new URLSearchParams();
   const [, quoted, unquoted] = BOUNDARY.exec(contentType) ?? [];
   const boundary = quoted || unquoted;
-  if (!boundary) throw unreadableForm();
+  if (!boundary || boundary.length > LONGEST_BOUNDARY) throw unreadableForm();
   return readMultipart(await http.req.arrayBuffer(), boundary);
 }
 

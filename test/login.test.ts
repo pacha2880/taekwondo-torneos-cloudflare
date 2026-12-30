@@ -77,7 +77,7 @@ test("en un multipart, un nombre entre comillas con un signo igual es otro campo
   expect(await statusOf(request)).toBe(200);
 });
 
-test.each(["filename=clave.txt", "filename*=utf-8''clave.txt", 'filename=""'])("en un multipart, un campo con %s es un archivo", async (file) => {
+test.each(["filename=clave.txt", "filename=clave.txt; filename*=utf-8''clave.txt", 'filename=""'])("en un multipart, un campo con %s es un archivo", async (file) => {
   const request = multipartWithHeaders((name) => `Content-Disposition: form-data; name=${name}; ${file}`);
   expect(await answerTo(request)).toMatchObject({ status: 422, body: { detail: [{ type: "string_type" }, { type: "string_type" }] } });
 });
@@ -96,11 +96,30 @@ test.each([
   ["miles de cabeceras separadas por \\r", `--L\r\n${REPEATED_HEADER.replaceAll("\n", "")}\r\n\r\nx\r\n--L--\r\n`, "boundary=L"],
   ["miles de cabeceras tras un separador en medio de una línea", `\r\n\r\nxx--L\r\n${REPEATED_HEADER}\r\nx\r\n--L--\r\n`, "boundary=L"],
   ["miles de cabeceras y otro boundary entre comillas", `\r\n--L\r\n${REPEATED_HEADER}\r\nx\r\n--L--\r\n`, 'x="; boundary=Z"; boundary=L'],
+  ["un boundary enorme que casi coincide", `\n--${"a".repeat(29_999)}b`.repeat(30), `boundary=${"a".repeat(30_000)}`],
+  ["cientos de miles de parámetros", `--L\r\nContent-Disposition: form-data; name="a"${";a=1".repeat(500_000)}\r\n\r\nx\r\n--L--\r\n`, "boundary=L"],
   ["miles de cabeceras y una barra en el boundary", `\r\n--LM\r\n${REPEATED_HEADER}\r\nx\r\n--LM--\r\n`, 'boundary="L\\M"'],
 ])("un multipart con %s se responde enseguida", async (_, body, boundary) => {
   const start = performance.now();
   expect(await statusOf(loginWithBody(body, `multipart/form-data; ${boundary}`))).toBeOneOf([400, 422]);
   expect(performance.now() - start).toBeLessThan(500);
+});
+
+test.each([
+  [256, 200],
+  [257, 400],
+])("un multipart con un boundary de %i letras responde %i", async (length, status) => {
+  const { body } = multipartWithHeaders((name) => `Content-Disposition: form-data; name="${name}"`);
+  const boundary = "L".repeat(length);
+  expect(await statusOf(loginWithBody(body!.replaceAll("--Limite", `--${boundary}`), `multipart/form-data; boundary=${boundary}`))).toBe(status);
+});
+
+test.each([
+  [30_000, 200],
+  [40_000, 400],
+])("un multipart con %i letras de cabeceras en un campo responde %i", async (length, status) => {
+  const withLength = (header: string) => `${header}${"x".repeat(length - header.length)}`;
+  expect(await statusOf(multipartWithHeaders((name) => withLength(`Content-Disposition: form-data; name="${name}"\r\nX: `)))).toBe(status);
 });
 
 test("en un multipart, el separador en medio de un valor es parte del valor", async () => {
