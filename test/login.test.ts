@@ -47,6 +47,44 @@ test("un multipart con el tipo en mayúsculas vale", async () => {
   expect(await statusOf(loginWithBody(`${body}--Limite--\r\n`, "MULTIPART/FORM-DATA; BOUNDARY=Limite"))).toBe(200);
 });
 
+const fieldsOfTheTable = { username: "table", password: passwordOf("table") };
+
+const multipartWithParts = (parts: string[]) => loginWithBody(`${parts.map((part) => `--Limite\r\n${part}\r\n`).join("")}--Limite--\r\n`, 'multipart/form-data; boundary="Limite"');
+
+const multipartWithHeaders = (headersOf: (name: string) => string, fields: Record<string, string> = fieldsOfTheTable) =>
+  multipartWithParts(Object.entries(fields).map(([name, value]) => `${headersOf(name)}\r\n\r\n${value}`));
+
+test.each<[string, (name: string) => string]>([
+  ["el nombre sin comillas", (name) => `Content-Disposition: form-data; name=${name}`],
+  ["el nombre sin comillas, después del tipo", (name) => `Content-Type: text/plain; charset=utf-8\r\nContent-Disposition: form-data; name=${name}`],
+  ["el nombre entre comillas, después del tipo", (name) => `Content-Type: text/plain; charset=utf-8\r\nContent-Disposition: form-data; name="${name}"`],
+  ["la cabecera en minúsculas y el nombre sin comillas", (name) => `content-disposition: form-data; name=${name}`],
+])("un multipart vale con %s", async (_, headersOf) => {
+  expect(await statusOf(multipartWithHeaders(headersOf))).toBe(200);
+});
+
+test("en un multipart, un nombre entre comillas con un signo igual es otro campo", async () => {
+  const request = multipartWithHeaders((name) => `Content-Disposition: form-data; name="${name}"`, { ...fieldsOfTheTable, "a=username": "nadie" });
+  expect(await statusOf(request)).toBe(200);
+});
+
+test("un multipart con un archivo sin comillas sigue siendo un archivo", async () => {
+  const request = multipartWithHeaders((name) => `Content-Disposition: form-data; name=${name}; filename=clave.txt`);
+  expect(await answerTo(request)).toMatchObject({ status: 422, body: { detail: [{ type: "string_type" }, { type: "string_type" }] } });
+});
+
+test("una contraseña que parece una cabecera llega tal cual en un multipart", async () => {
+  const password = "Content-Disposition: form-data; name=ñ";
+  const stored = storedPassword(password);
+  const { path, method, body, contentType } = multipartWithHeaders((name) => `Content-Disposition: form-data; name=${name}`, { username: "table", password });
+  const status = await runInDurableObject(database, async (_, { storage }) => {
+    storage.sql.exec("DELETE FROM team_users");
+    storage.sql.exec("INSERT INTO team_users VALUES (1, 'table', ?, 1)", stored);
+    return (await createApi(storage, env).request(path, { method, body, headers: { "Content-Type": contentType! } })).status;
+  });
+  expect(status).toBe(200);
+});
+
 const missing = (name: string) => ({ type: "missing", loc: ["body", name], msg: "Falta este campo", input: null });
 
 test.each([
