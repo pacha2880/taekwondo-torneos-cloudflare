@@ -47,7 +47,7 @@ El torneo medido tiene 40 llaves de 2, 3, 5, 8 y 12 inscritos (240 personas), 30
 - Cada 1.000 pedidos de 335 filas suman 6,7 % al cupo. Desde el 39,3 % de hoy, el 50 % se pasa con unos 1.595 pedidos en un día: menos de tres por cada uno de los 600 teléfonos.
 - Cuántas veces la pide cada teléfono depende de la aplicación, y no se supuso ningún número. Si son más, hay que guardarla ya calculada, como los podios.
 - Sin `tournament_id` recorre las categorías de todos los torneos que se pueden ver, también con `grade_group_id`, que no tiene índice. La aplicación tiene que mandar el torneo.
-- Las demás del grupo pesan poco: un torneo lee 1 fila; una categoría, 7; sus inscritos, 23 con 5 personas; la estructura, 145, y unas 75 más por cada otro torneo guardado, porque sus tablas no tienen índice por torneo. Crear un torneo escribe 571 y cambiar su estructura, unas 370, porque vuelve a guardar todas sus categorías.
+- Las demás del grupo pesan poco: un torneo lee 1 fila; una categoría, 6; sus inscritos, 23 con 5 personas; la estructura, 145, y unas 75 más por cada otro torneo guardado, porque sus tablas no tienen índice por torneo. Crear un torneo escribe 571 y cambiar su estructura, unas 370, porque vuelve a guardar todas sus categorías.
 
 ## Clubes y atletas
 
@@ -58,7 +58,7 @@ Medido el 2026-12-30 al preparar el grupo 3, con el código de ensayo, que no se
 | `list_clubs` | 20: una por club |
 | `get_club`, `create_club`, `update_club`, `get_athlete` | 7 o menos |
 | `list_athletes`, con búsqueda o sin ella | 360, medido con el código publicado en `test/quota.test.ts`; 301 si nadie coincide |
-| `list_eligible_categories` | 580 |
+| `list_eligible_categories` | 288, medido con el código publicado en `test/quota.test.ts` |
 | `create_athlete` | 316, casi todas para avisar de un parecido |
 | `update_athlete` | 350 si sigue encajando; unas 900 si pasa a otra categoría |
 
