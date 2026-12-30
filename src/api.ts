@@ -26,8 +26,8 @@ export function createApi(storage: DurableObjectStorage, env: Env, finishAfterRe
     try {
       liveStreams.announceChanges();
     } catch (error) {
-      liveStreams.closeAll();
       report(error as Error, http.get("operation"));
+      liveStreams.closeAll();
     }
   });
   for (const { operation, method, path } of routes) {
