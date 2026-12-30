@@ -12,3 +12,18 @@ Pacha pidió el 2026-12-30 que la versión avance con la migración. La API ante
 |---|---|---|
 | health-01 ★ | Sin token | 200 con `status` `ok` y la versión |
 | health-02 ★ | Con un token inválido | 200: no se mira |
+
+## Desde una página web (CORS)
+
+Un navegador solo deja que una página de otra dirección use la API si la API la autoriza. Las autorizadas van en la variable `CORS_ORIGINS`, separadas por comas, o `*` para todas. No se mira el espacio de los costados ni una barra al final. Vacía, no se autoriza a ninguna.
+
+Hoy vale `*`, igual que el servicio de prueba de la API anterior, para que el frontend pruebe desde cualquier lado. No abre ningún dato: la sesión va en un token que la página tiene que mandar, nunca en una cookie. **Antes de usarla en un torneo de verdad hay que poner la lista**, en `wrangler.jsonc`: la API anterior tampoco admite `*` en producción.
+
+| Situación | Resultado |
+|---|---|
+| Una dirección autorizada, en cualquier respuesta, también un error o la pantalla en vivo | `Access-Control-Allow-Origin` con esa dirección, o `*`, y `Access-Control-Expose-Headers: ETag` |
+| Otra dirección, o sin la cabecera `Origin` | la misma respuesta, sin esas cabeceras |
+| El `OPTIONS` con `Origin` y `Access-Control-Request-Method` que el navegador manda antes, de una autorizada | 204 con los métodos `GET, POST, PUT, PATCH, DELETE, OPTIONS`, las cabeceras `Authorization, Content-Type, If-None-Match` y 10 minutos para recordarlo |
+| El mismo `OPTIONS`, de otra dirección | el 405 de siempre, sin esas cabeceras. La API anterior responde 400; el navegador bloquea igual |
+
+Si hay alguna autorizada, toda respuesta lleva `Vary: Origin`. Se prueba en `test/cors.test.ts`.
