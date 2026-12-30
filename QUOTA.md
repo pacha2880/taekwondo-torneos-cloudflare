@@ -105,7 +105,7 @@ Medido el 2026-12-30 al preparar el grupo 5, con el código de ensayo, que no se
 
 ## Pantalla en vivo
 
-Medido el 2026-12-30 con el código publicado, en `test/quota.test.ts`: el torneo de 300 inscritos entre diez guardados, con sus 200 combates llamados, inspeccionados y peleados a tres rounds, alguien mirando todo el tiempo y los podios pedidos tras cada round. `get_match` y `list_club_matches` se midieron con el código de ensayo.
+Medido el 2026-12-30 con el código publicado, en `test/quota.test.ts`: el torneo de 300 inscritos entre diez guardados, con sus 200 combates llamados, inspeccionados y peleados a tres rounds, alguien mirando todo el tiempo y los podios pedidos tras cada round. `get_match` se midió con el código de ensayo.
 
 | Operación | Pedidos | Filas leídas por pedido | Filas leídas en el día |
 |---|---:|---:|---:|
