@@ -12,10 +12,20 @@ type AwardedCategory = {
   poomsae_min_gold: number | null;
   poomsae_min_silver: number | null;
   poomsae_min_bronze: number | null;
+  is_festival: number;
 };
-type Entry = { category_id: number; athlete_id: number; is_disqualified: number; score: number | null };
-type BracketMatch = {
+export type Entry = {
   category_id: number;
+  registration_id: number;
+  athlete_id: number;
+  is_disqualified: number;
+  score: number | null;
+  award_delivered_at: string | null;
+  award_delivered_by: string | null;
+};
+export type BracketMatch = {
+  category_id: number;
+  round_number: number;
   id: number;
   next_match_id: number | null;
   status: string;
@@ -25,14 +35,13 @@ type BracketMatch = {
   forfeited_athlete_id: number | null;
 };
 type Medalist = { id: number; name: string; club_id: number; club_name: string };
-type Medals = { gold: number | null; silver: number | null; bronze: number | null; without_fight: boolean };
+export type Medals = { gold: number | null; silver: number | null; bronze: number | null; without_fight: boolean };
 
 const NO_MEDALS: Medals = { gold: null, silver: null, bronze: null, without_fight: false };
 
-function lostFighting(match: BracketMatch | undefined) {
-  if (match?.status !== "FINISHED") return null;
-  return match.winner_id === match.athlete_red_id ? match.athlete_blue_id : match.athlete_red_id;
-}
+export const loserOf = (match: BracketMatch) => (match.winner_id === match.athlete_red_id ? match.athlete_blue_id : match.athlete_red_id);
+
+const lostFighting = (match: BracketMatch | undefined) => (match?.status === "FINISHED" ? loserOf(match) : null);
 
 const withdrew = (match: BracketMatch | undefined) => match?.forfeited_athlete_id ?? null;
 
@@ -58,9 +67,11 @@ function medalsWithoutBracket(entries: Entry[]): Medals {
   return { ...NO_MEDALS, gold: only.athlete_id, without_fight: true };
 }
 
+export const rankByScore = (entries: Entry[]) =>
+  entries.flatMap(({ athlete_id, score }) => (score === null ? [] : [{ athlete_id, score }])).sort((one, other) => other.score - one.score);
+
 function medalsOfPoomsae(category: AwardedCategory, entries: Entry[]): Medals {
-  const scored = entries.flatMap(({ athlete_id, score }) => (score === null ? [] : [{ athlete_id, score }])).sort((one, other) => other.score - one.score);
-  const [first, second, third] = scored;
+  const [first, second, third] = rankByScore(entries);
   if (!first) return NO_MEDALS;
   if (entries.length > 1) return { ...NO_MEDALS, gold: first.athlete_id, silver: second?.athlete_id ?? null, bronze: third?.athlete_id ?? null };
 
@@ -83,48 +94,56 @@ export function findMedalists(sql: SqlStorage, athleteIds: number[]) {
   return new Map(medalists.map((medalist) => [medalist.id, medalist]));
 }
 
-export function findMedals(sql: SqlStorage, tournamentId: number) {
+export function findResults(sql: SqlStorage, column: "id" | "tournament_id", value: number) {
   const categories = sql
     .exec<AwardedCategory>(
       `SELECT categories.id, discipline, gender, age_label, weight_label, grade_groups.name AS grade_group_name,
-        poomsae_min_gold, poomsae_min_silver, poomsae_min_bronze
+        poomsae_min_gold, poomsae_min_silver, poomsae_min_bronze, ${IS_FESTIVAL_IN_SQL} AS is_festival
       FROM categories
       JOIN age_divisions ON age_divisions.id = age_division_id
       LEFT JOIN grade_groups ON grade_groups.id = grade_group_id
-      WHERE categories.tournament_id = ? AND NOT (${IS_FESTIVAL_IN_SQL})
+      WHERE categories.${column} = ?
       ORDER BY categories.id`,
-      tournamentId,
+      value,
     )
     .toArray();
   const entries = sql
     .exec<Entry>(
-      `SELECT category_id, athlete_id, ${isDisqualifiedInSql("weigh_in_status")} AS is_disqualified, score
+      `SELECT category_id, registrations.id AS registration_id, athlete_id, ${isDisqualifiedInSql("weigh_in_status")} AS is_disqualified, score, award_delivered_at, award_delivered_by
       FROM categories
       JOIN registrations ON category_id = categories.id
       LEFT JOIN poomsae_scores ON registration_id = registrations.id
-      WHERE tournament_id = ?
+      WHERE categories.${column} = ?
       ORDER BY registrations.id`,
-      tournamentId,
+      value,
     )
     .toArray();
   const matches = sql
     .exec<BracketMatch>(
-      `SELECT category_id, matches.id, next_match_id, status, athlete_red_id, athlete_blue_id, winner_id, forfeited_athlete_id
+      `SELECT category_id, matches.id, round_number, next_match_id, status, athlete_red_id, athlete_blue_id, winner_id, forfeited_athlete_id
       FROM categories
       JOIN brackets ON category_id = categories.id
       JOIN matches ON bracket_id = brackets.id
-      WHERE categories.tournament_id = ?`,
-      tournamentId,
+      WHERE categories.${column} = ?`,
+      value,
     )
     .toArray();
   const entriesByCategory = Map.groupBy(entries, ({ category_id }) => category_id);
   const matchesByCategory = Map.groupBy(matches, ({ category_id }) => category_id);
 
-  const medalsOf = (category: AwardedCategory) => {
-    const enrolled = entriesByCategory.get(category.id) ?? [];
+  const medalsOf = (category: AwardedCategory, enrolled: Entry[], bracket: BracketMatch[] | undefined) => {
     if (category.discipline === "POOMSAE") return medalsOfPoomsae(category, enrolled);
-    const bracket = matchesByCategory.get(category.id);
     return bracket ? medalsOfBracket(bracket) : medalsWithoutBracket(enrolled);
   };
-  return categories.map((category) => ({ category_id: category.id, category_name: categoryName(category), has_bracket: matchesByCategory.has(category.id), ...medalsOf(category) }));
+  return categories.map((category) => {
+    const enrolled = entriesByCategory.get(category.id) ?? [];
+    const bracket = matchesByCategory.get(category.id);
+    const isFestival = category.is_festival === 1;
+    return { category_id: category.id, category_name: categoryName(category), discipline: category.discipline, isFestival, entries: enrolled, matches: bracket ?? [], medals: isFestival ? NO_MEDALS : medalsOf(category, enrolled, bracket) };
+  });
 }
+
+export const findMedals = (sql: SqlStorage, tournamentId: number) =>
+  findResults(sql, "tournament_id", tournamentId)
+    .filter(({ isFestival }) => !isFestival)
+    .map(({ category_id, category_name, matches, medals }) => ({ category_id, category_name, has_bracket: matches.length > 0, ...medals }));
