@@ -2,7 +2,7 @@ import { enrolled, IN_SECOND, FEMALE, FEMALE_POOMSAE, FESTIVAL, HEAVY, LIGHT, NE
 import { PRIVATE, SECRET_SHOWN } from "./athletes.ts";
 import { badPathId, below, BROKEN_JSON, FORBIDDEN, inBody, missing, MISSING_TOKEN, NO_ATHLETE, NO_CATEGORY, NO_REGISTRATION, NOT_OPEN, problems } from "./errors.ts";
 import { changeCategory, enroll, listRegistrations, withdraw } from "./requests.ts";
-import { athlete, type Case, category, detail, type Request, type Row, type Scene, tournament } from "./scene.ts";
+import { athlete, bracket, type Case, category, detail, type Request, type Row, type Scene, tournament } from "./scene.ts";
 
 const TEAM: [username: string, role: string][] = [["table", "CONTROL_TABLE"], ["weigher", "WEIGH_IN"], ["chief", "ADMIN"], ["premios", "AWARDS"]];
 export const AWARDS = "team:premios";
@@ -148,6 +148,11 @@ const listing: Case[] = [
   },
   { id: "registrations-17", scene: open({}, [enrolled(1, LIGHT, { athlete_id: 5 })], { athletes: [athlete(5, 3)] }), request: listRegistrations(), status: 200, body: [{ id: 1, athlete: { id: 5, club_id: 3, club: { id: 3, name: "aguila" } } }] },
   { id: "registrations-16", scene: open(), request: listRegistrations(), status: 200, body: [] },
+  {
+    id: "registrations-18",
+    scene: at("IN_PROGRESS", {}, [enrolled(1, LIGHT), enrolled(2, HEAVY, { athlete_id: 2 })], { brackets: [bracket(2, { category_id: LIGHT })] }),
+    request: listRegistrations(), status: 200, body: [{ id: 1, category: { id: LIGHT, has_bracket: true } }, { id: 2, category: { id: HEAVY, has_bracket: false } }],
+  },
 ];
 
 const WEIGHED = { weigh_in_status: "CLEARED", first_weight_kg: 40.6, second_weight_kg: 40 };
