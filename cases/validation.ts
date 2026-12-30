@@ -70,4 +70,5 @@ export const validation: Case[] = [
   { id: "validation-49", scene: people, request: updateUser(1, { is_active: 0 }), status: 200, body: { is_active: false } },
   { id: "validation-50", scene: people, request: updateUser(1, { is_active: "OFF" }), status: 200, body: { is_active: false } },
   { id: "validation-51", scene: people, request: updateUser(2, { is_active: "Yes" }), status: 200, body: { is_active: true } },
+  { id: "validation-54", scene: twoFighters(), request: { ...forfeit(1, 1, {}, null), method: "GET", body: undefined }, status: 405, headers: { Allow: "DELETE, POST" } },
 ];

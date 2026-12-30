@@ -67,3 +67,11 @@ En `json_invalid`, `loc` es `["body", posición]` e `input` es `{}`. La posició
 | validation-28 | Id 0 en el cuerpo | 422 `greater_than_equal`, `Tiene que ser 1 o más` |
 | validation-29 | Puntos en los dos extremos: 2147483647 y -2147483648 | valen |
 | validation-30 | Puntos -2147483649 | 422 `greater_than_equal`, `Tiene que ser -2147483648 o más` |
+
+## Método que la ruta no acepta
+
+La ruta existe en el contrato, pero no con ese método: 405, y la cabecera `Allow` lista todos los que acepta. No se mira el token.
+
+| Caso | Situación | Resultado |
+|---|---|---|
+| validation-54 | `GET` a `/matches/1/forfeit`, que acepta `POST` y `DELETE` | 405 con `Allow: DELETE, POST` |
