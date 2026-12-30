@@ -45,6 +45,13 @@ export async function scheduleAfterChangingTournament(storage: DurableObjectStor
   await schedule(storage, earliest([findNextClosing(storage.sql, now), sending]));
 }
 
+export const saveAndScheduleRound = <Result>(storage: DurableObjectStorage, env: Env, save: () => Result, scheduleRound = scheduleAfterChangingTournament) =>
+  storage.transaction(async () => {
+    const result = save();
+    await scheduleRound(storage, env);
+    return result;
+  });
+
 export async function scheduleNow(storage: DurableObjectStorage, env: Env) {
   const { sql } = storage;
   const now = Date.now();
