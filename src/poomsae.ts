@@ -32,3 +32,5 @@ const showCorrections = (sql: SqlStorage, registrationId: number) =>
     .map((correction) => ({ ...correction, corrected_at: shownTime(correction.corrected_at) }));
 
 export const showScore = (sql: SqlStorage, score: StoredScore) => ({ ...score, recorded_at: shownTime(score.recorded_at), corrections: showCorrections(sql, score.registration_id) });
+
+export const saveAbsence = (sql: SqlStorage, registrationId: number, reason: string | null) => sql.exec("UPDATE registrations SET poomsae_absence = ? WHERE id = ?", reason, registrationId);
