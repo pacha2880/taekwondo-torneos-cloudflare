@@ -52,6 +52,7 @@ import { list_team_users } from "./list_team_users";
 import { list_tournament_podiums } from "./list_tournament_podiums";
 import { list_tournaments } from "./list_tournaments";
 import { login } from "./login";
+import { mark_award_delivered } from "./mark_award_delivered";
 import { mark_absence } from "./mark_absence";
 import { move_match_to_area } from "./move_match_to_area";
 import { open_registration } from "./open_registration";
@@ -127,6 +128,7 @@ export const operations: Record<string, Operation | undefined> = {
   list_tournament_podiums,
   list_tournaments,
   login,
+  mark_award_delivered,
   mark_absence,
   move_match_to_area,
   open_registration,
