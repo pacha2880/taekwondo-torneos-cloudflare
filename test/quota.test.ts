@@ -215,3 +215,33 @@ test("ver dónde encaja un atleta, y una categoría, leen lo que dice QUOTA.md",
 
   expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ fits: 2, readToFit: 288, readOneCategory: 6 });
 });
+
+test("crear y editar un atleta leen lo que dice QUOTA.md", async () => {
+  const seen = await runInDurableObject(env.DATABASE.getByName("crear y editar un atleta"), async (_, { storage }) => {
+    const cursors: Cursor[] = [];
+    const api = createApi(recordingCursors(storage, cursors), env);
+    const headers = { Authorization: (await sentBy("admin", new Date().toISOString()))!, "Content-Type": "application/json" };
+    const readBy = async (method: string, path: string, body: object) => {
+      cursors.length = 0;
+      const response = await api.request(`/api/v1${path}`, { method, headers, body: JSON.stringify(body) });
+      expect(response.ok, await response.clone().text()).toBe(true);
+      return cursors.reduce((total, { rowsRead }) => total + rowsRead, 0);
+    };
+    for (const id of numbered(SAVED_TOURNAMENTS, (id) => id)) await readBy("POST", "/tournaments", { name: `Copa ${id}`, date: "2026-11-15", location: "Coliseo" });
+    storage.transactionSync(() => {
+      for (const id of numbered(CLUBS, (id) => id)) insert(storage.sql, "clubs", { id, name: `Club ${id}` });
+      for (const id of numbered(SAVED_ATHLETES, (id) => id)) insert(storage.sql, "athletes", athlete(id, (id % CLUBS) + 1));
+      storage.sql.exec("UPDATE tournaments SET status = 'REGISTRATION_OPEN' WHERE id = 1");
+      storage.sql.exec("INSERT INTO registrations (athlete_id, category_id) SELECT 1, id FROM categories WHERE tournament_id = 1 AND gender = 'MALE' AND min_age = 12 AND min_weight = 37.1 AND max_weight = 41 LIMIT 1");
+    });
+    const edit = (body: object) => readBy("PATCH", "/athletes/1?confirm_withdrawal=true", body);
+    return {
+      created: await readBy("POST", "/athletes", { name: "Ana", birth_date: "2012-01-01", gender: "female", grade: "kup_5", weight_kg: 40, club_id: 1 }),
+      renamed: await edit({ name: "Otro" }),
+      stillFits: await edit({ weight_kg: 39 }),
+      moved: await edit({ weight_kg: 44 }),
+    };
+  });
+
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ created: 316, renamed: 309, stillFits: 589, moved: 596 });
+});

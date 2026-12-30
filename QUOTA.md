@@ -60,7 +60,7 @@ Medido el 2026-12-30 al preparar el grupo 3, con el código de ensayo, que no se
 | `list_athletes`, con búsqueda o sin ella | 360, medido con el código publicado en `test/quota.test.ts`; 301 si nadie coincide |
 | `list_eligible_categories` | 288, medido con el código publicado en `test/quota.test.ts` |
 | `create_athlete` | 316, casi todas para avisar de un parecido |
-| `update_athlete` | 350 si sigue encajando; unas 900 si pasa a otra categoría |
+| `update_athlete`, inscrito en un torneo abierto | 309 si no cambia dónde encaja, como un nombre nuevo; 589 si cambia el peso y sigue encajando; 596 si pasa a otra categoría. Medido con el código publicado en `test/quota.test.ts` |
 
 - Registrar a los 300 de a uno lee unas 50.000 filas: 1 % del cupo.
 - La búsqueda recorre a todos los atletas. Si la pantalla busca con cada letra, 1.000 búsquedas son 7,2 % del cupo.
