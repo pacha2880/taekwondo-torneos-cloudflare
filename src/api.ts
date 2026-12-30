@@ -1,6 +1,7 @@
 import { Hono, type Context } from "hono";
 import routes from "../contract/routes.json";
 import { alertUnexpectedError } from "./alerts";
+import { allowOtherOrigins } from "./cors";
 import { LiveBoards } from "./live_boards";
 import { LiveStreams } from "./live_streams";
 import { operations } from "./operations";
@@ -19,6 +20,7 @@ export function createApi(storage: DurableObjectStorage, env: Env, finishAfterRe
     console.error(error);
     finishAfterResponding(alertUnexpectedError(env, error, operation));
   };
+  api.use(allowOtherOrigins(env));
   api.use(async (http, next) => {
     await next();
     liveStreams.announceChangesOrClose((error) => report(error, http.get("operation")));

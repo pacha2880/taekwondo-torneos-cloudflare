@@ -18,14 +18,23 @@ async function findFailure(address, { operation, method, path }) {
   }
 }
 
-export async function checkPublished(address) {
+async function findOldVersion(address, version) {
+  try {
+    const answer = await fetch(`${address}/health`, { signal: AbortSignal.timeout(LONGEST_ANSWER_MILLISECONDS) }).then((response) => response.json());
+    return answer.version === version ? [] : [`/health dice la versión ${answer.version} y no la ${version}`];
+  } catch (error) {
+    return [`/health no dice la versión: ${error.message}`];
+  }
+}
+
+export async function checkPublished(address, version) {
   let failures = [];
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
-    failures = (await Promise.all(publishedRoutes.map((route) => findFailure(address, route)))).flat();
+    failures = (await Promise.all([findOldVersion(address, version), ...publishedRoutes.map((route) => findFailure(address, route))])).flat();
     if (!failures.length) return publishedRoutes.map(({ operation }) => operation);
     if (attempt < ATTEMPTS) await new Promise((resolve) => setTimeout(resolve, 3000));
   }
   throw new Error(`Se publicó, pero en ${address} hay operaciones que fallan:\n${failures.join("\n")}`);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) console.log(await checkPublished(process.argv[2]));
+if (import.meta.url === pathToFileURL(process.argv[1]).href) console.log(await checkPublished(process.argv[2], process.argv[3]));
