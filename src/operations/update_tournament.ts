@@ -1,5 +1,6 @@
 import { requireRole } from "../access";
 import type { Operation } from "../api";
+import { scheduleAfterChangingTournament } from "../closing_rounds";
 import { date, momentWithZone } from "../dates";
 import { Problem } from "../problems";
 import { currentStatus, findTournament, isPast, newNameOrLocation, showTournament, type StoredTournament } from "../tournament";
@@ -65,7 +66,7 @@ function saveChanges(sql: SqlStorage, tournamentId: number, changes: Changes) {
 }
 
 export const update_tournament: Operation = async (call) => {
-  const { http, storage } = call;
+  const { http, storage, env } = call;
   const { sql } = storage;
   const sent = await readBody(http);
   await requireRole(call, "ADMIN");
@@ -78,5 +79,6 @@ export const update_tournament: Operation = async (call) => {
     saveChanges(sql, tournament_id, changes);
     return findTournament(sql, tournament_id);
   });
+  await scheduleAfterChangingTournament(storage, env);
   return http.json(showTournament(updated));
 };

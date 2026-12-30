@@ -110,7 +110,12 @@ export class LiveStreams {
     }
   }
 
-  closeAll() {
-    for (const viewer of this.#viewers) viewer.close();
+  announceChangesOrClose(report: (error: Error) => void) {
+    try {
+      this.announceChanges();
+    } catch (error) {
+      report(error as Error);
+      for (const viewer of this.#viewers) viewer.close();
+    }
   }
 }

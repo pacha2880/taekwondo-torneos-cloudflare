@@ -6,7 +6,7 @@ declare global {
 }
 
 type AlertService = { address: string; key: string };
-type Alert = { nivel: "error" | "info"; titulo: string; detalle?: string; clave?: string };
+export type Alert = { nivel: "error" | "info"; titulo: string; detalle?: string; clave?: string };
 
 const LONGEST_ANSWER_MILLISECONDS = 10_000;
 
@@ -27,9 +27,12 @@ export async function sendAlert({ address, key }: AlertService, alert: Alert): P
   }
 }
 
-export async function alertUnexpectedError(env: Env, { name }: Error, operation: string) {
+export async function alertIfConfigured(env: Env, alert: Alert) {
   const service = findAlertService(env);
   if (!service) return;
-  const { failure } = await sendAlert(service, { nivel: "error", titulo: `Error 500 en la API: ${name}`, detalle: operation, clave: `${name}@${operation}` });
+  const { failure } = await sendAlert(service, alert);
   if (failure) console.error(`No salió una alerta: ${failure}`);
 }
+
+export const alertUnexpectedError = (env: Env, { name }: Error, operation: string) =>
+  alertIfConfigured(env, { nivel: "error", titulo: `Error 500 en la API: ${name}`, detalle: operation, clave: `${name}@${operation}` });
