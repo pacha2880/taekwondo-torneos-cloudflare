@@ -22,3 +22,8 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-i | Hay «Exhibición 1» y «Exhibición 2», se borra la 1 y se crea otra sin nombre | se llama «Exhibición 3» | dejarlo |
 | gap-k | Un error inesperado del servidor (500) | texto en inglés: `Internal Server Error` | un `detail` en español, como los demás errores |
 | gap-j | Un método que la ruta no acepta | en `/matches/{id}/forfeit` solo menciona uno de los dos que acepta | mencionar los dos |
+| gap-l | Dos torneos con la misma fecha, al listar | el orden no está definido; en la grabación va antes el de `id` menor | el de `id` menor |
+| gap-m | Se cambia el nombre, el lugar o la fecha de un torneo en curso o finalizado | se puede, si con inscritos no pasa a otro año | dejarlo |
+| gap-n | Un torneo con una fecha que ya pasó, o una hora de inicio de otro día que el del torneo | se aceptan | dejarlo |
+| gap-o | Dos grupos o dos divisiones cuyo nombre solo cambia en una mayúscula o una tilde: `Novatos` y `novatos` | se aceptan los dos | rechazar el segundo |
+| gap-p | Dos atletas con el mismo nombre, en quién encaja | el orden no está definido; en la grabación va antes el de `id` menor | el de `id` menor |
