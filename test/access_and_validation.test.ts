@@ -112,3 +112,15 @@ test.each<[string, number[]]>([
 ])("un cuerpo con %s es un JSON", async (_, bytes) => {
   expect(await sendBytes(bytes)).toEqual(rejected("No autenticado: falta el token de acceso"));
 });
+
+test.each<[string, number[]]>([
+  ["solo la marca de UTF-8", [0xef, 0xbb, 0xbf]],
+  ["la marca de UTF-8 y un espacio", [0xef, 0xbb, 0xbf, 0x20]],
+  ["solo un espacio", [0x20]],
+])("un cuerpo con %s no está vacío y no es un JSON", async (_, bytes) => {
+  expect(await sendBytes(bytes)).toMatchObject(NOT_JSON);
+});
+
+test("un cuerpo de cero bytes está vacío y no es un JSON roto", async () => {
+  expect(await sendBytes([])).toEqual(rejected("No autenticado: falta el token de acceso"));
+});
