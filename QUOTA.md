@@ -143,7 +143,7 @@ Medido el 2026-12-30 al preparar el grupo 8, con el código de ensayo, que no se
 
 | Operación | Filas leídas por pedido |
 |---|---:|
-| `record_score`, en una categoría de 10 | de 32 a 42 |
+| `record_score`, en una categoría de 10 | de 31 a 41, medido con el código publicado en `test/quota.test.ts` |
 | `mark_absence`, `clear_absence` | 7 |
 | `create_poomsae_score_correction` | 42 |
 | `list_poomsae_score_corrections`, con una | 5 |
