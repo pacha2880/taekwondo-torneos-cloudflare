@@ -1,3 +1,5 @@
+import { Problem } from "./problems";
+
 type WaitingCategory = { id: number; area_id: number | null; pending_matches: number };
 
 function assignAreas(sql: SqlStorage, tournamentId: number) {
@@ -47,4 +49,22 @@ function numberQueues(sql: SqlStorage, tournamentId: number) {
 export function fillAreaQueues(sql: SqlStorage, tournamentId: number) {
   assignAreas(sql, tournamentId);
   numberQueues(sql, tournamentId);
+}
+
+export function requireQueueThatChanges(tournamentStatus: string | null) {
+  if (tournamentStatus !== "IN_PROGRESS") throw new Problem(409, "La cola solo se mueve y se reordena con el torneo en curso");
+}
+
+export function moveToEndOfQueue(sql: SqlStorage, areaId: number, matchIds: number[]) {
+  const { last } = sql.exec<{ last: number }>("SELECT coalesce(max(queue_position), 0) AS last FROM matches WHERE area_id = ?", areaId).one();
+  sql.exec("UPDATE matches SET area_id = ?, queue_position = ? + key + 1 FROM json_each(?) WHERE matches.id = value", areaId, last, JSON.stringify(matchIds));
+}
+
+export function renumberQueue(sql: SqlStorage, areaId: number) {
+  sql.exec(
+    `UPDATE matches SET queue_position = numbered.position
+    FROM (SELECT id, row_number() OVER (ORDER BY queue_position, id) AS position FROM matches WHERE area_id = ?) AS numbered
+    WHERE matches.id = numbered.id AND queue_position <> numbered.position`,
+    areaId,
+  );
 }
