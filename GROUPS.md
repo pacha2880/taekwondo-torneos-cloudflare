@@ -63,21 +63,12 @@ Mientras calcula, el objeto no atiende otra cosa: unos 5 inicios de sesión por 
 - Medido el 2026-12-30 con dos Workers de prueba en la cuenta pacha2881, ya borrados: el objeto llegó al hub en 5 de 5 pedidos con ese ajuste y en 5 de 5 sin él. Se pone igual, porque es lo que está documentado.
 - En la misma prueba, lo que quedó en marcha con `ctx.waitUntil` terminó 3 segundos después de responder, y un `console.error` del objeto apareció en `wrangler tail`. No se miró si queda guardado los 7 días.
 
-**Grupo 6, pantalla en vivo: el Durable Object guarda en memoria las conexiones abiertas y les escribe cuando una operación cambia algo.** No hay que mirar la base cada 0,2 s. Quien usa la API no nota nada: mismos eventos, `: ping` cada 15 s y cierre a los 30 minutos.
+**Grupo 6, pantalla en vivo: el Durable Object guarda en memoria las conexiones abiertas y les escribe cuando una operación cambia algo.** Quien usa la API no nota nada: mismos eventos, `: ping` cada 15 s y cierre a los 30 minutos.
 
-Medido el 2026-12-30 con Workers de prueba en la cuenta pacha2881, ya borrados: 6 áreas, 200 combates pendientes y datos inventados. Las conexiones salieron todas de una computadora.
+Medido el 2026-12-30 con Workers de prueba en la cuenta pacha2881, ya borrados: 6 áreas, 200 combates pendientes y 600 conexiones a la vez, todas desde una computadora. Entraron las 600 sin errores. Un aviso chico tardó 0,6 s en llegar a la mitad y 2,6 s a la última; con el área entera, 29 KB, de 2 a 4 s y 9 s, en buena parte por la bajada de esa computadora. Cada cambio usó 11 ms de procesador.
 
-| Qué se midió | Resultado |
-|---|---|
-| 600 conexiones a la vez | entraron las 600, sin un error |
-| Cuánto tarda en llegar un aviso chico a las 600 | 0,6 s la mitad; 2,6 s la última |
-| Lo mismo con el área entera, 29 KB | de 2 a 4 s la mitad; 9 s la última. Buena parte es la bajada de esa única computadora |
-| Procesador del objeto por cambio | 11 ms; 34 el más lento |
-| Alguien cierra la página | el objeto lo nota en menos de 2 s, y sin nadie mirando se duerme |
-
-- **Filas: rehacer solo el área que cambió.** Lee unas 390; la pantalla entera, 2.205. Con 1.200 cambios en el día son 9 % del cupo contra 53 %. Es el peor caso, con las colas llenas todo el día, y sumado al 39,3 % de `QUOTA.md` queda en 48 %. Al preparar el grupo hay que medirlo con el código de ensayo.
-- **Quien se conecta no lee filas** si la pantalla ya está en memoria. Se arma entera cuando el objeto despierta.
-- **Pedidos:** una conexión gasta uno al abrirse, no por aviso. 600 personas durante 10 horas, reconectando cada 30 minutos, son 12.000: 12 % del cupo.
-- **Duración:** se cobra por el objeto despierto, no por persona. `QUOTA.md` ya lo cuenta despierto las 10 horas.
-- **Al publicar con gente mirando, el objeto sigue con el código viejo 5 minutos**, y ahí corta a todos. El CI espera 30 segundos a que respondan las operaciones nuevas: saldría en rojo. La tarea de `stream_live_board` tiene que sumar `"code_update_strategy": { "mode": "immediate" }` dentro de `durable_objects`, en `wrangler.jsonc`. Probado: corta a todos enseguida, y a los 5 segundos ya responde el código nuevo. Está en la [documentación](https://developers.cloudflare.com/durable-objects/deployments/durable-objects-code-updates/).
-- **Cloudflare puede cortar antes de los 30 minutos.** De las conexiones largas, una se cerró a los 5 minutos y no se supo por qué; las otras seis llegaron a los 30, dos de ellas sin que entrara ningún otro pedido. `EventSource` vuelve solo a los 3 s y recibe todo de nuevo.
+- **Filas: rehacer solo el área que cambió.** Lee unas 390; la pantalla entera, 2.205. Con 1.200 cambios en el día son 9 % del cupo contra 53 %. Es el peor caso, y con el 39,3 % de `QUOTA.md` queda en 48 %: hay que medirlo en el ensayo. Quien se conecta no lee filas si la pantalla ya está en memoria.
+- **Pedidos:** 600 personas durante 10 horas, reconectando cada 30 minutos, son 12.000: 12 % del cupo. Un aviso no gasta pedidos.
+- **Duración:** se cobra por el objeto despierto, no por persona. `QUOTA.md` ya cuenta las 10 horas.
+- **Al publicar con gente mirando, el objeto sigue 5 minutos con el código viejo.** El CI espera 30 segundos: saldría en rojo. La tarea de `stream_live_board` tiene que sumar `"code_update_strategy": { "mode": "immediate" }` dentro de `durable_objects`, en `wrangler.jsonc`. Probado: corta a todos, y a los 5 segundos responde el código nuevo ([documentación](https://developers.cloudflare.com/durable-objects/deployments/durable-objects-code-updates/)).
+- **Puede cortarse antes de los 30 minutos.** De siete conexiones largas, una se cerró a los 5 y no se supo por qué. `EventSource` vuelve solo a los 3 s y recibe todo de nuevo.
