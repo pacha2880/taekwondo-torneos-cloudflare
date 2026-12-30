@@ -87,6 +87,7 @@ La cuenta queda guardada aunque después el pedido termine en error.
 | family-50 | Correo sin verificar y la ruta mal | 403 |
 | family-51 | Entra dos veces | una sola cuenta |
 | family-52 | Tres pedidos a la vez, los primeros de todos | los tres 200, una sola cuenta y un solo pedido a Google |
+| family-53 | Una cuenta cambió dos veces de nombre, y entra otra persona | la nueva tiene el `id` siguiente: cambiar una no gasta ninguno |
 
 ## En el resto de la API
 

@@ -74,9 +74,10 @@ const entering: Case[] = [
   { id: "family-50", scene: scene(), request: { ...seeMyAthlete("abc"), idToken: { claims: { email_verified: false } } }, status: 403, body: NOT_VERIFIED, count: NO_ACCOUNTS },
   { id: "family-51", scene: scene(), before: [seeMyAccount()], request: seeMyAccount(), status: 200, body: ANA_SHOWN, count: ONE_ACCOUNT },
   { id: "family-52", scene: scene(), request: seeMyAccount(), atOnce: 3, status: 200, body: ANA_SHOWN, count: ONE_ACCOUNT, google: { downloads: 1 } },
+  { id: "family-53", scene: withAna(), before: [seeMyAccount(FAMILY, { claims: { name: "Ana" } }), seeMyAccount(FAMILY, { claims: { name: "Ana María" } })], request: seeMyAccount("family:beto"), status: 200, body: { id: 2 }, count: { accounts: 2 } },
 ];
 
-const elsewhere = (id: string, request: Request, status: number, body: object, from: Scene = scene(), idToken?: IdToken): Case => ({ id, scene: from, request: { ...request, ...(idToken && { idToken }) }, status, body });
+const elsewhere = (id: string, request: Request, status: number, body: object, from: Scene = scene(), idToken?: IdToken): Case => ({ id, scene: from, request: { ...request, ...(idToken && { idToken }) }, status, body, needs: ["read_my_account"] });
 const withStatus = (status: string) => scene({}, status);
 const openUntilNextWeek = scene({ tournaments: [{ ...scene().tournaments![0]!, status: "REGISTRATION_OPEN", registration_deadline: "2026-11-22 14:00:00.000000" }] });
 

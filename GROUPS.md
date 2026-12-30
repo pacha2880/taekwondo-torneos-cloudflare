@@ -14,15 +14,11 @@ Las 84 operaciones que quedan después del piloto, en el orden en que se hacen. 
 | 8. Poomsae y premiación | `record_score`, `mark_absence`, `clear_absence`, `create_poomsae_score_correction`, `list_poomsae_score_corrections`, `get_poomsae_ranking`, `list_awards`, `mark_award_delivered`, `unmark_award_delivered`, `get_scoresheet` | preparado |
 | 9. Cierre y correos | `finish_tournament`, `list_outbox`, `retry_outbox`, y los correos de cierre | preparado |
 | Alertas (tarea 49, antes del grupo 5) | `send_test_alert`, y el aviso de cada error 500 | preparado |
-| 10. Cuentas de las familias | `read_my_account`, `list_my_athletes`, `create_my_athlete`, `read_my_athlete`, `update_my_athlete`, `list_my_athlete_eligible_categories`, `list_my_registrations`, `create_my_registration`, `delete_my_registration`, `list_accounts`, `update_account`, `link_athlete_to_account`, `unlink_athlete_from_account` | sin preparar |
+| 10. Cuentas de las familias | `read_my_account`, `list_my_athletes`, `create_my_athlete`, `read_my_athlete`, `update_my_athlete`, `list_my_athlete_eligible_categories`, `list_my_registrations`, `create_my_registration`, `delete_my_registration`, `list_accounts`, `update_account`, `link_athlete_to_account`, `unlink_athlete_from_account` | preparado |
 
 ## Lo que puede chocar con Cloudflare
 
-Se resuelve al preparar el grupo, con la documentación oficial a la vista y una prueba corta, antes de escribir sus reglas.
-
-| Grupo | La API anterior | Qué averiguar |
-|---|---|---|
-| 10 | valida tokens de Google con claves que cambian | dónde se guardan esas claves para no pedirlas en cada pedido |
+No queda nada por averiguar: los diez grupos están preparados.
 
 ## Lo que ya se resolvió
 
@@ -73,3 +69,13 @@ Medido el 2026-12-30 con Workers de prueba en la cuenta pacha2881, ya borrados: 
 - Una vuelta puede durar [15 minutos](https://developers.cloudflare.com/durable-objects/platform/limits/). Cuarenta correos de 10 segundos son menos de 7, y al primero que no contesta se corta.
 - Cada alarma cuenta como un pedido, y ponerla, como [una fila escrita](https://developers.cloudflare.com/durable-objects/platform/pricing/).
 - No hizo falta probarla en Cloudflare: todo eso está documentado, y no depende de una medida como las contraseñas o la pantalla en vivo. En el ensayo local, una alarma de verdad sonó sola y armó los correos. Las cifras se leyeron el 2026-12-30 en una búsqueda limitada a ese dominio.
+
+**Grupo 10, claves de Google: en el almacenamiento clave-valor del Durable Object, [`storage.kv`](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/), con una copia en memoria.** Quien usa la API no nota nada: valen una hora, como antes.
+
+- Solo en memoria no alcanza: el objeto [se duerme a los 10 segundos sin pedidos](https://developers.cloudflare.com/durable-objects/concepts/durable-object-lifecycle/) y la olvida. Un día tranquilo, casi cada familia que entra esperaría a Google.
+- `storage.kv` guarda en una tabla oculta de la misma base y se cobra [por filas](https://developers.cloudflare.com/durable-objects/platform/pricing/): una leída al despertar y una escrita por hora. No cambia `src/schema.sql`.
+- La Cache API se descartó: la documentación no asegura que funcione en `workers.dev`.
+- Google manda guardarlas lo que diga su `max-age`; el 2026-12-30 eran más de 6 horas. Una hora cumple.
+- La firma RS256 se comprueba con [WebCrypto](https://developers.cloudflare.com/workers/runtime-apis/web-crypto/), que admite `RSASSA-PKCS1-v1_5`. En el ensayo local, con el mismo motor que usa Cloudflare, funcionó con claves en formato JWK.
+- Mientras se espera un `fetch` [entran otros pedidos](https://developers.cloudflare.com/durable-objects/best-practices/rules-of-durable-objects/): tienen que esperar la misma respuesta.
+- No hizo falta probarlo en Cloudflare: lo que podía chocar está documentado, y pedir algo afuera desde el objeto ya funciona con las alertas. Las cifras se leyeron el 2026-12-30 en una búsqueda limitada a ese dominio.

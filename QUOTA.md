@@ -170,6 +170,29 @@ Medido el 2026-12-30 al preparar el grupo 9, con el código de ensayo, que no se
 - **Todo el cierre es 0,1 % de las filas leídas** y 0,6 % de las escritas, y pasa días antes del torneo.
 - Enviar un correo no cambia la pantalla en vivo: si no lo dice, alguien mirando hace leer todo de nuevo después de cada vuelta.
 
+## Cuentas de las familias
+
+Medido el 2026-12-30 al preparar el grupo 10, con el código de ensayo, que no se subió: diez torneos guardados de 242 categorías y 300 inscritos, 3.000 atletas y 1.500 cuentas, con alguien mirando la pantalla en vivo.
+
+| Operación | Filas leídas por pedido | Escritas |
+|---|---:|---:|
+| Entrar por primera vez, sumada a la operación | 9 | 3 |
+| Entrar otra vez | 1 | 0 |
+| `list_my_athletes`, con dos | 10 | 0 |
+| `read_my_athlete` | 5 | 0 |
+| `create_my_athlete` | 3.022 | 4 |
+| `update_my_athlete`, y 495 más para la pantalla en vivo | 3.011, y 3.277 si cambia de categoría | 2 a 5 |
+| `list_my_athlete_eligible_categories` | 262 | 0 |
+| `list_my_registrations`, con dos | 27 | 0 |
+| `create_my_registration` | 294 | 4 |
+| `delete_my_registration` | 6 | 1 |
+| `list_accounts` | 1.501 | 0 |
+| `update_account`, `link_athlete_to_account`, `unlink_athlete_from_account` | 2 a 7 | 1 o 2 |
+
+- **Crear y editar es lo que pesa,** y no el día del torneo: buscar parecidos recorre a todos los atletas, como en `create_athlete`. Con 3.000 guardados, que las familias registren a 300 en un día son 18 % del cupo. Lo arregla el mismo índice por fecha de nacimiento.
+- Ver sus atletas, inscripciones y categorías mil veces en un día es entre 0,2 % y 5,2 % del cupo.
+- Las claves de Google leen una fila cada vez que el objeto despierta y escriben una por hora. No están en la tabla.
+
 ## Cómo se bajó
 
 Antes, `list_tournament_podiums` y `get_tournament_ranking` recorrían el torneo entero cada vez que alguien los miraba, y las filas leídas llegaban a 7.484.596: 149,7 % del cupo. Pacha aprobó guardarlos ya calculados (2026-12-29).
