@@ -34,14 +34,17 @@ Puede haber otra trabajando, hasta desde otra cuenta de Claude. No se ven entre 
 
 Si `main` avanzó mientras trabajabas, trae `main` a tu rama antes de abrir el PR.
 
-## Tareas 05 a 10: decidir sin esperar a Pacha
+## Tareas de operación: decidir sin esperar a Pacha
 
-Pacha pidió que estas tareas no necesiten su respuesta (2026-12-29). Aquí esta sección manda sobre «Cuándo parar» y sobre los «pregunta» de `AGENTS.md`. Decide así:
+Vale para toda tarea de `tasks/` en `main` que tenga la línea «Operación:». Pacha ya aprobó las reglas de su grupo cuando se unió el PR que lo preparó, y pidió que hacerlas no necesite otra respuesta suya (2026-12-30). No vale para preparar un grupo: ese PR siempre espera su sí.
 
-1. **Una regla o un caso contradice a la grabación.** Vale lo que hizo la API anterior, que es lo que muestra el juez. Corrige solo esa fila y su caso, en un PR aparte, con la etiqueta y sin nada de `src/`. Pon ahí la partida y el paso que lo prueban. Antes descarta que el error sea de tu código o del juez.
+Aquí esta sección manda sobre «Cuándo parar» y sobre los «pregunta» de `AGENTS.md`. Decide así:
+
+1. **Una regla o un caso contradice a la grabación.** Si Pacha decidió esa diferencia, vale la regla: lo dice `rules/`, y si el juez la rechaza es el juez el que se corrige. Si no, vale lo que hizo la API anterior, que es lo que muestra el juez. Corrige solo esa fila y su caso, en un PR aparte, con la etiqueta y sin nada de `src/`. Pon ahí la partida y el paso que lo prueban. Antes descarta que el error sea de tu código o del juez.
 2. **La grabación no lo muestra.** Vale la fila escrita. Si no hay fila, vale la columna «Hoy» de `rules/gaps.md`. Si tampoco está, elige lo más parecido a lo que ya hacen las demás operaciones y anótalo en el PR, en «Decidido sin Pacha».
 3. **No sale después de tres intentos, o queda una duda.** No lo unas. Deja el PR en borrador con lo que probaste y la diferencia exacta, sin pregunta. La sesión siguiente lo retoma enseguida, sin esperar los 60 minutos, con otro enfoque.
-4. **Un número sale mal**, como un cupo sobre el 50 %: anótalo y termina la tarea. Decidir qué hacer con él viene después de la 10.
+4. **Un número sale mal**, como un cupo sobre el 50 %: anótalo en `QUOTA.md` y termina la tarea. Lo decide Pacha antes de preparar el grupo siguiente.
+5. **La tercera sesión que retoma el mismo borrador tampoco puede.** Ahí sí es para Pacha: pon «Espera a Pacha:» y la pregunta al inicio de la descripción, y las demás sesiones lo dejan quieto.
 
 Lo que nunca se hace para avanzar: borrar o aflojar un caso, saltar partidas del juez, cambiar el contrato o `src/schema.sql`, o mostrar un dato privado.
 
