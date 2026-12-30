@@ -9,7 +9,7 @@ const TEAM_USERS = "SELECT id, username, (SELECT group_concat(role) FROM team_us
 export const newPassword = text({ minimum: 8, maximum: 128 });
 
 export function distinctRoles(input: unknown) {
-  const roles = list(oneOf(ROLES.map(shownOption)), { minimum: 1, maximum: ROLES.length })(input);
+  const roles = list(oneOf(ROLES.map(shownOption)), { canBeEmpty: false, maximum: ROLES.length })(input);
   return Array.isArray(roles) && new Set(roles).size < roles.length ? new Refusal("value_error", "Un rol no puede repetirse", { error: {} }) : roles;
 }
 

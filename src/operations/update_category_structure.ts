@@ -90,12 +90,17 @@ function requireValidDivisions(divisions: SentDivision[], saved: SavedStructure[
       if (eachWithPrevious([0, ...limits]).some(({ item, previous }) => item <= previous)) reject(`Los pesos ${shownGender} de «${name}» tienen que ser positivos, de menor a mayor y sin repetir`);
 }
 
-function deleteWhatDidNotCome(sql: SqlStorage, { grade_groups, age_divisions }: SentStructure, saved: SavedStructure) {
+function deleteWhatDidNotCome(sql: SqlStorage, tournamentId: number, { grade_groups, age_divisions }: SentStructure, saved: SavedStructure) {
   const missingFrom = (sent: { id: number | null }[], savedItems: { id: number }[]) => JSON.stringify(savedItems.map(({ id }) => id).filter((id) => !sentIds(sent).includes(id)));
   const missingGroups = missingFrom(grade_groups, saved.grade_groups);
   const missingDivisions = missingFrom(age_divisions, saved.age_divisions.filter(({ has_weight_divisions }) => has_weight_divisions));
   sql.exec("DELETE FROM weight_limits WHERE age_division_id IN (SELECT value FROM json_each(?))", JSON.stringify(saved.age_divisions.map(({ id }) => id)));
-  sql.exec("DELETE FROM categories WHERE grade_group_id IN (SELECT value FROM json_each(?)) OR age_division_id IN (SELECT value FROM json_each(?))", missingGroups, missingDivisions);
+  sql.exec(
+    "DELETE FROM categories WHERE tournament_id = ? AND (grade_group_id IN (SELECT value FROM json_each(?)) OR age_division_id IN (SELECT value FROM json_each(?)))",
+    tournamentId,
+    missingGroups,
+    missingDivisions,
+  );
   sql.exec("DELETE FROM grade_groups WHERE id IN (SELECT value FROM json_each(?))", missingGroups);
   sql.exec("DELETE FROM age_divisions WHERE id IN (SELECT value FROM json_each(?))", missingDivisions);
 }
@@ -136,7 +141,7 @@ function replaceStructure(sql: SqlStorage, tournamentId: number, sent: SentStruc
   const saved = readStructure(sql, tournamentId);
   requireValidGroups(sent.grade_groups, saved.grade_groups);
   requireValidDivisions(sent.age_divisions, saved.age_divisions);
-  deleteWhatDidNotCome(sql, sent, saved);
+  deleteWhatDidNotCome(sql, tournamentId, sent, saved);
   saveStructure(sql, tournamentId, sent);
   return { ...showStructure(readStructure(sql, tournamentId)), categories: previewCategories(sql, tournamentId) };
 }
