@@ -45,6 +45,7 @@ import { reorder_area_queue } from "./reorder_area_queue";
 import { send_test_alert } from "./send_test_alert";
 import { start_tournament } from "./start_tournament";
 import { undo_forfeit } from "./undo_forfeit";
+import { undo_match_call } from "./undo_match_call";
 import { update_area } from "./update_area";
 import { update_athlete } from "./update_athlete";
 import { update_category_structure } from "./update_category_structure";
@@ -100,6 +101,7 @@ export const operations: Record<string, Operation | undefined> = {
   send_test_alert,
   start_tournament,
   undo_forfeit,
+  undo_match_call,
   update_area,
   update_athlete,
   update_category_structure,
