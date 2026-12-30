@@ -14,6 +14,7 @@ import { create_round_score } from "./create_round_score";
 import { create_team_user } from "./create_team_user";
 import { create_tournament } from "./create_tournament";
 import { delete_area } from "./delete_area";
+import { delete_exhibition_bracket } from "./delete_exhibition_bracket";
 import { delete_registration } from "./delete_registration";
 import { disqualify_for_weight } from "./disqualify_for_weight";
 import { forfeit_match } from "./forfeit_match";
@@ -81,6 +82,7 @@ export const operations: Record<string, Operation | undefined> = {
   create_team_user,
   create_tournament,
   delete_area,
+  delete_exhibition_bracket,
   delete_registration,
   disqualify_for_weight,
   forfeit_match,
