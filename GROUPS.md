@@ -42,7 +42,7 @@ Medido el 2026-12-29 con un Worker de prueba en la cuenta pacha2881, ya borrado:
 
 Mientras calcula, el objeto no atiende otra cosa: unos 5 inicios de sesión por segundo lo ocuparían entero. Por eso `login` tiene un tope.
 
-**Grupo 1, tope de `login`: el [Rate Limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) de Cloudflare, llamado desde la operación, dentro del Durable Object.** Lo caro es calcular la contraseña, no llegar al objeto, y así ninguna forma rara de escribir la ruta se lo salta.
+**Grupo 1, tope de `login`: el [Rate Limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) de Cloudflare, llamado desde la operación, dentro del Durable Object.** Lo caro es calcular la contraseña, no llegar al objeto, y así ninguna forma rara de escribir la ruta se lo salta. A cambio, un pedido rechazado igual cuenta como un pedido al objeto en el cupo.
 
 - Son 30 por minuto porque en un coliseo todos salen por la misma conexión. Treinta contraseñas ocupan unos 6 segundos de cada minuto.
 - La cuenta es aproximada, y con `period` solo se puede elegir 10 o 60 segundos.

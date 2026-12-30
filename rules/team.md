@@ -7,7 +7,8 @@ Quién puede llamar cada operación está en `rules/access.md`; la forma de los 
 Pacha lo decidió el 2026-12-30. Los casos marcados con ★ no coinciden con la API anterior a propósito, y las partidas grabadas no los muestran.
 
 - `login` tiene un tope de pedidos por conexión.
-- El nombre de un usuario nuevo se recorta, y uno de solo espacios se rechaza.
+- En `login`, el `Content-Type` vale también en mayúsculas y con `charset`.
+- El nombre de un usuario nuevo se recorta, y uno de solo espacios se rechaza. Dos nombres que solo se diferencian en la mayúscula de una letra con tilde chocan.
 - Un formulario roto, un archivo donde va un texto o un texto con medio emoji dan un error claro en español.
 - Los usuarios del equipo de la API anterior no se copian: sus contraseñas están en argon2, que Cloudflare no tiene. Se crean de nuevo.
 
@@ -23,7 +24,7 @@ Los roles salen siempre en orden alfabético: `admin`, `awards`, `control_table`
 
 Recibe un formulario con `username` y `password`. La cabecera `Authorization` no se mira.
 
-Antes que nada, incluso de leer el formulario, se cuenta el pedido: una misma conexión puede hacer 30 por minuto, entre buenos y malos. El que pasa el tope recibe 429 `Demasiados intentos. Espera un minuto y vuelve a probar`. La conexión es la cabecera `CF-Connecting-IP`, que en producción pone Cloudflare y nadie puede falsear; un pedido sin ella no se cuenta. La cuenta de Cloudflare es aproximada: puede dejar pasar alguno de más o cortar un poco antes.
+Antes que nada, incluso de leer el formulario, se cuenta el pedido: una misma conexión puede hacer 30 por minuto, entre buenos y malos. El que pasa el tope recibe 429 `Demasiados intentos. Espera un minuto y vuelve a probar`. La conexión es la cabecera `CF-Connecting-IP`, que en producción pone Cloudflare y nadie puede falsear; un pedido sin ella no se cuenta. De una dirección IPv6 cuentan solo los primeros 64 bits, porque una misma conexión puede cambiar los demás en cada pedido. La cuenta de Cloudflare es aproximada: puede dejar pasar alguno de más o cortar un poco antes.
 
 1. Si `username` es igual al del administrador, solo vale `ADMIN_PASSWORD`. No se busca en `team_users`.
 2. Si no, se busca en `team_users`. Tiene que estar activo y la contraseña tiene que coincidir.
@@ -52,6 +53,9 @@ Responde 200 con `access_token`, `token_type` `bearer`, `expires_in` 28800 y `ro
 | login-28 | Otra conexión ya pasó el tope | 200 |
 | login-29 | Su conexión pasó el tope y llama a otra operación | 200 |
 | login-30 ★ | Es el pedido 31, y el formulario está vacío | 429, el mismo texto |
+| login-35 ★ | Es el pedido 31: los otros 30 llegaron desde `2001:db8::5` y este desde `2001:db8:0:0:5:6:7:8` | 429, el mismo texto |
+| login-36 | Los otros 30 llegaron desde `2001:db8:0:2::5` y este desde `2001:db8:0:3::5` | 200 |
+| login-38 | Llegan 31 pedidos sin la cabecera | 200 |
 
 ### El formulario
 
@@ -76,7 +80,8 @@ El `Content-Type` vale en mayúsculas o minúsculas, con `charset` o sin él.
 | login-31 ★ | `Content-Type` en mayúsculas y con `charset` | vale |
 | login-32 ★ | Un `multipart/form-data` que no dice su `boundary` | 400 `No se pudo leer el formulario` |
 | login-34 ★ | Un `multipart/form-data` cortado por la mitad | 400, el mismo texto |
-| login-33 ★ | `password` llega como archivo | 422 `string_type`, `Tiene que ser un texto`, con `input` `null` |
+| login-33 ★ | `username` y `password` llegan como archivos | 422 `string_type`, `Tiene que ser un texto`, con `input` `null`: un error por cada uno, primero `username` |
+| login-37 ★ | Solo `username` llega como archivo | 422 con ese campo |
 
 ## Quién soy: `read_current_user`
 
@@ -136,6 +141,7 @@ El nombre no puede ser el de otro usuario ni el del administrador, sin importar 
 | create-18 ★ | El nombre de otro usuario, con espacios alrededor | 409 |
 | create-19 ★ | El nombre de otro usuario, con otra mayúscula en una letra con tilde: `Ñandú` y `ñANDÚ` | 409; así era con Postgres, y la grabación corrió en SQLite |
 | create-20 ★ | Un nombre de 60 caracteres, con espacios alrededor | 201 |
+| create-22 ★ | El nombre del administrador, con otra mayúscula y espacios alrededor | 409 |
 | create-21 | Una contraseña con espacios en los costados | 201, y se guarda con ellos |
 
 ## Editar un usuario: `update_team_user`

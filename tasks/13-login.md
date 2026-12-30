@@ -13,7 +13,7 @@ Cuatro cosas que no se ven en los casos:
 - `scryptSync` de `node:crypto` rechaza estos números si no se le sube `maxmem`: pide algo más de 32 MB.
 - Todo corre en el Durable Object, como el resto de la API. En el Worker, Cloudflare lo corta.
 - Cuando no hay usuario, o es el administrador con otra contraseña, se calcula igual. Pruébalo en `test/`: un caso no mide el tiempo.
-- El tope es el Rate Limiting de Cloudflare. Se llama dentro de la operación, con `await` y antes de leer el formulario; `GROUPS.md` dice por qué. En `wrangler.jsonc`: `"ratelimits": [{ "name": "LOGIN_LIMIT", "namespace_id": "1101", "simple": { "limit": 30, "period": 60 } }]`. Se usa con `const { success } = await env.LOGIN_LIMIT.limit({ key: conexión })`. Las pruebas locales ya lo traen.
+- El tope es el Rate Limiting de Cloudflare. Se llama dentro de la operación, con `await` y antes de leer el formulario; `GROUPS.md` dice por qué. En `wrangler.jsonc`: `"ratelimits": [{ "name": "LOGIN_LIMIT", "namespace_id": "1101", "simple": { "limit": 30, "period": 60 } }]`. Se usa con `const { success } = await env.LOGIN_LIMIT.limit({ key: conexión })`. La forma corta de una IPv6 (`::`) hay que completarla antes de cortar los 64 bits. Las pruebas locales ya lo traen.
 
 `ADMIN_PASSWORD` se agrega a `secrets.required` en `wrangler.jsonc`. Las pruebas ya la tienen en `vitest.config.ts`.
 
@@ -33,7 +33,7 @@ Y `npm run contract -- login`.
 
 ## Listo cuando
 
-- `npm run cases -- login` pasa.
+- `npm run cases -- login read_current_user` pasa: un caso del tope usa las dos.
 - `npm run judge -- login` pasa.
 - En `test/` está probado que un usuario que no existe también calcula una contraseña.
 

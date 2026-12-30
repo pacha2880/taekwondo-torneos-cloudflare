@@ -29,7 +29,7 @@ La API anterior está en https://github.com/pacha2880/taekwondo-tournament-manag
 
 ## Listo cuando
 
-- Todos los casos nuevos coinciden con la API anterior, y cada operación del grupo tiene los suyos.
+- Todos los casos nuevos coinciden con la API anterior, salvo los ★, y cada operación del grupo tiene los suyos.
 - `npm run cases -- <operación>` sale en rojo en cada caso nuevo, porque todavía no hay código.
 - `npm run judge -- <operación>` juega al menos 50 partidas que usan esa operación.
 - `npm run check` pasa.

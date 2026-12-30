@@ -15,7 +15,10 @@ const BOTH_MISSING = { detail: [missingField("username"), missingField("password
 const form = (fields: string[][]) => new URLSearchParams(fields).toString();
 const MULTIPART = [["username", "table"], ["password", passwordOf("table")]].map(([name, value]) => `--${BOUNDARY}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`).join("") + `--${BOUNDARY}--\r\n`;
 const CUT_MULTIPART = `--${BOUNDARY}\r\nContent-Disposition: form-data; name="username"\r\n\r\ntable`;
-const PASSWORD_AS_FILE = `--${BOUNDARY}\r\nContent-Disposition: form-data; name="username"\r\n\r\ntable\r\n--${BOUNDARY}\r\nContent-Disposition: form-data; name="password"; filename="clave.txt"\r\nContent-Type: text/plain\r\n\r\n${passwordOf("table")}\r\n--${BOUNDARY}--\r\n`;
+const filePart = (name: string, value: string) => `--${BOUNDARY}\r\nContent-Disposition: form-data; name="${name}"; filename="${name}.txt"\r\nContent-Type: text/plain\r\n\r\n${value}\r\n`;
+const USERNAME_AS_FILE = `${filePart("username", "table")}--${BOUNDARY}\r\nContent-Disposition: form-data; name="password"\r\n\r\n${passwordOf("table")}\r\n--${BOUNDARY}--\r\n`;
+const BOTH_AS_FILES = `${filePart("username", "table")}${filePart("password", passwordOf("table"))}--${BOUNDARY}--\r\n`;
+const notText = (name: string) => ({ type: "string_type", loc: ["body", name], msg: "Tiene que ser un texto", input: null });
 const TOO_MANY = detail("Demasiados intentos. Espera un minuto y vuelve a probar");
 const from = (connection: string, request: Request): Request => ({ ...request, connection });
 const attempts = (count: number, connection: string) => Array.from({ length: count }, () => from(connection, login("table")));
@@ -63,10 +66,14 @@ const loggingIn: Case[] = [
   { id: "login-28", scene: everyone, before: attempts(30, "192.0.2.28"), request: from("198.51.100.28", login("table")), status: 200, body: token("table", ["control_table"], true) },
   { id: "login-29", scene: everyone, before: attempts(30, "192.0.2.29"), request: from("192.0.2.29", whoAmI("table")), status: 200, body: { username: "table" } },
   { id: "login-30", scene: everyone, before: attempts(30, "192.0.2.30"), request: from("192.0.2.30", loginWithBody("")), status: 429, body: TOO_MANY },
+  { id: "login-35", scene: everyone, before: attempts(30, "2001:db8::5"), request: from("2001:db8:0:0:5:6:7:8", login("table")), status: 429, body: TOO_MANY },
+  { id: "login-36", scene: everyone, before: attempts(30, "2001:db8:0:2::5"), request: from("2001:db8:0:3::5", login("table")), status: 200, body: token("table", ["control_table"], true) },
+  { id: "login-38", scene: everyone, before: Array.from({ length: 30 }, () => login("table")), request: login("table"), status: 200, body: token("table", ["control_table"], true) },
   { id: "login-31", scene: everyone, request: { ...login("table"), contentType: `${FORM}; charset=UTF-8`.toUpperCase() }, status: 200, body: token("table", ["control_table"], true) },
   { id: "login-32", scene: everyone, request: loginWithBody(MULTIPART, "multipart/form-data"), status: 400, body: detail("No se pudo leer el formulario") },
   { id: "login-34", scene: everyone, request: loginWithBody(CUT_MULTIPART, `multipart/form-data; boundary=${BOUNDARY}`), status: 400, body: detail("No se pudo leer el formulario") },
-  { id: "login-33", scene: everyone, request: loginWithBody(PASSWORD_AS_FILE, `multipart/form-data; boundary=${BOUNDARY}`), status: 422, body: { detail: [{ type: "string_type", loc: ["body", "password"], msg: "Tiene que ser un texto", input: null }] } },
+  { id: "login-33", scene: everyone, request: loginWithBody(BOTH_AS_FILES, `multipart/form-data; boundary=${BOUNDARY}`), status: 422, body: { detail: [notText("username"), notText("password")] } },
+  { id: "login-37", scene: everyone, request: loginWithBody(USERNAME_AS_FILE, `multipart/form-data; boundary=${BOUNDARY}`), status: 422, body: { detail: [notText("username")] } },
 ];
 
 const identifying: Case[] = [
@@ -111,6 +118,7 @@ const creating: Case[] = [
   { id: "create-18", scene: everyone, request: createUser({ username: " Table " }), status: 409, body: TAKEN },
   { id: "create-19", scene: teamOf(["Ñandú", ["INSPECTOR"]]), request: createUser({ username: "ñANDÚ" }), status: 409, body: TAKEN },
   { id: "create-20", scene: everyone, request: createUser({ username: ` ${sixty} ` }), status: 201, body: { username: sixty } },
+  { id: "create-22", scene: everyone, request: createUser({ username: " Admin " }), status: 409, body: TAKEN },
   { id: "create-21", scene: everyone, request: createUser({ password: spaced }), status: 201, passwords: { 5: spaced } },
 ];
 
