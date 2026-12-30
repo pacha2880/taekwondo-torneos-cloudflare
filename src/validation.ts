@@ -143,6 +143,13 @@ export const list =
     return refused.length ? new InnerRefusals(refused) : (items as Item[]);
   };
 
+export const withoutRepeating =
+  <Item>(items: (input: unknown) => Item[] | Refusal | InnerRefusals, refusal: string) =>
+  (input: unknown) => {
+    const values = items(input);
+    return Array.isArray(values) && new Set(values).size < values.length ? new Refusal("value_error", refusal, { error: {} }) : values;
+  };
+
 export const object =
   <Checked extends Fields>(fields: Checked) =>
   (input: unknown) => {

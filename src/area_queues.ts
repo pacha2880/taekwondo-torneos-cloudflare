@@ -68,3 +68,19 @@ export function renumberQueue(sql: SqlStorage, areaId: number) {
     areaId,
   );
 }
+
+export function reorderQueue(sql: SqlStorage, areaId: number, matchIds: number[]) {
+  const pending = sql
+    .exec<{ id: number; queue_position: number }>(
+      `SELECT id, queue_position FROM matches
+      WHERE area_id = ? AND status = 'PENDING' AND NOT EXISTS (SELECT 1 FROM round_scores WHERE match_id = matches.id)`,
+      areaId,
+    )
+    .toArray();
+  const positionById = new Map(pending.map(({ id, queue_position }) => [id, queue_position]));
+  if (matchIds.length !== pending.length || !matchIds.every((id) => positionById.has(id)))
+    throw new Problem(422, "`match_ids` tiene que ser exactamente los combates pendientes del área, sin rounds");
+  const positions = [...positionById.values()].sort((one, other) => one - other);
+  const changed = matchIds.map((id, place) => ({ id, position: positions[place]! })).filter(({ id, position }) => positionById.get(id) !== position);
+  sql.exec("UPDATE matches SET queue_position = value ->> 'position' FROM json_each(?) WHERE matches.id = value ->> 'id'", JSON.stringify(changed));
+}
