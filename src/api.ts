@@ -24,7 +24,7 @@ export function createApi(storage: DurableObjectStorage, env: Env, finishAfterRe
     finishAfterResponding(alertUnexpectedError(env, error, operation));
   };
   api.use(allowOtherOrigins(env));
-  api.use(bodyLimit({ maxSize: MOST_BYTES_OF_A_BODY, onError: (http) => http.json({ detail: "El pedido es demasiado grande" }, 413) }));
+  api.on(["POST", "PUT", "PATCH", "DELETE"], "*", bodyLimit({ maxSize: MOST_BYTES_OF_A_BODY, onError: (http) => http.json({ detail: "El pedido es demasiado grande" }, 413) }));
   api.use(async (http, next) => {
     await next();
     liveStreams.announceChangesOrClose((error) => report(error, http.get("operation")));

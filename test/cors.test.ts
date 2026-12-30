@@ -16,7 +16,7 @@ const allowed = ({ headers }: Response) => headers.get("Access-Control-Allow-Ori
 
 test("hoy cualquier dirección está autorizada", async () => {
   const response = await exports.default.fetch(new Request("http://api/health", { headers: { Origin: OTHER } }));
-  expect([allowed(response), response.headers.get("Vary")]).toEqual(["*", null]);
+  expect([allowed(response), response.headers.get("Vary")]).toEqual(["*", "Origin"]);
 });
 
 test.each([FRONTEND, `${FRONTEND}/`, ` http://localhost:5173 , ${FRONTEND} ,`])("la lista «%s» autoriza al frontend y a nadie más", async (origins) => {
