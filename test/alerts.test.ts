@@ -20,17 +20,11 @@ test("un servicio que no contesta se abandona a los 10 segundos", async () => {
   expect(await sending).toEqual({ failure: "No se pudo contactar al servicio de alertas" });
 });
 
-test("un HEAD que falla avisa con el nombre de la operación", async () => {
-  const sent: string[] = [];
+test("un HEAD no llega a la operación: con la base rota responde 405 y no avisa", async () => {
   const pending: Promise<void>[] = [];
-  vi.spyOn(console, "error").mockImplementation(() => {});
-  vi.spyOn(globalThis, "fetch").mockImplementation(async (_, init) => {
-    sent.push(String(init?.body));
-    return new Response(null, { status: 204 });
-  });
-  const brokenStorage = { sql: { exec: () => { throw new Error("falla inventada"); } } } as unknown as DurableObjectStorage;
+  const readDatabase = vi.fn(() => { throw new Error("falla inventada"); });
+  const brokenStorage = { sql: { exec: readDatabase } } as unknown as DurableObjectStorage;
   const api = createApi(brokenStorage, { ...env, ALERTS_URL: service.address, ALERTS_KEY: service.key }, (work) => pending.push(work));
-  expect((await api.request("/api/v1/clubs", { method: "HEAD" })).status).toBe(500);
-  await Promise.all(pending);
-  expect(sent.map((text) => JSON.parse(text).detalle)).toEqual(["list_clubs"]);
+  expect((await api.request("/api/v1/clubs", { method: "HEAD" })).status).toBe(405);
+  expect([readDatabase.mock.calls, pending]).toEqual([[], []]);
 });
