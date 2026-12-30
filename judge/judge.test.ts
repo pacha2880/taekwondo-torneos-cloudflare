@@ -9,6 +9,7 @@ import { firstDifference } from "./differences";
 import { EmailService } from "./email_service";
 import { checkExhibition, differenceIgnoringTheDraw, drawsAnExhibition, type DrawnBracket } from "./exhibition";
 import { withoutFreeTexts } from "./free_texts";
+import { FAMILY_USER, standInForGoogle } from "./google_keys";
 import type { Game, Step } from "./games";
 import { type Message, WatchedStream } from "./live_messages";
 import { checkStart } from "./start";
@@ -31,16 +32,18 @@ let played = 0;
 
 const inStorage = <Result>(work: (storage: DurableObjectStorage) => Result) => runInDurableObject(database, (_, state) => work(state.storage));
 
-async function send({ method, path, who, body, now, content_type }: Step) {
+async function send({ method, path, who, id_token, body, now, content_type }: Step) {
   const headers = new Headers();
-  const credentials = await sentBy(who, now);
+  const credentials = await sentBy(who, now, id_token);
   if (credentials) headers.set("Authorization", credentials);
   if (body !== undefined) headers.set("Content-Type", content_type ?? "application/json");
   return exports.default.fetch(new Request(`http://judge${path}`, { method, headers, body }));
 }
 
 const OPERATION_WITH_THE_CLOSING_EMAILS = "retry_outbox";
-const isJudged = ({ operation, wake }: Step) => requested.includes(wake ? OPERATION_WITH_THE_CLOSING_EMAILS : operation);
+const OPERATION_THAT_BRINGS_THE_FAMILIES = "read_my_account";
+const knowsWhoAsks = ({ who }: Step) => !who?.startsWith(FAMILY_USER) || written.includes(OPERATION_THAT_BRINGS_THE_FAMILIES);
+const isJudged = (step: Step) => requested.includes(step.wake ? OPERATION_WITH_THE_CLOSING_EMAILS : step.operation) && knowsWhoAsks(step);
 
 async function judgeWake({ wake, changes = {} }: Step, expected: ExpectedTables, emails: EmailService) {
   await inStorage(({ sql }) => expected.skipIdsUsedOffRecord(sql, changes));
@@ -89,7 +92,7 @@ async function judge(game: Game, step: Step, expected: ExpectedTables, stream: W
 
 async function play(name: string) {
   const game = await (await judging.GAMES.fetch(`http://games/${name}`)).json<Game>();
-  const toJudge = new Set(game.steps.map(({ operation }) => operation).filter((operation) => requested.includes(operation)));
+  const toJudge = new Set(game.steps.filter(isJudged).map(({ operation }) => operation));
   if (!toJudge.size) return;
   const expected = new ExpectedTables(game);
   await inStorage((storage) => {
@@ -136,6 +139,7 @@ async function playSteps(name: string, game: Game, expected: ExpectedTables, str
 }
 
 vi.useFakeTimers({ toFake: ["Date"] });
+standInForGoogle();
 
 await alarm.takeControl();
 

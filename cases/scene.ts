@@ -1,15 +1,17 @@
 import type { EmailAnswer, EmailSettings } from "../judge/email_service.ts";
+import type { GoogleAnswer, IdToken } from "../judge/google_keys.ts";
 
 export type Value = string | number | null;
 export type Row = Record<string, Value>;
 export type Scene = Record<string, Row[]>;
-export type Request = { operation: string; method: string; path: string; body?: string; who: string | null; authorization?: string; contentType?: string | null; connection?: string; ifNoneMatch?: string; at?: string };
+export type Request = { operation: string; method: string; path: string; body?: string; who: string | null; authorization?: string; contentType?: string | null; connection?: string; ifNoneMatch?: string; at?: string; idToken?: IdToken; status?: number; afterSleeping?: true };
 export const LAST_ETAG = "{etag}";
 export type LiveMessage = { event: "snapshot" | "area"; data: object };
 export type Wake = { at?: string; settings?: EmailSettings; answers?: Record<string, EmailAnswer>; sends: object[]; alerts?: object[]; logged?: string[]; nextWake?: string | null };
 export type WatchedMoment = { after?: Request; wake?: Wake; seconds?: number; receives: (LiveMessage | string)[]; closes?: true };
 export type AlertService = "accepts" | "queues" | "rejects" | "redirects" | "unreachable" | "slow";
 export type ExpectedAlerts = { service?: AlertService; without?: "ALERTS_URL" | "ALERTS_KEY"; sent: object[]; logged?: string[]; absent?: string[] };
+export type ExpectedGoogle = { answers?: GoogleAnswer[]; downloads?: number; withoutProject?: true };
 export type Case = {
   id: string;
   scene: Scene;
@@ -32,6 +34,9 @@ export type Case = {
   settings?: EmailSettings;
   nextWake?: string | null;
   privateTexts?: string[];
+  google?: ExpectedGoogle;
+  atOnce?: number;
+  count?: Record<string, number>;
 };
 
 export const operationsOf = ({ request, before = [], needs = [], watched = [] }: Case) => [request.operation, ...before.map(({ operation }) => operation), ...watched.flatMap(({ after }) => after?.operation ?? []), ...needs];

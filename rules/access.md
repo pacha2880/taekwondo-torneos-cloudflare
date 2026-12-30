@@ -2,6 +2,8 @@
 
 El token va en la cabecera `Authorization: Bearer <token>`. La palabra `Bearer` vale en mayúsculas o minúsculas. Es un JWT firmado con HS256 y la clave `SECRET_KEY`.
 
+Las familias entran con otro token, el de Firebase: qué pasa con él, en `/account` y en el resto de la API, está en `rules/family_access.md`.
+
 ## Datos del token
 
 | Campo | Qué es |
@@ -81,6 +83,8 @@ Todo 401 lleva la cabecera `WWW-Authenticate: Bearer`.
 | `get_poomsae_ranking` | cualquiera; el token es opcional |
 | `list_awards`, `mark_award_delivered`, `unmark_award_delivered` | `AWARDS` o `ADMIN` |
 | `get_scoresheet` | `CONTROL_TABLE`, `AWARDS` o `ADMIN` |
+| `list_accounts`, `update_account`, `link_athlete_to_account`, `unlink_athlete_from_account` | `ADMIN` |
+| `read_my_account`, `list_my_athletes`, `create_my_athlete`, `read_my_athlete`, `update_my_athlete`, `list_my_athlete_eligible_categories`, `list_my_registrations`, `create_my_registration`, `delete_my_registration` | una familia, con su token (`rules/family_access.md`) |
 | `list_registrations`, `record_weigh_in`, `clear_weigh_in`, `allow_second_weigh_in`, `disqualify_for_weight` | `WEIGH_IN` o `ADMIN` |
 
 | Caso | Situación | Resultado |

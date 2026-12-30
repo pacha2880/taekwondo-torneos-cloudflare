@@ -1,3 +1,4 @@
+import type { IdToken } from "../judge/google_keys.ts";
 import { call } from "./scene.ts";
 
 type Who = string | null;
@@ -69,3 +70,16 @@ export const seeScoresheet = (id: Id = 1, who: Who = "table") => call("get_score
 export const finish = (id: Id = 1, who: Who = "admin") => call("finish_tournament", "POST", `/tournaments/${id}/finish`, who);
 export const seeOutbox = (id: Id = 1, who: Who = "admin") => call("list_outbox", "GET", `/tournaments/${id}/outbox`, who);
 export const retryOutbox = (id: Id = 1, who: Who = "admin") => call("retry_outbox", "POST", `/tournaments/${id}/outbox/retry`, who);
+export const seeMyAccount = (who: Who = "family:ana", idToken?: IdToken) => ({ ...call("read_my_account", "GET", "/account", who), ...(idToken && { idToken }) });
+export const listMyAthletes = (who: Who = "family:ana") => call("list_my_athletes", "GET", "/account/athletes", who);
+export const createMyAthlete = (body: unknown, who: Who = "family:ana") => call("create_my_athlete", "POST", "/account/athletes", who, body);
+export const seeMyAthlete = (id: Id = 1, who: Who = "family:ana") => call("read_my_athlete", "GET", `/account/athletes/${id}`, who);
+export const editMyAthlete = (body: unknown, { id = 1, query = "", who = "family:ana" }: { id?: Id; query?: string; who?: Who } = {}) => call("update_my_athlete", "PATCH", `/account/athletes/${id}${query}`, who, body);
+export const seeWhereMineFits = (query = "?tournament_id=1", who: Who = "family:ana", id: Id = 1) => call("list_my_athlete_eligible_categories", "GET", `/account/athletes/${id}/eligible-categories${query}`, who);
+export const listMyRegistrations = (query = "", who: Who = "family:ana") => call("list_my_registrations", "GET", `/account/registrations${query}`, who);
+export const enrollMine = (body: unknown = { athlete_id: 1, category_id: 1 }, who: Who = "family:ana") => call("create_my_registration", "POST", "/account/registrations", who, body);
+export const withdrawMine = (id: Id = 1, who: Who = "family:ana") => call("delete_my_registration", "DELETE", `/account/registrations/${id}`, who);
+export const listAccounts = (query = "", who: Who = "admin") => call("list_accounts", "GET", `/accounts${query}`, who);
+export const editAccount = (body: unknown, who: Who = "admin", id: Id = 1) => call("update_account", "PATCH", `/accounts/${id}`, who, body);
+export const linkAthlete = (body: unknown, who: Who = "admin", id: Id = 1) => call("link_athlete_to_account", "PUT", `/athletes/${id}/account`, who, body);
+export const unlinkAthlete = (id: Id = 1, who: Who = "admin") => call("unlink_athlete_from_account", "DELETE", `/athletes/${id}/account`, who);

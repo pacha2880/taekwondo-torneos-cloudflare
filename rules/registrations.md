@@ -6,7 +6,7 @@ El estado que cuenta es el de ahora: un torneo guardado como `REGISTRATION_OPEN`
 
 ## Sus datos
 
-`id`, `athlete_id`, `category_id`, `athlete` (los datos de `rules/athletes.md`, con su `club`), `category` (los datos de `rules/categories.md`), `weigh_in_status`, `poomsae_absence`, `first_weight_kg`, `second_weight_kg` y `registered_by_account_id`. La entrega del premio no sale. Son datos privados de menores: solo los ven un `ADMIN` y el pesaje.
+`id`, `athlete_id`, `category_id`, `athlete` (los datos de `rules/athletes.md`, con su `club`), `category` (los datos de `rules/categories.md`), `weigh_in_status`, `poomsae_absence`, `first_weight_kg`, `second_weight_kg` y `registered_by_account_id`. La entrega del premio no sale. Son datos privados de menores: solo los ven un `ADMIN`, el pesaje y la familia del atleta (`rules/my_registrations.md`).
 
 `weigh_in_status` sale tal como está, también `failed_first` y `second_allowed`: aquí no se esconden, como sí en `list_category_registrants`.
 

@@ -1,5 +1,6 @@
 import { inspect } from "node:util";
 import { expect, vi } from "vitest";
+import { google } from "../judge/google_keys";
 import type { AlertService, ExpectedAlerts } from "./scene";
 
 const ALERTS_URL = "https://alertas.example/alert";
@@ -39,6 +40,8 @@ export function startAlertService(variables: Variables, { service = "accepts", w
   const spies = [
     ...(["error", "warn", "log", "info", "debug"] as const).map((method) => vi.spyOn(console, method).mockImplementation(note)),
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+      const keys = await google.answer(input, init);
+      if (keys) return keys;
       const request = new Request(input, init);
       received.push({ address: request.url, method: request.method, authorization: request.headers.get("Authorization"), type: request.headers.get("Content-Type"), text: await request.text() });
       try {

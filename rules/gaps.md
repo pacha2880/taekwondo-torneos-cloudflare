@@ -63,3 +63,8 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-ay | Un correo salió y el servidor se corta antes de anotarlo | sale de nuevo | dejarlo: repetido es mejor que perdido |
 | gap-az | Se inscribe o se retira a alguien después del cierre | nadie recibe otro correo | dejarlo |
 | gap-ba | Un torneo termina sin que se hayan entregado los premios | se puede finalizar, y se siguen entregando | dejarlo |
+| gap-bc | Se vincula un atleta que era de otra cuenta | pasa sin avisar, y la cuenta anterior deja de verlo | dejarlo: lo hace un administrador a propósito |
+| gap-bd | Se vinculan atletas a una cuenta que ya tiene 200 | se puede; la familia no puede crear más hasta bajar de 200 | dejarlo |
+| gap-be | Una familia prueba un CI, o un nombre con su fecha de nacimiento | el 409 o `similar_athlete_ids` le dicen que alguien así ya está registrado, sin decir quién | dejarlo: hace falta una cuenta verificada, y no sale ningún dato |
+| gap-bf | Una familia borra su usuario de Firebase y entra de nuevo con el mismo correo | es otra cuenta, sin sus atletas | dejarlo: el administrador los vincula |
+| gap-bg | Una familia le cambia el club a su atleta con el torneo en curso o finalizado | se puede, y el ranking pasa los puntos al club nuevo | que solo un administrador lo cambie desde que empieza el pesaje |

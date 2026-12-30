@@ -2,6 +2,7 @@ import { runInDurableObject } from "cloudflare:test";
 import { inspect } from "node:util";
 import { vi } from "vitest";
 import type { Database } from "../src/index";
+import { google } from "./google_keys";
 
 const BREVO = "https://api.brevo.com/v3/smtp/email";
 const DEFAULT_SETTINGS = {
@@ -42,7 +43,7 @@ export class EmailService {
     const note = (...values: unknown[]) => void service.#logged.push(values.map(readable).join(" "));
     service.#spies = [
       ...(["error", "warn", "log", "info", "debug"] as const).map((method) => vi.spyOn(console, method).mockImplementation(note)),
-      vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => service.#receive(new Request(input, init))),
+      vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => (await google.answer(input, init)) ?? service.#receive(new Request(input, init))),
     ];
     return service;
   }

@@ -36,6 +36,9 @@ La clave es propia de este servidor. Se crea en el repo `pacha-hub`, con el clie
 
 Al cerrar las inscripciones, cada cuenta recibe la lista de sus atletas y el organizador una copia. Salen por Brevo cuando GitHub tiene los secretos `BREVO_API_KEY`, `MAIL_FROM` (un remitente verificado en Brevo) y, para la copia, `ORGANIZER_EMAIL`. El CI los pasa a Cloudflare al publicar. Sin ellos, los correos quedan retenidos en la bandeja y todo lo demás funciona. Para apagarlos después hay que borrarlos en los dos lados, como las alertas.
 
+## Las familias
+
+Entran con Firebase, no con usuario y contraseña de esta API. Para eso GitHub necesita el secreto `FIREBASE_PROJECT_ID`: el id del proyecto de Firebase que usa la aplicación, el mismo que tiene la API anterior. El CI lo pasa a Cloudflare al publicar. Sin él, ninguna familia puede entrar y todo lo demás funciona.
 ## Las páginas web que la usan
 
 Hoy puede usarla cualquier página, para que el frontend pruebe. Antes de un torneo de verdad, cambia `CORS_ORIGINS` en `wrangler.jsonc` por la dirección del frontend; si son varias, separadas por comas.

@@ -29,3 +29,9 @@ export const tooMany = (field: string, maximum: number, input: unknown[]) =>
   inBody("too_long", field, `Puede tener hasta ${maximum} elementos`, input, { field_type: "List", max_length: maximum, actual_length: input.length });
 export const badCi = (input: string) => inBody("value_error", "ci", "El CI debe tener de 5 a 9 dígitos y, si corresponde, un complemento (ej. 1234567-1A)", input, { error: {} });
 export const BROKEN_JSON = problems({ type: "json_invalid", msg: "El cuerpo no es un JSON válido", input: {} });
+export const INVALID_TOKEN = detail("Token inválido");
+export const ONLY_ACCOUNTS = detail("Esta acción es solo para cuentas");
+export const NOT_VERIFIED = detail("Verifica tu correo para continuar");
+export const KEYS_UNAVAILABLE = detail("No se pudo verificar la sesión; intenta de nuevo");
+export const NO_ACCOUNT = detail("Cuenta no encontrada");
+export const CI_TAKEN_FOR_FAMILIES = detail("Ya existe un atleta con ese CI. Pídele al organizador que lo vincule a tu cuenta");
