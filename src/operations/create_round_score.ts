@@ -7,7 +7,7 @@ import { integer, readBody, validate } from "../validation";
 const NOT_FOUGHT = ["BYE", "WALKOVER", "NO_CONTEST"];
 
 export const create_round_score: Operation = async (call) => {
-  const { http, storage } = call;
+  const { http, storage, liveBoards } = call;
   const { sql } = storage;
   const sent = await readBody(http);
   const { username } = await requireRole(call, "CONTROL_TABLE");
@@ -17,7 +17,7 @@ export const create_round_score: Operation = async (call) => {
     { sent, fields: { round_number: integer(1), red_points: integer(), blue_points: integer() } },
   );
 
-  const saved = storage.transactionSync(() => {
+  const saved = liveBoards.saveMatch(match_id, () => {
     const match = findMatch(sql, match_id);
     if (match.tournament_status !== "IN_PROGRESS") throw new Problem(409, "Solo se pueden cargar resultados con el torneo en curso");
     if (match.status === "FINISHED") throw new Problem(409, "El combate ya está finalizado");

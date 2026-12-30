@@ -14,7 +14,7 @@ const forfeitMethod = (input: unknown) => {
 };
 
 export const forfeit_match: Operation = async (call) => {
-  const { http, storage } = call;
+  const { http, storage, liveBoards } = call;
   const { sql } = storage;
   const sent = await readBody(http);
   const { username } = await requireRole(call, "CONTROL_TABLE");
@@ -24,7 +24,7 @@ export const forfeit_match: Operation = async (call) => {
     { sent, fields: { athlete_id: integer(1), win_method: optional(forfeitMethod, "withdrawal") } },
   );
 
-  const finished = storage.transactionSync(() => {
+  const finished = liveBoards.saveMatch(match_id, () => {
     const match = findMatch(sql, match_id);
     if (match.tournament_status !== "IN_PROGRESS") throw new Problem(409, "Solo se puede registrar un retiro con el torneo en curso");
     if (match.status !== "PENDING") throw new Problem(409, "Solo se puede registrar el retiro en un combate pendiente");

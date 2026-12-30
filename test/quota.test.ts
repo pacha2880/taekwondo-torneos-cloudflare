@@ -1,6 +1,7 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { expect, test } from "vitest";
+import { callMatch, inspectMatch, seeLive, watchLive } from "../cases/requests";
 import { sentBy } from "../judge/bindings";
 import { athlete, bracket, category, forfeit, loadRound, podiums, ranking, registration, type Request as Sent, type Row, scene, seeBracket, start, tournament, undo } from "../cases/scene";
 import { createApi } from "../src/api";
@@ -316,25 +317,80 @@ function copyStartedTournament(sql: SqlStorage, copy: number) {
     sql.exec("INSERT INTO round_scores (match_id, round_number, red_points, blue_points, recorded_by) SELECT id, ?, 1, 0, 'table' FROM matches WHERE bracket_id / 1000 = ?", round, copy);
 }
 
-test("la pantalla en vivo lee lo que dice QUOTA.md, y nada si ya está en memoria", async () => {
-  const seen = await runInDurableObject(env.DATABASE.getByName("pantalla en vivo"), async (_, { storage }) => {
+async function withTenStartedTournaments<Result>(name: string, work: (ask: (request: Sent) => Promise<{ response: Response; read: number }>, storage: DurableObjectStorage) => Promise<Result>) {
+  return runInDurableObject(env.DATABASE.getByName(name), async (_, { storage }) => {
     storage.transactionSync(() => {
       for (const [table, rows] of Object.entries(tournamentOfThreeHundred())) for (const row of rows) insert(storage.sql, table, row);
     });
     const cursors: Cursor[] = [];
     const api = createApi(recordingCursors(storage, cursors), env);
-    const headers = { Authorization: (await sentBy("admin", new Date().toISOString()))! };
-    expect((await api.request("/api/v1/tournaments/1/start", { method: "POST", headers })).ok).toBe(true);
+    const ask = async ({ method, path, who, body }: Sent) => {
+      cursors.length = 0;
+      const credentials = await sentBy(who, new Date().toISOString());
+      const response = await api.request(path, { method, body, headers: { "Content-Type": "application/json", ...(credentials && { Authorization: credentials }) } });
+      expect(response.ok, path).toBe(true);
+      return { response, read: cursors.reduce((total, { rowsRead }) => total + rowsRead, 0) };
+    };
+    await ask(start());
     storage.transactionSync(() => {
       for (let copy = 2; copy <= SAVED_TOURNAMENTS; copy++) copyStartedTournament(storage.sql, copy);
     });
+    return work(ask, storage);
+  });
+}
+
+test("la foto de la pantalla en vivo lee lo que dice QUOTA.md, y nada si ya está en memoria", async () => {
+  const seen = await withTenStartedTournaments("la foto", async (ask) => {
     const look = async () => {
-      cursors.length = 0;
-      const { areas } = await (await api.request("/api/v1/tournaments/1/live")).json<{ areas: { next_matches: unknown[] }[] }>();
-      return { shown: areas.flatMap(({ next_matches }) => next_matches).length, read: cursors.reduce((total, { rowsRead }) => total + rowsRead, 0) };
+      const { response, read } = await ask(seeLive());
+      const { areas } = await response.json<{ areas: { next_matches: unknown[] }[] }>();
+      return { shown: areas.flatMap(({ next_matches }) => next_matches).length, read };
     };
     return { first: await look(), second: await look() };
   });
 
   expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ first: { shown: 200, read: 2153 }, second: { shown: 200, read: 0 } });
+});
+
+const READY_TO_CALL = "SELECT id FROM matches WHERE bracket_id < 1000 AND status = 'PENDING' AND athlete_red_id IS NOT NULL AND athlete_blue_id IS NOT NULL ORDER BY queue_position, area_id LIMIT 1";
+
+test("con alguien mirando, un día de combates lee lo que dice QUOTA.md", async () => {
+  const seen = await withTenStartedTournaments("con alguien mirando", async (ask, storage) => {
+    const reader = (await ask(watchLive())).response.body!.getReader();
+    const readEverything = (async () => {
+      while (!(await reader.read()).done);
+    })();
+    const usage: Record<string, { requests: number; read: number; most: number }> = {};
+    const measure = async (request: Sent) => {
+      const { read } = await ask(request);
+      const total = (usage[request.operation] ??= { requests: 0, read: 0, most: 0 });
+      Object.assign(total, { requests: total.requests + 1, read: total.read + read, most: Math.max(total.most, read) });
+    };
+    const nextMatch = () => storage.sql.exec<{ id: number }>(READY_TO_CALL).toArray()[0];
+    for (let match = nextMatch(); match; match = nextMatch()) {
+      await measure(callMatch(match.id));
+      await measure(inspectMatch({ red_inspected: true }, "admin", match.id));
+      await measure(inspectMatch({ blue_inspected: true }, "admin", match.id));
+      for (const [round, red, blue] of [[1, 5, 3], [2, 3, 5], [3, 5, 3]]) {
+        await measure(loadRound(match.id, round, red, blue));
+        await ask(podiums());
+      }
+    }
+    const atTheEnd = (await ask(seeLive())).read;
+    storage.sql.exec("UPDATE clubs SET name = name WHERE id = 1");
+    const afterAnotherChange = (await ask(seeLive())).read;
+    await reader.cancel();
+    await readEverything;
+    return { usage, atTheEnd, afterAnotherChange };
+  });
+
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({
+    usage: {
+      call_match_to_inspection: { requests: 200, read: 22104, most: 204 },
+      set_match_inspection: { requests: 400, read: 43008, most: 201 },
+      create_round_score: { requests: 600, read: 79288, most: 244 },
+    },
+    atTheEnd: 0,
+    afterAnotherChange: 4072,
+  });
 });

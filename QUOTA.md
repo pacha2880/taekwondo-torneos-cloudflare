@@ -105,20 +105,20 @@ Medido el 2026-12-30 al preparar el grupo 5, con el código de ensayo, que no se
 
 ## Pantalla en vivo
 
-Medido el 2026-12-30 al preparar el grupo 6, con el código de ensayo, que no se subió: el torneo de 300 inscritos entre diez guardados, con sus 200 combates llamados, inspeccionados y peleados a tres rounds, y alguien mirando todo el tiempo.
+Medido el 2026-12-30 con el código publicado, en `test/quota.test.ts`: el torneo de 300 inscritos entre diez guardados, con sus 200 combates llamados, inspeccionados y peleados a tres rounds, alguien mirando todo el tiempo y los podios pedidos tras cada round. `get_match` y las listas de un atleta y de un club se midieron con el código de ensayo.
 
 | Operación | Pedidos | Filas leídas por pedido | Filas leídas en el día |
 |---|---:|---:|---:|
-| `call_match_to_inspection` | 200 | 107, y 201 la que más | 21.469 |
-| `set_match_inspection` | 400 | 107, y 201 la que más | 42.938 |
-| `create_round_score` | 600 | 129, y 241 la que más | 77.260 |
+| `call_match_to_inspection` | 200 | 111, y 204 la que más | 22.104 |
+| `set_match_inspection` | 400 | 108, y 201 la que más | 43.008 |
+| `create_round_score` | 600 | 132, y 244 la que más | 79.288 |
 | `get_live_board`, `stream_live_board`, `list_athlete_matches`, `list_club_matches` | todos | 0 o 1, si el torneo ya está en memoria | casi nada |
-| La primera vez, o después de un cambio que no dice qué llave tocó | | 2.153 al empezar, medido con el código publicado en `test/quota.test.ts`, y 4.231 al terminar | |
+| La primera vez, o después de un cambio que no dice qué llave tocó | | 2.153 al empezar y 4.072 al terminar | |
 | `get_match` | | 17 | |
 
 - **Suma 2,5 % al cupo: el día queda en 41,8 %.** Es la suma de las tres primeras filas menos los 17.164 que `create_round_score` ya contaba arriba.
-- **Lo que pesa son los demás cambios.** Cada vez que alguien edita un atleta, mueve un combate o crea un club con gente mirando, se lee todo de nuevo. Con 100 en el día son hasta 8,5 % más, y se pasa el 50 % con unos 97.
-- Si nadie tiene abierta la pantalla, el objeto se duerme a los 10 segundos y olvida lo que tenía. Pedir la foto cada tanto lee entonces todo cada vez: 1.000 fotos así son de 46 % a 85 % del cupo. La aplicación tiene que usar el stream y dejar la foto como respaldo.
+- **Lo que pesa son los demás cambios.** Cada vez que alguien edita un atleta, mueve un combate o crea un club con gente mirando, se lee todo de nuevo. Con 100 en el día son hasta 8,1 % más, y se pasa el 50 % con unos 100. Calcular los podios o el ranking también escribe, pero no obliga a leer nada: no se ve en la pantalla.
+- Si nadie tiene abierta la pantalla, el objeto se duerme a los 10 segundos y olvida lo que tenía. Pedir la foto cada tanto lee entonces todo cada vez: 1.000 fotos así son de 43 % a 81 % del cupo. La aplicación tiene que usar el stream y dejar la foto como respaldo.
 
 ## Cómo se bajó
 
