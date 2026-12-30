@@ -46,6 +46,7 @@ El torneo medido tiene 40 llaves de 2, 3, 5, 8 y 12 inscritos (240 personas), 30
 
 - Cada 1.000 pedidos de 335 filas suman 6,7 % al cupo. Desde el 39,3 % de hoy, el 50 % se pasa con unos 1.595 pedidos en un día: menos de tres por cada uno de los 600 teléfonos.
 - Cuántas veces la pide cada teléfono depende de la aplicación, y no se supuso ningún número. Si son más, hay que guardarla ya calculada, como los podios.
+- Sin `tournament_id` recorre las categorías de todos los torneos que se pueden ver, también con `grade_group_id`, que no tiene índice. La aplicación tiene que mandar el torneo.
 - Las demás del grupo pesan poco: un torneo lee 1 fila; una categoría, 7; sus inscritos, 23 con 5 personas; la estructura, 145, y unas 75 más por cada otro torneo guardado, porque sus tablas no tienen índice por torneo. Crear un torneo escribe 631 y cambiar su estructura, unas 190.
 
 ## Cómo se bajó

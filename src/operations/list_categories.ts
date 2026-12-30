@@ -9,6 +9,8 @@ import { integer, oneOf, optional, validate, yesOrNo } from "../validation";
 
 type ListedCategory = Omit<StoredCategory, "grade_group_name" | "is_festival"> & { id: number; grade_group_id: number | null; age_division_id: number };
 
+type ListedTournament = Pick<StoredTournament, "status" | "registration_deadline"> & { id: number };
+
 const IN_THE_LIST = "IN (SELECT value FROM json_each(?))";
 
 const FILTERS = {
@@ -21,7 +23,7 @@ const FILTERS = {
 
 function findTournaments(sql: SqlStorage, tournamentId: number | undefined) {
   const columns = "SELECT id, status, registration_deadline FROM tournaments";
-  const found = tournamentId === undefined ? sql.exec<StoredTournament & { id: number }>(columns) : sql.exec<StoredTournament & { id: number }>(`${columns} WHERE id = ?`, tournamentId);
+  const found = tournamentId === undefined ? sql.exec<ListedTournament>(columns) : sql.exec<ListedTournament>(`${columns} WHERE id = ?`, tournamentId);
   return found.toArray();
 }
 
