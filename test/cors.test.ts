@@ -4,7 +4,7 @@ import { expect, test } from "vitest";
 import { createApi } from "../src/api";
 
 const FRONTEND = "https://frontend.example";
-const OTHER = "https://ajena.example";
+const OTHER = `${FRONTEND}.ajena.example`;
 const ASKED_BEFORE = { "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type" };
 
 const ask = (origins: string, path: string, headers: Record<string, string>, method = "GET") =>
