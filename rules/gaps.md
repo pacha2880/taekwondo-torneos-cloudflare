@@ -63,3 +63,4 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-ay | Un correo salió y el servidor se corta antes de anotarlo | sale de nuevo | dejarlo: repetido es mejor que perdido |
 | gap-az | Se inscribe o se retira a alguien después del cierre | nadie recibe otro correo | dejarlo |
 | gap-ba | Un torneo termina sin que se hayan entregado los premios | se puede finalizar, y se siguen entregando | dejarlo |
+| gap-bc | Llega un cuerpo enorme, aunque sea sin token | se lee entero antes de mirar el token. Uno de 10 MB, `{"a":[[],[],…]}`, ocupa unos 200 MB, y el objeto tiene 128: si se pasa, Cloudflare lo reinicia y se corta la pantalla en vivo de todos | rechazar más de 1 MB con 413 `El pedido es demasiado grande`, antes de leerlo |
