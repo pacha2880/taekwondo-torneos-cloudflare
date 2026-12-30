@@ -3,17 +3,15 @@ import type { Operation } from "../api";
 import { createCategories } from "../category_structure";
 import { date } from "../dates";
 import { saveInitialStructure } from "../initial_structure";
-import { showTournament, type StoredTournament, TOURNAMENT_COLUMNS } from "../tournament";
-import { readBody, text, validate } from "../validation";
-
-const shortText = text({ minimum: 1, maximum: 150, trimmed: true });
+import { newNameOrLocation, showTournament, type StoredTournament, TOURNAMENT_COLUMNS } from "../tournament";
+import { readBody, validate } from "../validation";
 
 export const create_tournament: Operation = async (call) => {
   const { http, storage } = call;
   const { sql } = storage;
   const sent = await readBody(http);
   await requireRole(call, "ADMIN");
-  const { name, date: day, location } = validate(http, {}, { sent, fields: { name: shortText, date, location: shortText } });
+  const { name, date: day, location } = validate(http, {}, { sent, fields: { name: newNameOrLocation, date, location: newNameOrLocation } });
 
   const created = storage.transactionSync(() => {
     const tournament = sql
