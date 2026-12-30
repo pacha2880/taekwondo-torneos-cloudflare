@@ -16,10 +16,10 @@ afterEach(() => vi.useRealTimers());
 
 const tokenOfAna = async (idToken?: IdToken) => (await sentBy("family:ana", NOW, idToken))!;
 
-const answerTo = (authorization: string) =>
+const answerTo = (authorization: string, method = "GET", path = "") =>
   runInDurableObject(env.DATABASE.getByName("entrada"), async (_, { storage }) => {
     vi.useFakeTimers({ toFake: ["Date"], now: new Date(NOW) });
-    return (await createApi(storage, env).request("/api/v1/account", { headers: { Authorization: authorization } })).status;
+    return (await createApi(storage, env).request(`/api/v1/account${path}`, { method, headers: { Authorization: authorization, "Content-Type": "application/json" }, body: method === "PATCH" ? "{}" : undefined })).status;
   });
 
 test.each([
@@ -36,6 +36,10 @@ test.each([
 test.each(["!!", "=", "."])("una firma buena seguida de %s no vale", async (extra) => {
   expect(await answerTo(await tokenOfAna())).toBe(200);
   expect(await answerTo((await tokenOfAna()) + extra)).toBe(401);
+});
+
+test.each([["GET", "/athletes/0"]])("%s %s: un id 0 en la ruta es uno que no existe", async (method, path) => {
+  expect(await answerTo(await tokenOfAna(), method, path)).toBe(404);
 });
 
 test("con alguien mirando la pantalla en vivo, que entre o cambie una familia no hace leer los combates de nuevo", async () => {
