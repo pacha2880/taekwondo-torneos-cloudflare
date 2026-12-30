@@ -3,6 +3,8 @@ import { env } from "cloudflare:workers";
 import { afterEach, expect, test, vi } from "vitest";
 import { hall, pending } from "../cases/areas";
 import { athlete, registration, type Row, type Scene, scene, tournament } from "../cases/scene";
+import { sentBy } from "../judge/bindings";
+import { createApi } from "../src/api";
 import { ClosingEmails } from "../src/closing_emails";
 import { scheduleAfterChangingTournament } from "../src/closing_rounds";
 import { sendEmail } from "../src/email_service";
@@ -150,3 +152,31 @@ test("si se edita un torneo durante una vuelta y el objeto muere, los pendientes
     expect(await storage.getAlarm()).toBeLessThanOrEqual(Date.now() + MINUTE);
   });
 });
+
+const LATEST_ALARM = Date.parse("2189-01-01T00:00:00Z");
+
+test.each([
+  ["un milisegundo antes del límite", LATEST_ALARM - 1, LATEST_ALARM - 1],
+  ["justo en el límite", LATEST_ALARM, LATEST_ALARM],
+  ["un milisegundo después del límite", LATEST_ALARM + 1, LATEST_ALARM],
+  ["el año 2926, por un dedazo", Date.parse("2926-12-10T00:00:00Z"), LATEST_ALARM],
+  ["el último año posible", Date.parse("9999-12-30T23:59:59Z"), LATEST_ALARM],
+])("Cloudflare no pone alarmas después de 2189, y la fecha límite puede ser posterior: %s", (name, deadline, alarm) =>
+  inADatabase(name, familyOfOne({ tournaments: [tournament(1, "DRAFT", { date: "9999-12-31", registration_deadline: stored(deadline) })] }), async ({ storage, state }) => {
+    const credentials = (await sentBy("admin", new Date().toISOString()))!;
+    const opened = await createApi(storage, env).request("/api/v1/tournaments/1/open-registration", { method: "POST", headers: { Authorization: credentials } });
+    expect(opened.status).toBe(200);
+    expect(await storage.getAlarm()).toBe(alarm);
+    await storage.deleteAlarm();
+    new Database(state, env);
+    await state.blockConcurrencyWhile(async () => {});
+    expect(await storage.getAlarm()).toBe(alarm);
+  }));
+
+test("una vuelta con un torneo que cierra después de 2189 deja puesta la próxima sin fallar", () =>
+  inADatabase("vuelta con uno lejano", familyOfOne({ tournaments: [tournament(1, "REGISTRATION_OPEN", { date: "9999-12-31", registration_deadline: "2926-12-10 00:00:00.000000" })] }), async ({ storage, run }) => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    await run();
+    expect(logged).not.toHaveBeenCalled();
+    expect(await storage.getAlarm()).toBe(LATEST_ALARM);
+  }));
