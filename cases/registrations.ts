@@ -147,6 +147,7 @@ const listing: Case[] = [
     id: "registrations-15", scene: several, request: listRegistrations("?tournament_id=x&category_id="), status: 422,
     body: problems(...[["category_id", ""], ["tournament_id", "x"]].map(([field, input]) => ({ type: "int_parsing", loc: ["query", field], msg: "Tiene que ser un número entero", input }))),
   },
+  { id: "registrations-17", scene: open({}, [enrolled(1, LIGHT, { athlete_id: 5 })], { athletes: [athlete(5, 3)] }), request: listRegistrations(), status: 200, body: [{ id: 1, athlete: { id: 5, club_id: 3, club: { id: 3, name: "aguila" } } }] },
   { id: "registrations-16", scene: open(), request: listRegistrations(), status: 200, body: [] },
 ];
 
@@ -188,8 +189,8 @@ const changing: Case[] = [
   moves("changecategory-21", heavyInLight("WEIGH_IN", { weigh_in_status: "DISQUALIFIED", first_weight_kg: 43, second_weight_kg: 42 }), HEAVY),
   { id: "changecategory-22", scene: heavyInLight("REGISTRATION_OPEN", { registered_by_account_id: 1 }), request: changeCategory({ category_id: HEAVY }), status: 200, body: { category_id: HEAVY, registered_by_account_id: 1 }, after: { registrations: { 1: { category_id: HEAVY, registered_by_account_id: 1 } } } },
   {
-    id: "changecategory-23", scene: at("WEIGH_IN", SECRET_ATHLETE, [enrolled(1, LIGHT, WEIGHED), enrolled(2, LIGHT, { athlete_id: 2, ...WEIGHED })]), request: changeCategory({ category_id: HEAVY }), status: 200,
-    body: { id: 1, category_id: HEAVY }, after: { registrations: { 2: { athlete_id: 2, category_id: LIGHT, ...WEIGHED } } },
+    id: "changecategory-23", scene: at("WEIGH_IN", SECRET_ATHLETE, [enrolled(1, LIGHT, { athlete_id: 2, ...WEIGHED }), enrolled(2, LIGHT, WEIGHED)]), request: changeCategory({ category_id: HEAVY }, "admin", 2), status: 200,
+    body: { id: 2, athlete_id: 1, category_id: HEAVY }, after: { registrations: { 1: { athlete_id: 2, category_id: LIGHT, ...WEIGHED }, 2: { athlete_id: 1, ...PENDING_IN(HEAVY) } } },
   },
   { id: "changecategory-24", scene: heavyInLight(), request: changeCategory({}), status: 422, body: problems(missing("category_id", {})) },
   { id: "changecategory-25", scene: heavyInLight(), request: changeCategory({ category_id: 0 }, "admin", "abc"), status: 422, body: problems(badPathId("registration_id", "abc"), below("category_id", 1, 0)) },
@@ -202,9 +203,11 @@ const changing: Case[] = [
 const stays = (id: string, status: string): Case => ({ id, scene: heavyInLight(status, WEIGHED), request: withdraw(), status: 409, body: NOT_OPEN, after: unmoved(WEIGHED) });
 const leaves = (id: string, scene: Scene, who = "admin"): Case => ({ id, scene, request: withdraw(1, who), status: 204 });
 
+const twoInLightAndPoomsae = at("WEIGH_IN", {}, [enrolled(1, LIGHT, { athlete_id: 2, ...WEIGHED }), inNotRequired(2, POOMSAE), enrolled(3, LIGHT)]);
+
 const withdrawing: Case[] = [
   leaves("withdraw-01", heavyInLight()),
-  { id: "withdraw-02", scene: heavyInLight(), before: [withdraw()], request: withdraw(), status: 404, body: NO_REGISTRATION },
+  { id: "withdraw-02", scene: twoInLightAndPoomsae, before: [withdraw(3)], request: withdraw(3), status: 404, body: NO_REGISTRATION },
   leaves("withdraw-03", heavyInLight("WEIGH_IN", WEIGHED)),
   leaves("withdraw-04", heavyInLight("OVERDUE")),
   stays("withdraw-05", "DRAFT"),
@@ -212,8 +215,8 @@ const withdrawing: Case[] = [
   stays("withdraw-07", "FINISHED"),
   { id: "withdraw-08", scene: heavyInLight(), request: withdraw(99), status: 404, body: NO_REGISTRATION, after: unmoved() },
   {
-    ...leaves("withdraw-09", at("WEIGH_IN", {}, [enrolled(1, LIGHT), inNotRequired(2, POOMSAE), enrolled(3, LIGHT, { athlete_id: 2, ...WEIGHED })])),
-    after: { registrations: { 2: { athlete_id: 1, category_id: POOMSAE }, 3: { athlete_id: 2, category_id: LIGHT, ...WEIGHED } } },
+    ...leaves("withdraw-09", twoInLightAndPoomsae), request: withdraw(3),
+    after: { registrations: { 1: { athlete_id: 2, category_id: LIGHT, ...WEIGHED }, 2: { athlete_id: 1, category_id: POOMSAE } } },
   },
   ...["table", "weigher", null].map((who, index) => refused(`withdraw-${10 + index}`, heavyInLight(), withdraw(1, who), unmoved())),
   leaves("withdraw-13", heavyInLight(), "chief"),

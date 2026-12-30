@@ -108,6 +108,7 @@ Una lista por `id`. Los filtros `category_id` y `tournament_id` son opcionales y
 | registrations-14 | Un `ADMIN` | 200 |
 | registrations-15 | Los dos filtros mal | 422 con los dos, primero `category_id` |
 | registrations-16 | No hay ninguna | lista vacía |
+| registrations-17 | El `id` del atleta no es el de su club ni el de la inscripción | salen los tres, cada uno con el suyo |
 
 ## Cambiar de categoría: `update_registration_category`
 

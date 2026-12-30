@@ -28,8 +28,8 @@ const NOT_REQUIRED = { weigh_in_status: "NOT_REQUIRED", ...NO_WEIGHTS };
 type Stored = typeof PENDING | typeof FAILED | typeof CLEARED;
 
 const offered = running(["WEIGH_IN"], []).categories!.map((row) => (row.id === LIGHT ? { ...row, min_weight: 36.1, weight_label: "36.1–40 kg" } : row));
-const weighing = (stored: Stored, { status = "WEIGH_IN", category_id = LIMITED, others = [], more = {} }: { status?: string; category_id?: number; others?: Row[]; more?: Scene } = {}): Scene =>
-  running([status], [enrolled(1, category_id, stored), ...others], SECRET_ATHLETE, { ...STAFF, categories: [...offered, category(OPEN_BELOW, { min_weight: null })], ...more });
+const weighing = (stored: Stored, { status = "WEIGH_IN", category_id = LIMITED, registrations = [enrolled(1, category_id, stored)], more = {} }: { status?: string; category_id?: number; registrations?: Row[]; more?: Scene } = {}): Scene =>
+  running([status], registrations, SECRET_ATHLETE, { ...STAFF, categories: [...offered, category(OPEN_BELOW, { min_weight: null })], ...more });
 const shown = (stored: Stored) => ({ id: 1, athlete_id: 1, ...stored, weigh_in_status: stored.weigh_in_status.toLowerCase() });
 const saved = (stored: Stored, category_id = LIMITED) => ({ registrations: { 1: { athlete_id: 1, category_id, ...stored } } });
 const WHOLE = {
@@ -41,6 +41,10 @@ const WHOLE = {
   poomsae_absence: null, registered_by_account_id: null,
 };
 const becomes = (id: string, scene: Scene, request: Request, stored: Stored, category_id = LIMITED): Case => ({ id, scene, request, status: 200, body: { ...shown(stored), category_id }, after: saved(stored, category_id) });
+const besideAnother = (id: string, both: Stored, request: Request, stored: Stored): Case => ({
+  id, scene: weighing(both, { registrations: [enrolled(1, LIMITED, { athlete_id: 2, ...both }), enrolled(2, LIMITED, both)] }), request, status: 200,
+  body: { ...shown(stored), id: 2 }, after: { registrations: { 1: { athlete_id: 2, ...both }, 2: { athlete_id: 1, ...stored } } },
+});
 const conflict = (id: string, scene: Scene, request: Request, body: object, stored: Stored, category_id = LIMITED): Case => ({ id, scene, request, status: 409, body, after: saved(stored, category_id) });
 const cleared = (first_weight_kg: number) => ({ weigh_in_status: "CLEARED", first_weight_kg, second_weight_kg: null });
 const failed = (first_weight_kg: number) => ({ weigh_in_status: "FAILED_FIRST", first_weight_kg, second_weight_kg: null });
@@ -85,7 +89,7 @@ const recording: Case[] = [
   becomes("weigh-36", weighing(PENDING), weigh({ weight_kg: 39 }, "chief"), cleared(39)),
   { id: "weigh-37", scene: weighing(PENDING), request: weigh("{", null), status: 422, body: BROKEN_JSON },
   becomes("weigh-38", weighing(PENDING), weigh({ weight_kg: 45, weigh_in_status: "cleared" }), failed(45)),
-  { ...becomes("weigh-39", weighing(PENDING, { others: [enrolled(2, LIMITED, { athlete_id: 2 })] }), weighs(39), cleared(39)), after: { registrations: { 1: cleared(39), 2: { athlete_id: 2, ...PENDING } } } },
+  besideAnother("weigh-39", PENDING, weigh({ weight_kg: 39 }, "weigher", 2), cleared(39)),
   becomes("weigh-40", weighing(SECOND_ALLOWED), weighs(36.1), { ...CLEARED, second_weight_kg: 36.1 }),
   becomes("weigh-41", weighing(SECOND_ALLOWED), weighs(36), { ...DISQUALIFIED, second_weight_kg: 36 }),
   badBody("weigh-42", { weight_kg: "nan" }, notPositive("nan")),
@@ -105,7 +109,7 @@ const clearing: Case[] = [
   becomes("clearweigh-17", weighing(CLEARED), clearWeighIn(1, "chief"), PENDING),
   { id: "clearweigh-18", scene: weighing(CLEARED), request: clearWeighIn("abc"), status: 422, body: problems(badPathId("registration_id", "abc")) },
   becomes("clearweigh-19", weighing(NO_SHOW), clearWeighIn(), PENDING),
-  { ...becomes("clearweigh-20", weighing(CLEARED, { others: [enrolled(2, LIMITED, { athlete_id: 2, ...CLEARED })] }), clearWeighIn(), PENDING), after: { registrations: { 1: PENDING, 2: { athlete_id: 2, ...CLEARED } } } },
+  besideAnother("clearweigh-20", CLEARED, clearWeighIn(2), PENDING),
   { ...becomes("clearweigh-21", weighing(SECOND_ALLOWED), weighs(39), cleared(39)), before: [clearWeighIn()] },
 ];
 
@@ -124,7 +128,7 @@ const deciding = (prefix: string, decide: typeof disqualify, decision: string): 
     becomes(id(18), weighing(FAILED), decide(1, "chief"), decided),
     { id: id(19), scene: weighing(FAILED), request: decide("abc"), status: 422, body: problems(badPathId("registration_id", "abc")), after: saved(FAILED) },
     becomes(id(20), weighing(FAILED), decide(1, "weigher", "{"), decided),
-    { ...becomes(id(21), weighing(FAILED, { others: [enrolled(2, LIMITED, { athlete_id: 2, ...FAILED })] }), decide(), decided), after: { registrations: { 1: decided, 2: { athlete_id: 2, ...FAILED } } } },
+    besideAnother(id(21), FAILED, decide(2), decided),
   ];
 };
 
