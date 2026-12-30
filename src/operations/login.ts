@@ -12,7 +12,9 @@ const IPV6_GROUPS = 8;
 const IPV6_GROUPS_OF_ONE_CONNECTION = 4;
 const URL_ENCODED_CONTENT = /^application\/x-www-form-urlencoded\s*(;|$)/i;
 const MULTIPART_CONTENT = /^multipart\/form-data\s*(;|$)/i;
-const BOUNDARY = /;\s*boundary=/i;
+const BOUNDARY = /;\s*boundary=(?:"([^"]*)"|([^;\s]*))/i;
+const PART_HEADERS = /^(?:.+\r\n)+/;
+const QUOTED_TEXT_OR_UNQUOTED_VALUE = /"(?:\\.|[^"\\])*"|=([^\s";]+)/g;
 
 const readUrlEncodedKeepingFirstCharacter = (body: ArrayBuffer) => new URLSearchParams(`&${decodeKeepingFirstMark(body)}`);
 
@@ -36,14 +38,23 @@ async function countAttempt({ http, env }: Call) {
   if (!success) throw new Problem(429, "Demasiados intentos. Espera un minuto y vuelve a probar");
 }
 
+const quoteValues = (headers: string) => headers.replace(QUOTED_TEXT_OR_UNQUOTED_VALUE, (found, unquoted?: string) => (unquoted === undefined ? found : `="${unquoted}"`));
+
+function quoteFieldNames(body: ArrayBuffer, boundary: string) {
+  const delimiter = `--${boundary}\r\n`;
+  const parts = Buffer.from(body).toString("latin1").split(delimiter);
+  return Buffer.from(parts.map((part) => part.replace(PART_HEADERS, quoteValues)).join(delimiter), "latin1");
+}
+
 async function readForm(http: Context): Promise<FormData | URLSearchParams> {
   const contentType = http.req.header("Content-Type") ?? "";
   if (URL_ENCODED_CONTENT.test(contentType)) return readUrlEncodedKeepingFirstCharacter(await http.req.arrayBuffer());
   if (!MULTIPART_CONTENT.test(contentType)) return new URLSearchParams();
   const body = await http.req.arrayBuffer();
-  if (!body.byteLength && BOUNDARY.test(contentType)) return new URLSearchParams();
+  const [declared, quoted, unquoted] = BOUNDARY.exec(contentType) ?? [];
+  if (!body.byteLength && declared) return new URLSearchParams();
   try {
-    return await new Response(body, { headers: { "Content-Type": contentType } }).formData();
+    return await new Response(quoteFieldNames(body, quoted ?? unquoted ?? ""), { headers: { "Content-Type": contentType } }).formData();
   } catch (error) {
     if (error instanceof TypeError) throw new Problem(400, "No se pudo leer el formulario");
     throw error;
