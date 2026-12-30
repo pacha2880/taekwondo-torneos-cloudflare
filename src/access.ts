@@ -10,7 +10,7 @@ const ACCEPTED_CLOCK_DIFFERENCE_SECONDS = 30;
 
 const invalidToken = () => new Problem(401, "Token inválido");
 
-const isAdministrator = ({ roles }: Requester) => roles.includes("ADMIN");
+export const isAdministrator = (requester: Requester | null) => requester !== null && requester.roles.includes("ADMIN");
 
 function readSentToken({ http }: Call) {
   const bearer = /^bearer(?: +(.*))?$/i.exec(http.req.header("Authorization") ?? "");
@@ -66,4 +66,4 @@ export async function requireRole(call: Call, role: Role): Promise<Requester> {
   return requester;
 }
 
-export const canSeeTournament = (status: string, requester: Requester | null) => status !== "DRAFT" || (requester !== null && isAdministrator(requester));
+export const canSeeTournament = (status: string, requester: Requester | null) => status !== "DRAFT" || isAdministrator(requester);
