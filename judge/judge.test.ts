@@ -5,6 +5,7 @@ import { type Bindings, sentBy, withReadableToken } from "./bindings";
 import { DATABASE_NAME } from "../src/index";
 import { operations } from "../src/operations";
 import { firstDifference } from "./differences";
+import { withoutFreeTexts } from "./free_texts";
 import type { Game, Step } from "./games";
 import { checkStart } from "./start";
 import { ExpectedTables } from "./tables";
@@ -24,12 +25,6 @@ let played = 0;
 
 const inStorage = <Result>(work: (storage: DurableObjectStorage) => Result) => runInDurableObject(database, (_, state) => work(state.storage));
 
-function withoutJsonPosition(body: unknown) {
-  const problems = (body as { detail?: unknown }).detail;
-  if (!Array.isArray(problems) || problems[0]?.type !== "json_invalid") return body;
-  return { detail: [{ ...problems[0], loc: ["body"], ctx: null }] };
-}
-
 async function send({ method, path, who, body, now, content_type }: Step) {
   const headers = new Headers();
   const credentials = await sentBy(who, now);
@@ -45,7 +40,7 @@ async function judge(game: Game, step: Step, expected: ExpectedTables) {
   const response = await send(step);
   const text = await response.text();
   if (response.status !== step.response.status) throw new Error(`se esperaba ${step.response.status} ${JSON.stringify(step.response.body).slice(0, 300)} y llegó ${response.status} ${text.slice(0, 300)}`);
-  const difference = firstDifference(withoutJsonPosition(step.response.body), withoutJsonPosition(await withReadableToken(JSON.parse(text), step.now)));
+  const difference = firstDifference(withoutFreeTexts(step.response.body), withoutFreeTexts(await withReadableToken(JSON.parse(text), step.now)));
   if (difference) throw new Error(difference);
   if (response.status === 401 && response.headers.get("WWW-Authenticate") !== "Bearer") throw new Error("un 401 lleva la cabecera WWW-Authenticate: Bearer");
   expected.apply(step.changes ?? {});
