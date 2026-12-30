@@ -58,6 +58,15 @@ test.each([
   expect(await answerTo(loginWithBody(body, contentType))).toEqual({ status, body: { detail } });
 });
 
+test("un formulario que empieza con ? no trae username, sino otro campo", async () => {
+  const body = `?username=table&password=${encodeURIComponent(passwordOf("table"))}`;
+  expect(await answerTo(loginWithBody(body, "application/x-www-form-urlencoded"))).toEqual({ status: 422, body: { detail: [missing("username")] } });
+});
+
+test("un ? dentro de un valor del formulario es una letra más", async () => {
+  expect(await answerTo(loginWithBody("username=?table&password=?", "application/x-www-form-urlencoded"))).toMatchObject({ status: 401 });
+});
+
 test("una contraseña guardada se reconoce, y otra no", () => {
   const stored = storedPassword("contraseña 🥋");
   expect(stored).toMatch(/^scrypt\$32768\$8\$3\$/);
