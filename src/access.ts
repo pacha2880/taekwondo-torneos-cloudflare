@@ -48,9 +48,14 @@ export async function identifyIfTokenSent(call: Call): Promise<Requester | null>
   return token === null ? null : identify(token, call);
 }
 
-export async function requireRole(call: Call, role: Role): Promise<Requester> {
+export async function requireRequester(call: Call): Promise<Requester> {
   const requester = await identifyIfTokenSent(call);
   if (!requester) throw new Problem(401, "No autenticado: falta el token de acceso");
+  return requester;
+}
+
+export async function requireRole(call: Call, role: Role): Promise<Requester> {
+  const requester = await requireRequester(call);
   if (!requester.roles.includes(role) && !isAdministrator(requester)) throw new Problem(403, "No tienes permiso para esta acción");
   return requester;
 }
