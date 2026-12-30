@@ -161,7 +161,7 @@ test.each([
   ["un milisegundo después del límite", LATEST_ALARM + 1, LATEST_ALARM],
   ["el año 2926, por un dedazo", Date.parse("2926-12-10T00:00:00Z"), LATEST_ALARM],
   ["el último año posible", Date.parse("9999-12-30T23:59:59Z"), LATEST_ALARM],
-])("Cloudflare no pone alarmas después de 2189, y la fecha límite puede ser posterior: %s", (name, deadline, alarm) =>
+])("Cloudflare no pone alarmas muy lejanas, y la fecha límite puede ser posterior: %s", (name, deadline, alarm) =>
   inADatabase(name, familyOfOne({ tournaments: [tournament(1, "DRAFT", { date: "9999-12-31", registration_deadline: stored(deadline) })] }), async ({ storage, state }) => {
     const credentials = (await sentBy("admin", new Date().toISOString()))!;
     const opened = await createApi(storage, env).request("/api/v1/tournaments/1/open-registration", { method: "POST", headers: { Authorization: credentials } });
@@ -173,7 +173,7 @@ test.each([
     expect(await storage.getAlarm()).toBe(alarm);
   }));
 
-test("una vuelta con un torneo que cierra después de 2189 deja puesta la próxima sin fallar", () =>
+test("una vuelta con un torneo que cierra después del límite deja puesta la próxima sin fallar", () =>
   inADatabase("vuelta con uno lejano", familyOfOne({ tournaments: [tournament(1, "REGISTRATION_OPEN", { date: "9999-12-31", registration_deadline: "2926-12-10 00:00:00.000000" })] }), async ({ storage, run }) => {
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     await run();
