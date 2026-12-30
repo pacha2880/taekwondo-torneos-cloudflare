@@ -138,11 +138,12 @@ export const list =
   (input: unknown) => {
     if (!Array.isArray(input)) return new Refusal("list_type", "Tiene que ser una lista");
     const sizes = { field_type: "List", actual_length: input.length };
-    if (input.length < minimum) return new Refusal("too_short", `Tiene que tener al menos ${minimum === 1 ? "un elemento" : `${minimum} elementos`}`, { ...sizes, min_length: minimum });
     if (input.length > maximum) return new Refusal("too_long", `Puede tener hasta ${maximum} elementos`, { ...sizes, max_length: maximum });
     const items = input.map((sent) => item(sent));
     const refused = items.flatMap((value, position) => refusedAt(position, value, input[position]));
-    return refused.length ? new InnerRefusals(refused) : (items as Item[]);
+    if (refused.length) return new InnerRefusals(refused);
+    if (input.length < minimum) return new Refusal("too_short", `Tiene que tener al menos ${minimum === 1 ? "un elemento" : `${minimum} elementos`}`, { ...sizes, min_length: minimum });
+    return items as Item[];
   };
 
 export const withoutRepeating =
