@@ -87,8 +87,12 @@ test.each([
   expect(performance.now() - start).toBeLessThan(1000);
 });
 
-test.each(["\n", "\r"])("un multipart con miles de cabeceras separadas por %j se rechaza enseguida", async (lineBreak) => {
-  const body = `--Limite\n${`Content-Disposition: form-data; name=a${lineBreak}`.repeat(20_000)}\n\ntable\n--Limite--\n`;
+test.each([
+  ["\n", "\n\n"],
+  ["\r", "\n\n"],
+  ["\r", "\r\r"],
+])("un multipart con miles de cabeceras separadas por %j y terminadas en %j se rechaza enseguida", async (lineBreak, end) => {
+  const body = `--Limite\n${`Content-Disposition: form-data; name=a${lineBreak}`.repeat(20_000)}${end}table\n--Limite--\n`;
   const start = performance.now();
   expect(await statusOf(loginWithBody(body, "multipart/form-data; boundary=Limite"))).toBe(400);
   expect(performance.now() - start).toBeLessThan(1000);

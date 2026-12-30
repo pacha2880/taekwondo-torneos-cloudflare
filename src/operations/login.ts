@@ -14,7 +14,7 @@ const URL_ENCODED_CONTENT = /^application\/x-www-form-urlencoded\s*(;|$)/i;
 const MULTIPART_CONTENT = /^multipart\/form-data\s*(;|$)/i;
 const BOUNDARY = /;\s*boundary=(?:"([^"]*)"|([^;\s]*))/i;
 const UNQUOTED_FIELD_NAME = /^(content-disposition: *form-data; *name=)([^\s";]+)/im;
-const BLANK_LINE = /\n\r?\n/;
+const BLANK_LINE = /\r?\n\r?\n/;
 const LINE_BREAK = /\r\n?|\n/;
 const MOST_HEADERS_PER_FIELD = 8;
 
@@ -44,10 +44,9 @@ const unreadableForm = () => new Problem(400, "No se pudo leer el formulario");
 
 function quoteFieldName(part: string) {
   const headersEnd = part.search(BLANK_LINE);
-  if (headersEnd < 0) return part;
-  const headers = part.slice(0, headersEnd);
+  const headers = headersEnd < 0 ? part : part.slice(0, headersEnd);
   if (headers.split(LINE_BREAK).length - 1 > MOST_HEADERS_PER_FIELD) throw unreadableForm();
-  return headers.replace(UNQUOTED_FIELD_NAME, '$1"$2"') + part.slice(headersEnd);
+  return headers.replace(UNQUOTED_FIELD_NAME, '$1"$2"') + part.slice(headers.length);
 }
 
 function quoteFieldNames(body: ArrayBuffer, boundary: string) {
