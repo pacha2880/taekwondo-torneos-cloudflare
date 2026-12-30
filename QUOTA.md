@@ -120,6 +120,23 @@ Medido el 2026-12-30 con el código publicado, en `test/quota.test.ts`: el torne
 - **Lo que pesa son los demás cambios.** Cada vez que alguien edita un atleta, mueve un combate o crea un club con gente mirando, se lee todo de nuevo. Con 100 en el día son hasta 8,1 % más, y se pasa el 50 % con unos 100. Calcular los podios o el ranking también escribe, pero no obliga a leer nada: no se ve en la pantalla.
 - Si nadie tiene abierta la pantalla, el objeto se duerme a los 10 segundos y olvida lo que tenía. Pedir la foto cada tanto lee entonces todo cada vez: 1.000 fotos así son de 43 % a 81 % del cupo. La aplicación tiene que usar el stream y dejar la foto como respaldo.
 
+## Correcciones y exhibición
+
+Medido el 2026-12-30 al preparar el grupo 7, con el código de ensayo, que no se subió: el torneo de 300 inscritos entre diez guardados, con alguien mirando la pantalla en vivo. Salvo ver las llaves de exhibición, solo las usa un `ADMIN`.
+
+| Operación | Filas leídas por pedido |
+|---|---:|
+| `create_match_correction`, en una llave de 12 | 179 |
+| `list_match_corrections`, con una | 7 |
+| `list_exhibition_candidates` | 1.240 |
+| `create_exhibition_bracket`, con cinco | 3.921, con la foto leída de nuevo |
+| `list_exhibition_brackets` y `get_exhibition_bracket`, con una de cinco | 37 y 36 |
+| `delete_exhibition_bracket`, de cinco | 20.934 |
+
+- **Pesan poco:** 20 correcciones y 5 llaves armadas en un día son 0,5 % del cupo.
+- **Borrar una llave es caro:** por cada combate, SQLite recorre todos los guardados para comprobar que ninguno le apunte, porque `next_match_id` no tiene índice. Son 0,4 % del cupo cada vez, y crece con los torneos guardados. Se borra pocas veces: un índice cambiaría la base ya publicada.
+- **Ver las llaves de exhibición es público.** Mil pedidos con una sola llave son 0,7 % del cupo.
+
 ## Cómo se bajó
 
 Antes, `list_tournament_podiums` y `get_tournament_ranking` recorrían el torneo entero cada vez que alguien los miraba, y las filas leídas llegaban a 7.484.596: 149,7 % del cupo. Pacha aprobó guardarlos ya calculados (2026-12-29).

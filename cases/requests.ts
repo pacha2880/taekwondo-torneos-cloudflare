@@ -49,3 +49,10 @@ export const seeLive = (id: Id = 1, who: Who = null) => call("get_live_board", "
 export const watchLive = (id: Id = 1, who: Who = null) => call("stream_live_board", "GET", `/tournaments/${id}/live/stream`, who);
 export const seeAthleteMatches = (athleteId: Id = 1, who: Who = null, id: Id = 1) => call("list_athlete_matches", "GET", `/tournaments/${id}/athletes/${athleteId}/matches`, who);
 export const seeClubMatches = (clubId: Id = 1, who: Who = null, id: Id = 1) => call("list_club_matches", "GET", `/tournaments/${id}/clubs/${clubId}/matches`, who);
+export const correctMatch = (body: unknown, id: Id = 1, who: Who = "admin") => call("create_match_correction", "POST", `/matches/${id}/corrections`, who, body);
+export const seeCorrections = (id: Id = 1, who: Who = "admin") => call("list_match_corrections", "GET", `/matches/${id}/corrections`, who);
+export const seeCandidates = (id: Id = 1, who: Who = "admin") => call("list_exhibition_candidates", "GET", `/tournaments/${id}/exhibition-candidates`, who);
+export const createExhibition = (body: unknown, id: Id = 1, who: Who = "admin") => call("create_exhibition_bracket", "POST", `/tournaments/${id}/exhibition-brackets`, who, body);
+export const listExhibitions = (id: Id = 1, who: Who = null) => call("list_exhibition_brackets", "GET", `/tournaments/${id}/exhibition-brackets`, who);
+export const seeExhibition = (id: Id = 1, who: Who = null) => call("get_exhibition_bracket", "GET", `/exhibition-brackets/${id}`, who);
+export const deleteExhibition = (id: Id = 1, who: Who = "admin") => call("delete_exhibition_bracket", "DELETE", `/exhibition-brackets/${id}`, who);

@@ -8,6 +8,8 @@ import { calls } from "./calls.ts";
 import { categories } from "./categories.ts";
 import { categoryAreas } from "./category_areas.ts";
 import { clubs } from "./clubs.ts";
+import { corrections } from "./corrections.ts";
+import { exhibition } from "./exhibition.ts";
 import { formats } from "./formats.ts";
 import { live } from "./live.ts";
 import { matches } from "./match.ts";
@@ -21,4 +23,4 @@ import { tournaments } from "./tournaments.ts";
 import { validation } from "./validation.ts";
 import { weighIns } from "./weigh_in.ts";
 
-export const cases = [...access, ...validation, ...matches, ...starting, ...medals, ...team, ...tournaments, ...structure, ...categories, ...formats, ...clubs, ...athletes, ...athleteUpdates, ...registrations, ...weighIns, ...areas, ...categoryAreas, ...queues, ...calls, ...athleteMatches, ...live, ...alerts];
+export const cases = [...access, ...validation, ...matches, ...starting, ...medals, ...team, ...tournaments, ...structure, ...categories, ...formats, ...clubs, ...athletes, ...athleteUpdates, ...registrations, ...weighIns, ...areas, ...categoryAreas, ...queues, ...calls, ...athleteMatches, ...live, ...corrections, ...exhibition, ...alerts];

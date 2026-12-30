@@ -5,6 +5,7 @@ import { type Bindings, readBody, sentBy, withReadableToken } from "./bindings";
 import { DATABASE_NAME } from "../src/index";
 import { operations } from "../src/operations";
 import { firstDifference } from "./differences";
+import { checkExhibition, differenceIgnoringTheDraw, drawsAnExhibition, type DrawnBracket } from "./exhibition";
 import { withoutFreeTexts } from "./free_texts";
 import type { Game, Step } from "./games";
 import { type Message, WatchedStream } from "./live_messages";
@@ -50,16 +51,20 @@ async function judge(game: Game, step: Step, expected: ExpectedTables, stream: W
     stream.open(response);
     await stream.check(step.response.body as Message[]);
   }
-  const difference = opensStream ? null : firstDifference(withoutFreeTexts(step.response.body), withoutFreeTexts(await withReadableToken(readBody(response.status, text), step.now)));
+  const answer = opensStream ? null : await withReadableToken(readBody(response.status, text), step.now);
+  const drawnBracket = drawsAnExhibition(step) ? (answer as DrawnBracket) : null;
+  const compare = drawnBracket ? differenceIgnoringTheDraw : firstDifference;
+  const difference = opensStream ? null : compare(withoutFreeTexts(step.response.body), withoutFreeTexts(answer));
   if (difference) throw new Error(difference);
   if (response.status === 401 && response.headers.get("WWW-Authenticate") !== "Bearer") throw new Error("un 401 lleva la cabecera WWW-Authenticate: Bearer");
   expected.apply(step.changes ?? {});
   const drew = step.operation === "start_tournament" && step.response.status === 200;
   await inStorage((storage) => {
-    const wrongRow = expected.firstDifference(storage.sql, drew ? DRAWN_TABLES : []);
+    const wrongRow = expected.firstDifference(storage.sql, drew ? DRAWN_TABLES : [], drawnBracket?.id);
     if (wrongRow) throw new Error(wrongRow);
-    if (!drew) return;
-    checkStart(game, areaBefore, storage.sql, step.now);
+    if (!drew && !drawnBracket) return;
+    if (drew) checkStart(game, areaBefore, storage.sql, step.now);
+    if (drawnBracket) checkExhibition(storage.sql, step, drawnBracket);
     expected.overwrite(storage);
   });
 }
@@ -125,6 +130,27 @@ test.runIf(requested.includes("start_tournament"))("el sorteo cambia de una vez 
     draws.add(await inStorage((storage) => JSON.stringify(storage.sql.exec("SELECT athlete_red_id, athlete_blue_id FROM matches WHERE round_number = 1 ORDER BY id").toArray())));
   }
   expect(draws.size, "doce sorteos del mismo torneo salieron casi iguales").toBeGreaterThan(6);
+});
+
+test.runIf(requested.includes("create_exhibition_bracket"))("el sorteo de una exhibición cambia de una vez a otra", async () => {
+  for (const name of names.filter((candidate) => candidate.startsWith("exhibition-"))) {
+    const game = await (await judging.GAMES.fetch(`http://games/${name}`)).json<Game>();
+    const position = game.steps.findIndex((step) => drawsAnExhibition(step) && (step.response.body as DrawnBracket).matches.length > 1);
+    if (position < 0) continue;
+    const expected = new ExpectedTables(game);
+    for (const step of game.steps.slice(0, position)) for (const changes of [step.before, step.changes]) expected.apply(changes ?? {});
+    const create = game.steps[position]!;
+    expected.apply(create.before ?? {});
+    vi.setSystemTime(new Date(create.now));
+    const draws = new Set<string>();
+    for (let attempt = 0; attempt < 12; attempt++) {
+      await inStorage((storage) => expected.overwrite(storage));
+      const { matches } = await (await send(create)).json<DrawnBracket>();
+      draws.add(JSON.stringify(matches.map(({ athlete_red_id, athlete_blue_id }) => [athlete_red_id, athlete_blue_id])));
+    }
+    return expect(draws.size, "doce sorteos de la misma exhibición salieron casi iguales").toBeGreaterThan(2);
+  }
+  throw new Error("ninguna partida arma una exhibición de tres o más");
 });
 
 for (const name of chosen) test(`partida ${name}`, () => play(name));

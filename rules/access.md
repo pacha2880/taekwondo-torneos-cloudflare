@@ -73,6 +73,8 @@ Todo 401 lleva la cabecera `WWW-Authenticate: Bearer`.
 | `list_areas`, `get_area_queue`, `get_live_board`, `stream_live_board`, `list_athlete_matches`, `list_club_matches` | cualquiera; el token es opcional |
 | `set_match_inspection` | `INSPECTOR` o `ADMIN` |
 | `get_match` | cualquiera; el token se ignora aunque sea inválido |
+| `create_match_correction`, `list_match_corrections`, `list_exhibition_candidates`, `create_exhibition_bracket`, `delete_exhibition_bracket` | `ADMIN` |
+| `list_exhibition_brackets`, `get_exhibition_bracket` | cualquiera; el token es opcional |
 | `list_registrations`, `record_weigh_in`, `clear_weigh_in`, `allow_second_weigh_in`, `disqualify_for_weight` | `WEIGH_IN` o `ADMIN` |
 
 | Caso | Situación | Resultado |
