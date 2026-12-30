@@ -87,6 +87,12 @@ test.each(["application/json-seq", "application/json.v1", "application/problem+j
   },
 );
 
+test("un cuerpo que no es JSON y empieza con la marca de UTF-8 vuelve en input tal como llegó", async () => {
+  const { method, path } = loadRound(1, 1, 5, 3);
+  const headers = { Authorization: `Bearer ${await signed({})}`, "Content-Type": "text/plain" };
+  expect(await ask(path, { method, body: "\ufeffhola", headers })).toMatchObject({ status: 422, body: { detail: [{ type: "model_attributes_type", loc: ["body"], input: "\ufeffhola" }] } });
+});
+
 const sendBytes = (bytes: number[]) => {
   const { method, path } = loadRound(1, 1, 5, 3);
   return ask(path, { method, body: new Uint8Array(bytes), headers: { "Content-Type": "application/json" } });
