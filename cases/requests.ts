@@ -66,3 +66,6 @@ export const listAwards = (id: Id = 1, who: Who = "team:premios") => call("list_
 export const deliverAward = (id: Id = 1, who: Who = "team:premios") => call("mark_award_delivered", "PUT", `/registrations/${id}/award`, who);
 export const undeliverAward = (id: Id = 1, who: Who = "team:premios") => call("unmark_award_delivered", "DELETE", `/registrations/${id}/award`, who);
 export const seeScoresheet = (id: Id = 1, who: Who = "table") => call("get_scoresheet", "GET", `/categories/${id}/scoresheet`, who);
+export const finish = (id: Id = 1, who: Who = "admin") => call("finish_tournament", "POST", `/tournaments/${id}/finish`, who);
+export const seeOutbox = (id: Id = 1, who: Who = "admin") => call("list_outbox", "GET", `/tournaments/${id}/outbox`, who);
+export const retryOutbox = (id: Id = 1, who: Who = "admin") => call("retry_outbox", "POST", `/tournaments/${id}/outbox/retry`, who);

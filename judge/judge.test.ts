@@ -1,10 +1,12 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { afterAll, expect, test, vi } from "vitest";
+import { ControlledAlarm } from "./alarm";
 import { type Bindings, readBody, sentBy, withReadableToken } from "./bindings";
 import { DATABASE_NAME } from "../src/index";
 import { operations } from "../src/operations";
 import { firstDifference } from "./differences";
+import { EmailService } from "./email_service";
 import { checkExhibition, differenceIgnoringTheDraw, drawsAnExhibition, type DrawnBracket } from "./exhibition";
 import { withoutFreeTexts } from "./free_texts";
 import type { Game, Step } from "./games";
@@ -21,6 +23,7 @@ const firstOfEachKind = (count: number) => Object.values(Object.groupBy(names, k
 const [part, parts] = judging.GAMES_PART.split("/").map(Number) as [number, number];
 const chosen = (judging.GAMES_TO_PLAY === "all" ? names : firstOfEachKind(Number(judging.GAMES_TO_PLAY))).filter((_, position) => position % parts === part - 1);
 const database = env.DATABASE.getByName(DATABASE_NAME);
+const alarm = new ControlledAlarm(database);
 const DRAWN_TABLES = ["brackets", "matches", "categories"];
 const judged = new Map<string, number>();
 const gamesWith = new Map<string, number>();
@@ -34,6 +37,19 @@ async function send({ method, path, who, body, now, content_type }: Step) {
   if (credentials) headers.set("Authorization", credentials);
   if (body !== undefined) headers.set("Content-Type", content_type ?? "application/json");
   return exports.default.fetch(new Request(`http://judge${path}`, { method, headers, body }));
+}
+
+const OPERATION_WITH_THE_CLOSING_EMAILS = "retry_outbox";
+const isJudged = ({ operation, wake }: Step) => requested.includes(wake ? OPERATION_WITH_THE_CLOSING_EMAILS : operation);
+
+async function judgeWake({ wake, changes = {} }: Step, expected: ExpectedTables, emails: EmailService) {
+  await inStorage(({ sql }) => expected.skipIdsUsedOffRecord(sql, changes));
+  await alarm.ring();
+  const difference = firstDifference(wake!.sends, emails.takeSent(), "correos que salen");
+  if (difference) throw new Error(difference);
+  expected.apply(changes);
+  const wrongRow = await inStorage(({ sql }) => expected.firstDifference(sql));
+  if (wrongRow) throw new Error(wrongRow);
 }
 
 const isStreamOpening = ({ operation, response }: Step) => operation === "stream_live_board" && response.status === 200;
@@ -79,14 +95,26 @@ async function play(name: string) {
     expected.overwrite(storage);
   });
   const stream = new WatchedStream();
+  const emails = game.steps.some(({ wake }) => wake) ? await EmailService.start(database) : null;
+  try {
+    await playSteps(name, game, expected, stream, emails);
+  } finally {
+    emails?.stop();
+  }
+  played++;
+  for (const operation of toJudge) gamesWith.set(operation, (gamesWith.get(operation) ?? 0) + 1);
+}
+
+async function playSteps(name: string, game: Game, expected: ExpectedTables, stream: WatchedStream, emails: EmailService | null) {
   for (const [position, step] of game.steps.entries()) {
     vi.setSystemTime(new Date(step.now));
+    emails?.configure(step.settings, step.wake?.answers);
     if (isStreamOpening(step)) await stream.stop();
     if (step.before) {
       expected.apply(step.before);
       await inStorage((storage) => storage.transactionSync(() => expected.write(storage.sql, step.before!)));
     }
-    if (!requested.includes(step.operation)) {
+    if (!isJudged(step)) {
       if (step.changes) {
         expected.apply(step.changes);
         await inStorage((storage) => storage.transactionSync(() => expected.write(storage.sql, step.changes!)));
@@ -94,20 +122,20 @@ async function play(name: string) {
       if (step.events) await askSomethingAfterWritingDirectly();
     }
     try {
-      if (requested.includes(step.operation)) await judge(game, step, expected, stream);
+      if (isJudged(step)) await (step.wake ? judgeWake(step, expected, emails!) : judge(game, step, expected, stream));
       if (step.events) await stream.check(step.events);
     } catch (error) {
       const request = `${step.method} ${step.path} ${step.body ?? ""} (${step.who ?? "sin token"})`;
       throw new Error(`partida ${name}, paso ${position}, ${step.operation}\n  pedido: ${request}\n  ${(error as Error).message}`);
     }
-    if (requested.includes(step.operation)) judged.set(step.operation, (judged.get(step.operation) ?? 0) + 1);
+    if (isJudged(step)) judged.set(step.operation, (judged.get(step.operation) ?? 0) + 1);
   }
   await stream.stop();
-  played++;
-  for (const operation of toJudge) gamesWith.set(operation, (gamesWith.get(operation) ?? 0) + 1);
 }
 
 vi.useFakeTimers({ toFake: ["Date"] });
+
+await alarm.takeControl();
 
 test("lo que se juzga está escrito", () => {
   expect(requested.filter((operation) => !written.includes(operation)), "faltan en src/operations/index.ts").toEqual([]);
