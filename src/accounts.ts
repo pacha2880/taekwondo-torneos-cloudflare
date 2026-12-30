@@ -17,6 +17,8 @@ export const CI_TAKEN_FOR_FAMILIES = "Ya existe un atleta con ese CI. Pídele al
 
 export const showAccount = ({ is_active, ...account }: StoredAccount) => ({ ...account, is_active: is_active === 1 });
 
+const accountNotFound = () => new Problem(404, "Cuenta no encontrada");
+
 const readName = (name: unknown) => (typeof name === "string" && name !== "" ? [...name].slice(0, LONGEST_NAME).join("") : null);
 
 function requireVerifiedEmail(email: unknown, isVerified: unknown) {
@@ -54,4 +56,10 @@ export function findAthleteOfAccount(sql: SqlStorage, athleteId: number, account
   const athlete = findAthlete(sql, athleteId);
   if (athlete.account_id !== accountId) throw athleteNotFound();
   return athlete;
+}
+
+export function saveIfActive(sql: SqlStorage, accountId: number, isActive: boolean) {
+  const account = sql.exec<StoredAccount>(`UPDATE accounts SET is_active = ? WHERE id = ? RETURNING ${ACCOUNT_COLUMNS}`, Number(isActive), accountId).toArray()[0];
+  if (!account) throw accountNotFound();
+  return showAccount(account);
 }
