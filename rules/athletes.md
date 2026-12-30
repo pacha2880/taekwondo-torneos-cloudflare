@@ -77,6 +77,9 @@ Responde 201 con sus datos y tres listas: `similar_athlete_ids`, `moved_registra
 | newathlete-32 ★ | Un nombre con medio emoji, `"\ud800"` | 422 `string_type` |
 | newathlete-33 ★ | Un CI con medio emoji | 422 `string_type`, no `value_error` |
 | newathlete-34 | Un JSON roto, sin token | 422 `json_invalid` |
+| newathlete-37 | Un nombre de 120 emojis, con espacios alrededor | 201: cada emoji es un carácter |
+| newathlete-38 | Un nombre de 121 caracteres | 422 `string_too_long`, `Puede tener hasta 120 caracteres` |
+| newathlete-39 | Un nombre de solo espacios | 422 `string_too_short`, `No puede quedar vacío` |
 | newathlete-35 | Un CI con dígitos de otro alfabeto | 422 `value_error` |
 
 | Caso | Hay otro atleta | `similar_athlete_ids` |
@@ -121,6 +124,9 @@ Con `q` solo salen los que tienen ese texto en cualquier parte del nombre o del 
 | athletes-18 | Un usuario del equipo con rol `ADMIN` | 200 |
 | athletes-19 | El nombre de su club | no se busca ahí: lista vacía |
 | athletes-20 | `q=strauss` | encuentra `Strauß` |
+| athletes-22 | `q` llega dos veces | vale el último |
+| athletes-23 | El final del nombre y el comienzo del CI | lista vacía: se busca en cada uno por separado |
+| athletes-24 | `q=null`, y varios no tienen CI | lista vacía |
 
 ## Ver un atleta: `get_athlete`
 
@@ -160,5 +166,6 @@ Las categorías del torneo `tournament_id` en las que encaja el atleta, por `id`
 | fits-15 | Falta `tournament_id` | 422 `missing` |
 | fits-16 | La ruta y la consulta mal | 422 con los dos, primero la ruta |
 | fits-17 | La mesa | 403 `No tienes permiso para esta acción` |
+| fits-20 | El pesaje | 403, el mismo texto |
 | fits-18 | Sin token | 401 `No autenticado: falta el token de acceso` |
 | fits-19 | Los grupos de grado están guardados en otro orden que el de `position` | vale `position` |

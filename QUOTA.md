@@ -49,6 +49,23 @@ El torneo medido tiene 40 llaves de 2, 3, 5, 8 y 12 inscritos (240 personas), 30
 - Sin `tournament_id` recorre las categorías de todos los torneos que se pueden ver, también con `grade_group_id`, que no tiene índice. La aplicación tiene que mandar el torneo.
 - Las demás del grupo pesan poco: un torneo lee 1 fila; una categoría, 7; sus inscritos, 23 con 5 personas; la estructura, 145, y unas 75 más por cada otro torneo guardado, porque sus tablas no tienen índice por torneo. Crear un torneo escribe 571 y cambiar su estructura, unas 370, porque vuelve a guardar todas sus categorías.
 
+## Clubes y atletas
+
+Medido el 2026-12-30 al preparar el grupo 3, con el código de ensayo, que no se subió: 300 atletas, 20 clubes y diez torneos de 242 categorías. No están en la tabla porque, salvo ver los clubes, solo las usa un `ADMIN`.
+
+| Operación | Filas leídas por pedido |
+|---|---:|
+| `list_clubs` | 20: una por club |
+| `get_club`, `create_club`, `update_club`, `get_athlete` | 7 o menos |
+| `list_athletes`, con búsqueda o sin ella | 360 si se ordena en JavaScript; 660 si ordena SQL |
+| `list_eligible_categories` | 580 |
+| `create_athlete` | 316, casi todas para avisar de un parecido |
+| `update_athlete` | 350 si sigue encajando; unas 900 si pasa a otra categoría |
+
+- Registrar a los 300 de a uno lee unas 50.000 filas: 1 % del cupo.
+- La búsqueda recorre a todos los atletas. Si la pantalla busca con cada letra, 1.000 búsquedas son 7,2 % del cupo.
+- **Crece con los años:** los atletas no se borran, y no hay índice por fecha de nacimiento. Con 3.000 guardados, registrar a otros 300 leería unas 950.000 filas, el 19 %. Un índice lo arregla, pero cambia la base ya publicada (`MEMORY.md` dice cómo).
+
 ## Cómo se bajó
 
 Antes, `list_tournament_podiums` y `get_tournament_ranking` recorrían el torneo entero cada vez que alguien los miraba, y las filas leídas llegaban a 7.484.596: 149,7 % del cupo. Pacha aprobó guardarlos ya calculados (2026-12-29).

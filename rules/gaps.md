@@ -27,3 +27,8 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-n | Un torneo con una fecha que ya pasó, o una hora de inicio de otro día que el del torneo | se aceptan | dejarlo |
 | gap-o | Dos grupos o dos divisiones cuyo nombre solo cambia en una mayúscula o una tilde: `Novatos` y `novatos` | se aceptan los dos | rechazar el segundo |
 | gap-p | Dos atletas con el mismo nombre, en quién encaja | el orden no está definido; en la grabación va antes el de `id` menor | el de `id` menor |
+| gap-q | Un peso de 0 o negativo, o una fecha de nacimiento futura o de hace siglos | se aceptan; el atleta no encaja en casi ninguna categoría | rechazar un peso de 0 o menos y una fecha futura |
+| gap-r | A un descalificado por peso le cambian el peso y pasa a otra categoría | queda sin pesar: puede pesarse de nuevo | dejarlo: solo lo hace un administrador, y lo confirma |
+| gap-s | Un cambio afecta varias inscripciones: en qué orden salen | no está definido; en la grabación, por el `id` de la categoría que tenían | el de la grabación |
+| gap-t | Dos atletas con el mismo nombre, al ver los atletas | el orden no está definido; en la grabación va antes el de `id` menor | el de `id` menor |
+| gap-u | Dos atletas que parecen el mismo | se guardan los dos y la respuesta avisa; si los dos tienen CI, no avisa | dejarlo |

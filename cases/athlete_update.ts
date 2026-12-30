@@ -116,6 +116,7 @@ const refitting: Case[] = [
     body: moved([2, HEAVY], [1, IN_SECOND + HEAVY]), after: { registrations: { 1: passes(IN_SECOND + HEAVY), 2: passes(HEAVY) } },
   },
   { id: "refit-20", scene: running(["REGISTRATION_OPEN", "IN_PROGRESS"], [enrolled(1, LIGHT), enrolled(2, IN_SECOND + LIGHT)]), request: editAthlete(gained, CONFIRMED), status: 409, body: locked(2), after: { ...sameAthlete, registrations: { 1: stays(LIGHT, {}) } } },
+  { id: "refit-32", scene: running(["REGISTRATION_OPEN", "IN_PROGRESS"], [enrolled(1, LIGHT), enrolled(2, IN_SECOND + LIGHT)]), request: editAthlete(gained), status: 409, body: locked(2) },
   { id: "refit-21", scene: running(["FINISHED", "REGISTRATION_OPEN"], [enrolled(1, LIGHT, weighed), enrolled(2, IN_SECOND + LIGHT)]), request: editAthlete(gained, CONFIRMED), status: 200, body: moved([2, IN_SECOND + HEAVY]), after: { registrations: { 1: stays(LIGHT), 2: passes(IN_SECOND + HEAVY) } } },
   { id: "refit-22", scene: running(["IN_PROGRESS", "IN_PROGRESS"], [enrolled(1, IN_SECOND + LIGHT), enrolled(2, LIGHT)]), request: editAthlete(gained), status: 409, body: locked(1) },
   { id: "refit-23", scene: running(["REGISTRATION_OPEN"], [enrolled(1, LIGHT)], {}, { athletes: [athlete(1, 1), { ...athlete(2, 2), ci: "1234567" }] }), request: editAthlete({ ...gained, ci: "1234567" }, CONFIRMED), status: 409, body: CI_TAKEN, after: { ...sameAthlete, registrations: { 1: stays(LIGHT, {}) } } },

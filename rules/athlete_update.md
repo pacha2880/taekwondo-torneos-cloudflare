@@ -84,6 +84,7 @@ Con inscripciones. Los pesos van de «Hasta 40 kg» a «Más de 40 kg»:
 | refit-18 | Cambia de grado y pasa al otro grupo, confirmado | pasa al otro grupo |
 | refit-19 | Dos torneos abiertos, confirmado | pasa en los dos, cada uno a una categoría suya |
 | refit-20 | Un torneo abierto y otro en curso, confirmado | 409 por el que está en curso, y no cambia nada |
+| refit-32 | Lo mismo, sin confirmar | el mismo 409: no se pide confirmar |
 | refit-21 | Un torneo abierto y otro finalizado, confirmado | pasa solo en el abierto |
 | refit-22 | Dos torneos en curso | 409 con el de la categoría de `id` menor |
 | refit-23 | No encaja y el CI es de otro, confirmado | 409 por el CI, y no cambia nada |

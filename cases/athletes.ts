@@ -75,6 +75,9 @@ const creating: Case[] = [
   rejected("newathlete-33", { ci: HALF_EMOJI }, notText("ci", HALF_EMOJI)),
   { id: "newathlete-34", scene: existing(), request: createAthlete("{", null), status: 422, body: BROKEN_JSON },
   rejected("newathlete-35", { ci: "１２３４５" }, badCi("１２３４５")),
+  created("newathlete-37", { name: ` ${"🥋".repeat(120)} ` }, { name: "🥋".repeat(120) }),
+  rejected("newathlete-38", { name: "x".repeat(121) }, inBody("string_too_long", "name", "Puede tener hasta 120 caracteres", "x".repeat(121), { max_length: 120 })),
+  rejected("newathlete-39", { name: "   " }, empty("name", "   ")),
 ];
 
 const born = (id: number, name: string, changes: Row = {}): Row => ({ ...athlete(id, 1, name), birth_date: "2012-03-14", ...changes });
@@ -127,6 +130,9 @@ const listing: Case[] = [
   { id: "athletes-18", scene: people, request: listAthletes("?q=ana", "chief"), status: 200, body: ids(4, 3) },
   search("athletes-19", "?q=zorros"),
   search("athletes-20", "?q=strauss", 6),
+  search("athletes-22", "?q=zoe&q=luis", 2),
+  search("athletes-23", "?q=luis+7000002"),
+  search("athletes-24", "?q=null"),
 ];
 
 const seeing: Case[] = [
@@ -181,6 +187,7 @@ const fitting: Case[] = [
   { id: "fits-16", scene: offering(), request: seeWhereFits("?tournament_id=x", "admin", "abc"), status: 422, body: problems(...[["path", "athlete_id", "abc"], ["query", "tournament_id", "x"]].map(([place, field, input]) => ({ type: "int_parsing", loc: [place, field], msg: "Tiene que ser un número entero", input }))) },
   { id: "fits-17", scene: offering(), request: seeWhereFits("?tournament_id=1", "table"), status: 403, body: FORBIDDEN },
   { id: "fits-18", scene: offering(), request: seeWhereFits("?tournament_id=1", null), status: 401, body: MISSING_TOKEN },
+  hidden("fits-20", seeWhereFits("?tournament_id=1", "weigher"), { ...offering(), ...weigherOnly }),
   fits("fits-19", byGrade("KUP_6", [group(1, 1, "KUP_5"), group(2, 0, "KUP_10")]), 2),
 ];
 
