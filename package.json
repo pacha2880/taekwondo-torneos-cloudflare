@@ -13,7 +13,7 @@
     "cases": "node scripts/verify.mjs cases",
     "judge": "node scripts/verify.mjs judge",
     "contract": "node scripts/contract.mjs",
-    "check": "npm run docs && npm run types && npm test && npm run cases && npm run judge"
+    "check": "node scripts/check.mjs"
   },
   "dependencies": {
     "hono": "^5.0.6"
