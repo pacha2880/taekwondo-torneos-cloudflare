@@ -1,5 +1,7 @@
 import { Problem } from "./problems";
 
+const IS_WAITING_IN_SQL = "matches.status = 'PENDING' AND NOT EXISTS (SELECT 1 FROM round_scores WHERE match_id = matches.id)";
+
 type WaitingCategory = { id: number; area_id: number | null; pending_matches: number };
 
 function assignAreas(sql: SqlStorage, tournamentId: number) {
@@ -69,11 +71,25 @@ export function renumberQueue(sql: SqlStorage, areaId: number) {
   );
 }
 
+export function moveCategoriesToQueue(sql: SqlStorage, areaId: number, categoryIds: number[]) {
+  const moved = sql
+    .exec<{ id: number; area_id: number }>(
+      `SELECT matches.id, area_id
+      FROM brackets JOIN matches ON bracket_id = brackets.id
+      WHERE category_id IN (SELECT value FROM json_each(?)) AND area_id <> ? AND ${IS_WAITING_IN_SQL}
+      ORDER BY area_id, queue_position, matches.id`,
+      JSON.stringify(categoryIds),
+      areaId,
+    )
+    .toArray();
+  moveToEndOfQueue(sql, areaId, moved.map(({ id }) => id));
+  for (const leftId of new Set(moved.map(({ area_id }) => area_id))) renumberQueue(sql, leftId);
+}
+
 export function reorderQueue(sql: SqlStorage, areaId: number, matchIds: number[]) {
   const pending = sql
     .exec<{ id: number; queue_position: number }>(
-      `SELECT id, queue_position FROM matches
-      WHERE area_id = ? AND status = 'PENDING' AND NOT EXISTS (SELECT 1 FROM round_scores WHERE match_id = matches.id)`,
+      `SELECT id, queue_position FROM matches WHERE area_id = ? AND ${IS_WAITING_IN_SQL}`,
       areaId,
     )
     .toArray();
