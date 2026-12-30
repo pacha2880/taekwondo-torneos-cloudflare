@@ -27,6 +27,7 @@ Una lista por nombre, en el orden de `rules/data.md`. No hay dos nombres iguales
 | club-02 | No existe | 404 `Club no encontrado` |
 | club-03 | Con un token inválido | 200: no se mira |
 | club-04 | Un `id` que no es un número | 422 `int_parsing` |
+| club-05 | Un `id` 0, con clubes de `id` mayor | 404 `Club no encontrado` |
 
 ## Crear un club: `create_club`
 

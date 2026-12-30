@@ -18,6 +18,7 @@ const seeing: Case[] = [
   { id: "club-02", scene: scene(), request: seeClub(99), status: 404, body: NO_CLUB },
   { id: "club-03", scene: scene(), request: seeClub(1, "garbage"), status: 200, body: ZORROS },
   { id: "club-04", scene: scene(), request: seeClub("abc"), status: 422, body: problems({ type: "int_parsing", loc: ["path", "club_id"], msg: "Tiene que ser un número entero", input: "abc" }) },
+  { id: "club-05", scene: scene(), request: seeClub(0), status: 404, body: NO_CLUB },
 ];
 
 const created = (id: string, sent: string, name = sent): Case => ({ id, scene: scene(), request: createClub({ name: sent }), status: 201, body: { id: 4, name }, after: { clubs: { 4: { name } } } });
