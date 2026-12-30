@@ -35,3 +35,4 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-w | Se borra el pesaje de quien ya no entró dos veces | se puede, y empieza de cero; no queda registro de los pesos ni de quién lo borró | dejarlo |
 | gap-x | Un peso imposible en la balanza, como 400 kg | se acepta; en una categoría sin máximo queda habilitado | rechazar más de 300 kg |
 | gap-y | El peso de la balanza es muy distinto del declarado | no se avisa y el declarado no cambia | dejarlo |
+| gap-af | Una página web llama a la API desde otra dirección (CORS) | la API anterior autoriza las direcciones de su variable `CORS_ORIGINS`; esta no autoriza ninguna y el navegador bloquea todo, también el pedido `OPTIONS` previo | la misma variable, con las direcciones que diga Pacha |
