@@ -3,6 +3,7 @@ import { categoryName } from "./category_name";
 import { findEligibleCategories } from "./eligibility";
 import { Problem } from "./problems";
 import { INITIAL_WEIGH_IN_STATUS_IN_SQL } from "./registrations";
+import { currentStatus } from "./tournament";
 
 type Enrollment = {
   registration_id: number;
@@ -16,13 +17,14 @@ type Enrollment = {
   tournament_name: string;
   date: string;
   status: string;
+  registration_deadline: string | null;
 };
 
 const findEnrollmentsThatMustFit = (sql: SqlStorage, athleteId: number) =>
   sql
     .exec<Enrollment>(
       `SELECT registrations.id AS registration_id, category_id, discipline, gender, age_label, weight_label, grade_groups.name AS grade_group_name,
-        categories.tournament_id, tournaments.name AS tournament_name, date, status
+        categories.tournament_id, tournaments.name AS tournament_name, date, status, registration_deadline
       FROM registrations
       JOIN categories ON categories.id = category_id
       JOIN tournaments ON tournaments.id = categories.tournament_id
@@ -56,9 +58,9 @@ export function moveRegistration(sql: SqlStorage, registrationId: number, catego
   );
 }
 
-export function refitRegistrations(sql: SqlStorage, athlete: StoredAthlete, isConfirmed: boolean) {
+export function refitRegistrations(sql: SqlStorage, athlete: StoredAthlete, isConfirmed: boolean, statusesThatAdmitChanges: string[]) {
   const displaced = findDisplaced(sql, athlete);
-  const locked = displaced.find(({ status }) => status === "IN_PROGRESS");
+  const locked = displaced.find((enrollment) => !statusesThatAdmitChanges.includes(currentStatus(enrollment)));
   if (locked) throw new Problem(409, `No se puede hacer este cambio: el atleta dejaría de encajar en su categoría del torneo «${locked.tournament_name}»`);
   if (displaced.length && !isConfirmed) {
     const places = displaced.map((enrollment) => `${categoryName(enrollment)} (${enrollment.tournament_name})`).join(", ");
