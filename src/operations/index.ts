@@ -63,6 +63,7 @@ import { move_match_to_area } from "./move_match_to_area";
 import { open_registration } from "./open_registration";
 import { read_current_user } from "./read_current_user";
 import { read_my_account } from "./read_my_account";
+import { read_my_athlete } from "./read_my_athlete";
 import { record_score } from "./record_score";
 import { record_weigh_in } from "./record_weigh_in";
 import { reorder_area_queue } from "./reorder_area_queue";
@@ -147,6 +148,7 @@ export const operations: Record<string, Operation | undefined> = {
   open_registration,
   read_current_user,
   read_my_account,
+  read_my_athlete,
   record_score,
   record_weigh_in,
   reorder_area_queue,

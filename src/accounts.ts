@@ -1,5 +1,6 @@
 import { readIdentity, requireSentToken } from "./access";
 import type { Call } from "./api";
+import { athleteNotFound, findAthlete } from "./athletes";
 import { findGoogleKeyName, readFamilyToken } from "./family_token";
 import { Problem } from "./problems";
 import { storedNow } from "./stored_values";
@@ -45,4 +46,10 @@ export async function requireAccount(call: Call) {
   const account = call.liveBoards.saveWhatIsNotShown(() => saveFamily(call.storage.sql, family));
   if (account.is_active !== 1) throw invalidToken();
   return account;
+}
+
+export function findAthleteOfAccount(sql: SqlStorage, athleteId: number, accountId: number) {
+  const athlete = findAthlete(sql, athleteId);
+  if (athlete.account_id !== accountId) throw athleteNotFound();
+  return athlete;
 }

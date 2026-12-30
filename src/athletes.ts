@@ -49,9 +49,11 @@ export const ATHLETE_COLUMNS = ["id", "name", "ci", "birth_date", "gender", "gra
 
 export const byNameAndId = (one: StoredAthlete, other: StoredAthlete) => compareByLetterCode(one.name, other.name) || one.id - other.id;
 
+export const athleteNotFound = () => new Problem(404, "Atleta no encontrado");
+
 export function findAthlete(sql: SqlStorage, athleteId: number) {
   const athlete = sql.exec<StoredAthlete>(`SELECT ${ATHLETE_COLUMNS.join(", ")} FROM athletes WHERE id = ?`, athleteId).toArray()[0];
-  if (!athlete) throw new Problem(404, "Atleta no encontrado");
+  if (!athlete) throw athleteNotFound();
   return athlete;
 }
 
