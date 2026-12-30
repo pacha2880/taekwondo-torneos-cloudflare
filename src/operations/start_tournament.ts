@@ -35,6 +35,8 @@ function requireWeighIn(sql: SqlStorage, tournamentId: number) {
   if (!isWeighIn) throw new Problem(409, "El torneo solo se inicia desde el pesaje");
 }
 
+const compareByLetterCode = (one: string, other: string) => Buffer.compare(Buffer.from(one), Buffer.from(other));
+
 function findNotWeighedIn(sql: SqlStorage, tournamentId: number) {
   const byAthleteName = sql
     .exec<Unweighed>(
@@ -51,7 +53,7 @@ function findNotWeighedIn(sql: SqlStorage, tournamentId: number) {
     )
     .toArray()
     .map(({ registration_id, athlete_id, name, club, category_id, ...category }) => ({ registration_id, athlete_id, name, club, category_id, category_name: categoryName(category) }));
-  return byAthleteName.sort((one, other) => Number(one.category_name > other.category_name) - Number(one.category_name < other.category_name));
+  return byAthleteName.sort((one, other) => compareByLetterCode(one.category_name, other.category_name));
 }
 
 function closeWeighIn(sql: SqlStorage, tournamentId: number) {
