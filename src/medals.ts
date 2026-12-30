@@ -24,6 +24,7 @@ type BracketMatch = {
   winner_id: number | null;
   forfeited_athlete_id: number | null;
 };
+type Medalist = { id: number; name: string; club_id: number; club_name: string };
 type Medals = { gold: number | null; silver: number | null; bronze: number | null; without_fight: boolean };
 
 const NO_MEDALS: Medals = { gold: null, silver: null, bronze: null, without_fight: false };
@@ -68,6 +69,18 @@ function medalsOfPoomsae(category: AwardedCategory, entries: Entry[]): Medals {
   if (reaches(category.poomsae_min_silver)) return { ...NO_MEDALS, silver: first.athlete_id };
   if (reaches(category.poomsae_min_bronze)) return { ...NO_MEDALS, bronze: first.athlete_id };
   return NO_MEDALS;
+}
+
+export function findMedalists(sql: SqlStorage, athleteIds: number[]) {
+  const medalists = sql
+    .exec<Medalist>(
+      `SELECT athletes.id, athletes.name, club_id, clubs.name AS club_name
+      FROM athletes JOIN clubs ON clubs.id = club_id
+      WHERE athletes.id IN (SELECT value FROM json_each(?))`,
+      JSON.stringify(athleteIds),
+    )
+    .toArray();
+  return new Map(medalists.map((medalist) => [medalist.id, medalist]));
 }
 
 export function findMedals(sql: SqlStorage, tournamentId: number) {

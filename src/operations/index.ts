@@ -21,6 +21,7 @@ import { get_bracket } from "./get_bracket";
 import { get_category } from "./get_category";
 import { get_category_structure } from "./get_category_structure";
 import { get_club } from "./get_club";
+import { get_exhibition_bracket } from "./get_exhibition_bracket";
 import { get_live_board } from "./get_live_board";
 import { get_match } from "./get_match";
 import { get_tournament } from "./get_tournament";
@@ -35,6 +36,7 @@ import { list_club_matches } from "./list_club_matches";
 import { list_clubs } from "./list_clubs";
 import { list_eligible_athletes } from "./list_eligible_athletes";
 import { list_eligible_categories } from "./list_eligible_categories";
+import { list_exhibition_candidates } from "./list_exhibition_candidates";
 import { list_registrations } from "./list_registrations";
 import { list_team_users } from "./list_team_users";
 import { list_tournament_podiums } from "./list_tournament_podiums";
@@ -82,6 +84,7 @@ export const operations: Record<string, Operation | undefined> = {
   get_category,
   get_category_structure,
   get_club,
+  get_exhibition_bracket,
   get_live_board,
   get_match,
   get_tournament,
@@ -96,6 +99,7 @@ export const operations: Record<string, Operation | undefined> = {
   list_clubs,
   list_eligible_athletes,
   list_eligible_categories,
+  list_exhibition_candidates,
   list_registrations,
   list_team_users,
   list_tournament_podiums,
