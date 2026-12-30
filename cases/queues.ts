@@ -97,7 +97,7 @@ const reordering: Case[] = [
   notThePendingOnes("reorder-10", []),
   reordered("reorder-11", hall([queued(1, 1, 1, 1, points(1))]), [], [1]),
   notReordered("reorder-12", hall([], {}, "DRAFT"), { match_ids: [] }, 409, NOT_IN_PROGRESS),
-  notReordered("reorder-13", hall([], {}, "WEIGH_IN"), { match_ids: [] }, 409, NOT_IN_PROGRESS),
+  notReordered("reorder-13", hall([], {}, "REGISTRATION_OPEN"), { match_ids: [] }, 409, NOT_IN_PROGRESS),
   notReordered("reorder-14", hall(three, {}, "FINISHED"), { match_ids: [99] }, 409, NOT_IN_PROGRESS, [1, 2, 3]),
   notReordered("reorder-15", hall(three), { match_ids: [3, 2, 1] }, 404, NO_AREA, [1, 2, 3], 99),
   notReordered("reorder-16", hall(three), {}, 422, problems(missing("match_ids", {})), [1, 2, 3]),

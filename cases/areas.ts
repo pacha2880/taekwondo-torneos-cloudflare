@@ -1,4 +1,5 @@
 import { HALF_EMOJI } from "./athletes.ts";
+import { NEXT_WEEK } from "./athlete_update.ts";
 import { BROKEN_JSON, badPathId, empty, EXPIRED, FORBIDDEN, inBody, missing, MISSING_TOKEN, NO_AREA, NO_TOURNAMENT, notText, problems, tooLong } from "./errors.ts";
 import { createArea, deleteArea, editArea, listAreas } from "./requests.ts";
 import { athlete, bracket, type Case, category, detail, match, points, type Request, round, type Row, type Scene, scene, tournament } from "./scene.ts";
@@ -83,7 +84,7 @@ const creating: Case[] = [
   notCreated("newarea-19", { name: "Tatami C", color: RED }, 404, NO_TOURNAMENT, 99),
   notCreated("newarea-20", { name: "Tatami C", color: "rojo" }, 422, problems(badColor("rojo")), 99),
   saved("newarea-21", {}, {}, { status: "DRAFT" }),
-  saved("newarea-22", {}, {}, { status: "REGISTRATION_OPEN" }),
+  { ...saved("newarea-22", {}), scene: { ...twoTournaments(), tournaments: [tournament(1, "REGISTRATION_OPEN", { registration_deadline: NEXT_WEEK }), tournament(OTHER_TOURNAMENT, "IN_PROGRESS")] } },
   saved("newarea-23", {}, {}, { status: "FINISHED" }),
   saved("newarea-24", { id: 1, tournament_id: OTHER_TOURNAMENT }),
   refusedTo("newarea-25", twoTournaments(), createArea({ name: "Tatami C", color: RED }, "table"), { areas: { 2: SECOND } }),

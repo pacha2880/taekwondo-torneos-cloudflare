@@ -91,4 +91,5 @@ export const categoryAreas: Case[] = [
   { id: "assign-39", scene: offered, request: assignArea({ area_id: FOREIGN_AREA, gender: "female" }, "admin", OTHER_TOURNAMENT), status: 200, body: [{ id: FOREIGN_CATEGORY }], after: { categories: areasAre({ [FOREIGN_CATEGORY]: FOREIGN_AREA }) } },
   gives("assign-40", 1, { category_ids: [2] }, [2]),
   rejects("assign-41", { area_id: 2, category_ids: [99], gender: "male" }, IDS_AND_FILTERS),
+  moves("assign-42", hall([queued(1, 1, null, null), queued(2, 1, 1, 1)]), { area_id: 2, category_ids: [1] }, [1], { 1: OUT_OF_THE_QUEUES, ...queuesAre({ 2: [2] }) }),
 ];

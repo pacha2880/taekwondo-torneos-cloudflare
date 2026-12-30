@@ -40,3 +40,4 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-ab | Con el torneo en curso, se le quita el área a una categoría | sus combates siguen en la cola donde estaban | dejarlo |
 | gap-ac | La hora estimada de un combate ya pasó | sale igual: no se compara con la hora de ahora | dejarlo |
 | gap-ad | Un combate se mueve a otra área y luego se asigna a su categoría el área que ya tenía | no cambia nada: el combate no vuelve | dejarlo: se mueve a mano |
+| gap-ae | Se registra un retiro, se borra el área de ese combate y se deshace el retiro | el combate vuelve a estar pendiente pero sin área: no sale en ninguna cola, no se puede mover y asignar el área a su categoría no lo toma. Se puede pelear igual | que al deshacer vuelva al final de la cola del área de su categoría |

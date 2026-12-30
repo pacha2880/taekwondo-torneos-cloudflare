@@ -76,3 +76,4 @@ Con `area_id` `null` no se mueve ninguno. La fase y las marcas de inspección se
 | assign-39 | El filtro alcanza también a categorías de otro torneo | solo cambian las del torneo de la ruta |
 | assign-40 | De un área a otra, en una categoría que ya tenía área, sin combates | 200 con el área nueva |
 | assign-41 | Un id que no existe y un género | 422, el texto 3 |
+| assign-42 | Un pendiente que está sin área, junto a otro que está en la cola | solo pasa el segundo |
