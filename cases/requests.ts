@@ -56,3 +56,13 @@ export const createExhibition = (body: unknown, id: Id = 1, who: Who = "admin") 
 export const listExhibitions = (id: Id = 1, who: Who = null) => call("list_exhibition_brackets", "GET", `/tournaments/${id}/exhibition-brackets`, who);
 export const seeExhibition = (id: Id = 1, who: Who = null) => call("get_exhibition_bracket", "GET", `/exhibition-brackets/${id}`, who);
 export const deleteExhibition = (id: Id = 1, who: Who = "admin") => call("delete_exhibition_bracket", "DELETE", `/exhibition-brackets/${id}`, who);
+export const recordScore = (body: unknown, who: Who = "table", id: Id = 1) => call("record_score", "PUT", `/registrations/${id}/poomsae-score`, who, body);
+export const markAbsence = (body: unknown = { reason: "no_show" }, who: Who = "table", id: Id = 1) => call("mark_absence", "PUT", `/registrations/${id}/poomsae-absence`, who, body);
+export const clearAbsence = (id: Id = 1, who: Who = "table") => call("clear_absence", "DELETE", `/registrations/${id}/poomsae-absence`, who);
+export const correctScore = (body: unknown, who: Who = "admin", id: Id = 1) => call("create_poomsae_score_correction", "POST", `/registrations/${id}/poomsae-score/corrections`, who, body);
+export const seeScoreCorrections = (id: Id = 1, who: Who = "admin") => call("list_poomsae_score_corrections", "GET", `/registrations/${id}/poomsae-score/corrections`, who);
+export const seePoomsaeRanking = (id: Id = 1, who: Who = null) => call("get_poomsae_ranking", "GET", `/categories/${id}/poomsae-ranking`, who);
+export const listAwards = (id: Id = 1, who: Who = "team:premios") => call("list_awards", "GET", `/tournaments/${id}/awards`, who);
+export const deliverAward = (id: Id = 1, who: Who = "team:premios") => call("mark_award_delivered", "PUT", `/registrations/${id}/award`, who);
+export const undeliverAward = (id: Id = 1, who: Who = "team:premios") => call("unmark_award_delivered", "DELETE", `/registrations/${id}/award`, who);
+export const seeScoresheet = (id: Id = 1, who: Who = "table") => call("get_scoresheet", "GET", `/categories/${id}/scoresheet`, who);

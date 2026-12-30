@@ -53,3 +53,8 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-ap | Quien ya peleó una exhibición | sigue siendo candidato, y puede entrar en otra | dejarlo |
 | gap-aq | Se pelea una exhibición, se corrige a retiro sin rounds y se borra la llave | se puede, y se borra también la bitácora, donde quedaban esos rounds | dejarlo: solo lo hace un administrador |
 | gap-ar | Dos llaves de exhibición con el mismo nombre | se aceptan | dejarlo |
+| gap-as | El único competidor de una categoría de poomsae no llega a ningún mínimo | no lleva medalla, pero en la premiación sale con lugar 1 | que salga sin lugar, para que nadie le entregue un oro |
+| gap-at | Se entrega un premio, y después se corrige el resultado | sigue entregado, aunque su lugar sea otro, y nada avisa | dejarlo: la mesa lo ve en la lista |
+| gap-au | Se borra un puntaje de poomsae y la mesa carga otro | empieza un plazo nuevo para corregir | dejarlo: solo un administrador lo borra |
+| gap-av | Se corrige un puntaje de poomsae sin cambiarlo | se acepta, y queda en la bitácora | dejarlo |
+| gap-aw | El acta de una categoría de poomsae | no hay: responde 422 | dejarlo: la clasificación ya trae los datos |
