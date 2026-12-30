@@ -67,3 +67,15 @@ En `json_invalid`, `loc` es `["body", posición]` e `input` es `{}`. La posició
 | validation-28 | Id 0 en el cuerpo | 422 `greater_than_equal`, `Tiene que ser 1 o más` |
 | validation-29 | Puntos en los dos extremos: 2147483647 y -2147483648 | valen |
 | validation-30 | Puntos -2147483649 | 422 `greater_than_equal`, `Tiene que ser -2147483648 o más` |
+
+## Método que la ruta no acepta
+
+La ruta existe en el contrato, pero no con ese método: 405 `Esta ruta no acepta GET; acepta DELETE, POST`. La cabecera `Allow` trae la misma lista: todos los que acepta, por orden alfabético. No se mira el token.
+
+★ La API anterior responde lo mismo, pero en una ruta con dos métodos nombra uno solo. Pacha dejó decidirlo a la sesión y se nombran todos (2026-12-30).
+
+| Caso | Situación | Resultado |
+|---|---|---|
+| validation-54 ★ | `GET` a `/matches/1/forfeit`, que acepta `POST` y `DELETE` | 405, acepta `DELETE, POST` |
+| validation-55 | `DELETE` a `/tournaments/1/start`, que solo acepta `POST` | 405, acepta `POST` |
+| validation-56 | `PUT` a `/categories/1/bracket`, que solo acepta `GET` | 405, acepta `GET` |

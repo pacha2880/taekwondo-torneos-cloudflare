@@ -8,6 +8,8 @@ export type Operation = (call: Call) => Response | Promise<Response>;
 
 const honoPath = (contractPath: string) => contractPath.replace(/\{(\w+)\}/g, ":$1");
 
+const acceptedMethods = [...Map.groupBy(routes, ({ path }) => path)].map(([path, accepting]) => [path, accepting.map(({ method }) => method).sort()] as const);
+
 export function createApi(storage: DurableObjectStorage, env: Env) {
   const api = new Hono();
   for (const { operation, method, path } of routes) {
@@ -15,6 +17,10 @@ export function createApi(storage: DurableObjectStorage, env: Env) {
     api.on(method, honoPath(path), (http) =>
       implementation ? implementation({ http, storage, env }) : http.json({ detail: "Esta operación todavía no está disponible" }, 501),
     );
+  }
+  for (const [path, methods] of acceptedMethods) {
+    const accepted = methods.join(", ");
+    api.all(honoPath(path), (http) => http.json({ detail: `Esta ruta no acepta ${http.req.method}; acepta ${accepted}` }, 405, { Allow: accepted }));
   }
   api.onError((error, http) => {
     if (error instanceof Problem) return http.json({ detail: error.detail }, error.status, error.status === 401 ? { "WWW-Authenticate": "Bearer" } : {});
