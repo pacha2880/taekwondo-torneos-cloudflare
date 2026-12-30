@@ -2,7 +2,7 @@ import { PRIVATE } from "./athletes.ts";
 import { SECRET_ATHLETE } from "./calls.ts";
 import { badPathId, CHALLENGE, FORBIDDEN, MISSING_TOKEN, NO_TOURNAMENT, problems } from "./errors.ts";
 import { closeRegistration, editTournament, openRegistration, retryOutbox, seeOutbox, watchLive } from "./requests.ts";
-import { athlete, type Case, category, detail, NOW, NOW_SHOWN, NOW_STORED, registration, type Request, type Row, type Scene, scene, tournament, type Wake } from "./scene.ts";
+import { athlete, type Case, category, detail, NOW, NOW_SHOWN, NOW_STORED, registration, type Request, type Row, type Scene, scene, tableWithEveryRoleButAdmin, tournament, type Wake } from "./scene.ts";
 
 const NO_KEY = detail("No hay clave de Brevo configurada");
 const ORGANIZER = "organizador@torneo.example";
@@ -60,7 +60,7 @@ const listing: Case[] = [
   { id: "outbox-02", scene: outbox([]), request: seeOutbox(), status: 200, body: [] },
   { id: "outbox-03", scene: outbox([email(1, "SENT", { tournament_id: 2 }), email(2, "HELD")]), request: seeOutbox(), status: 200, body: [{ id: 2 }] },
   { id: "outbox-04", scene: outbox([]), request: seeOutbox(99), status: 404, body: NO_TOURNAMENT },
-  { id: "outbox-05", scene: outbox([email(1, "HELD")]), request: seeOutbox(1, "table"), status: 403, body: FORBIDDEN },
+  { id: "outbox-05", scene: outbox([email(1, "HELD")], tableWithEveryRoleButAdmin), request: seeOutbox(1, "table"), status: 403, body: FORBIDDEN },
   { id: "outbox-06", scene: outbox([email(1, "HELD")]), request: seeOutbox(1, null), status: 401, body: MISSING_TOKEN, headers: CHALLENGE },
   { id: "outbox-07", scene: outbox([email(1, "HELD")]), request: seeOutbox(1, "chief"), status: 200, body: [{ id: 1 }] },
   { id: "outbox-08", scene: scene({}, "DRAFT"), request: seeOutbox(), status: 200, body: [] },
@@ -81,7 +81,7 @@ const retrying: Case[] = [
   refuses("retry-04", retryOutbox(99), 404, NO_TOURNAMENT, { settings: NO_KEY_SET }),
   retries("retry-05", outbox([email(1, "HELD"), email(2, "HELD", { tournament_id: 2 })]), [{ id: 1, ...RETRIED }], { after: { outbox_emails: { 2: { status: "HELD" } } } }),
   retries("retry-06", outbox([]), [], { nextWake: null }),
-  refuses("retry-07", retryOutbox(1, "table"), 403, FORBIDDEN),
+  refuses("retry-07", retryOutbox(1, "table"), 403, FORBIDDEN, { scene: { ...TWO_TO_RETRY, ...tableWithEveryRoleButAdmin } }),
   refuses("retry-08", retryOutbox(1, null), 401, MISSING_TOKEN, { headers: CHALLENGE }),
   refuses("retry-09", retryOutbox("abc"), 422, problems(badPathId("tournament_id", "abc"))),
   retries("retry-10", TWO_TO_RETRY, [{ id: 1, ...RETRIED }, { id: 2, ...RETRIED }, { id: 3 }], { request: retryOutbox(1, "chief") }),
@@ -102,6 +102,11 @@ const scheduling: Case[] = [
   schedules("closing-04", draft(), editTournament({ registration_deadline: "2026-11-18T10:00:00-04:00" }), null),
   schedules("closing-05", draft({}, { tournaments: [cup(1, "DRAFT", { registration_deadline: "2026-11-16 15:00:00.000000" }), cup(2, "REGISTRATION_OPEN", { registration_deadline: LATER }), cup(3, "FINISHED", { closing_emails_queued_at: NOW_STORED })] }), openRegistration(), AT_THE_DEADLINE),
   schedules("closing-06", draft({}, { tournaments: [cup(1, "DRAFT", { registration_deadline: LATER }), cup(2, "REGISTRATION_OPEN", { registration_deadline: "2026-11-15 15:30:00.000000" })] }), openRegistration(), AT_THE_DEADLINE),
+  schedules("closing-54", draft({ registration_deadline: "2026-11-15 15:00:00.000500" }), openRegistration(), "2026-11-15T15:00:00.001Z"),
+  {
+    ...schedules("closing-55", outbox([email(1, "PENDING")], { tournaments: [cup(1, "FINISHED", { closing_emails_queued_at: NOW_STORED }), cup(2, "DRAFT")] }), editTournament({ registration_deadline: "2026-11-18T10:00:00-04:00" }, "admin", 2), A_MINUTE_LATER),
+    before: undefined, wakes: [{ at: NOW, sends: toAccounts(1), answers: { [addressOf(1)]: { status: 400 } }, nextWake: A_MINUTE_LATER }], after: { outbox_emails: { 1: { status: "PENDING", attempts: 1 } } },
+  },
 ];
 
 const opened = { before: [openRegistration()] };

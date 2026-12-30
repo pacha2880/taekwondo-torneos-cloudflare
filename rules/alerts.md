@@ -36,6 +36,18 @@ Primero se registra el error, como hasta ahora; después sale la alerta. La resp
 | alert-17 | Una operación falla con un `TypeError` | 500 | `Error 500 en la API: TypeError`, y el tipo también en la clave |
 | alert-18 | Falla una operación, está `ALERTS_URL` y falta `ALERTS_KEY` | 500 | ninguna |
 
+## Los correos de cierre
+
+Salen de la vuelta de `rules/outbox.md`, siempre con `nivel` `error` y `detalle` `closing_emails`. No llevan el correo, el nombre ni el texto de nadie. Cada una sale como mucho una vez por vuelta, aunque le pase a varios correos.
+
+| Caso | Situación | `titulo` | `clave` |
+|---|---|---|---|
+| closing-33, closing-34 | Brevo rechaza la clave | `Brevo rechazó la clave: un correo de cierre quedó retenido` | `clave rechazada@closing_emails` |
+| closing-30, closing-31, closing-38 | Un correo agota sus intentos | `Un correo de cierre agotó sus intentos: un administrador puede reintentarlo` | `intentos agotados@closing_emails` |
+| closing-26 | No se pudieron armar los de un torneo, o falla la vuelta | `Error en los correos de cierre: <tipo de error>` | `<tipo de error>@closing_emails` |
+
+Sin alertas configuradas, la vuelta hace lo mismo (closing-51).
+
 ## La alerta de prueba: `send_test_alert`
 
 Solo un `ADMIN`. Espera al servicio y dice si llegó. No lee ni guarda nada del torneo, y lo que venga en el cuerpo no se mira. Manda `nivel` `info` y `titulo` `Alerta de prueba`, sin nada más. Si el servicio falla, su 502 no manda otra alerta.
@@ -63,4 +75,4 @@ La avisa el CI al terminar de publicar, no la API: el Durable Object se duerme y
 
 - Que el servidor esté caído, que Cloudflare corte un pedido o que la base no abra: eso pasa fuera de la API. Le toca a un vigilante externo.
 - Que el servicio de alertas esté caído. El error queda en los registros de Cloudflare, que se guardan 7 días.
-- Los correos que no salen: es del grupo 9 de `GROUPS.md`.
+- Un correo de cierre que falla y se va a repetir solo: no pide hacer nada. Queda en el registro.

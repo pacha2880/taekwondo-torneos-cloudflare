@@ -1,6 +1,6 @@
 import { badPathId, CHALLENGE, FORBIDDEN, MISSING_TOKEN, NO_TOURNAMENT, problems } from "./errors.ts";
 import { finish, watchLive } from "./requests.ts";
-import { athlete, automatic, bracket, type Case, category, detail, fourFighters, match, points, registration, type Request, type Row, type Scene, scene, tournament, twoFighters, withdrawal, withTournament } from "./scene.ts";
+import { athlete, automatic, bracket, type Case, category, detail, fourFighters, match, points, registration, type Request, type Row, type Scene, scene, tableWithEveryRoleButAdmin, tournament, twoFighters, withdrawal, withTournament } from "./scene.ts";
 
 const NOT_IN_PROGRESS = detail("Solo se puede finalizar un torneo en curso");
 const FULL_NAME = "Única · Cadete · Masculino · Hasta 40 kg";
@@ -67,7 +67,7 @@ export const finishing: Case[] = [
       brackets: [bracket(2), bracket(2, { id: 2, category_id: 2, tournament_id: 2 }), exhibition(3, { tournament_id: 2 })], matches: [fightIn(1, points(1)), fightIn(2), fightIn(3)],
     }),
   ),
-  rejects("finish-20", finished, FORBIDDEN, finish(1, "table"), 403),
+  rejects("finish-20", { ...finished, ...tableWithEveryRoleButAdmin }, FORBIDDEN, finish(1, "table"), 403),
   { ...rejects("finish-21", finished, MISSING_TOKEN, finish(1, null), 401), headers: CHALLENGE },
   finishes("finish-22", finished, finish(1, "chief")),
   { id: "finish-23", scene: finished, request: finish("abc"), status: 422, body: problems(badPathId("tournament_id", "abc")) },

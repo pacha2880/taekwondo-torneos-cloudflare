@@ -155,6 +155,7 @@ async function check({ scene, before = [], request, status, body, headers = {}, 
     lastEtag = answer.headers.get("ETag") ?? lastEtag;
   }
   for (const wake of wakes) await wakeUp(wake, emails!, privateTexts);
+  if (wakes.length) vi.setSystemTime(new Date(NOW));
   emails?.configure(settings);
   const response = await whileStorageFails(storageFailure, () => send(request, lastEtag));
   const sent = `${request.method} ${request.path} ${request.body ?? ""} (${request.authorization ?? request.who ?? "sin token"})`;

@@ -93,6 +93,8 @@ export function scene(changes: Scene = {}, status = "IN_PROGRESS"): Scene {
   };
 }
 
+export const tableWithEveryRoleButAdmin: Scene = { team_user_roles: ["CONTROL_TABLE", "INSPECTOR", "WEIGH_IN", "AWARDS"].map((role) => ({ user_id: 1, role })) };
+
 export const withTournament = (values: Row, base: Scene): Scene => ({ ...base, tournaments: [{ ...base.tournaments![0]!, ...values }] });
 
 export const twoFighters = (final: Row = {}, more: Scene = {}): Scene =>
