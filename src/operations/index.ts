@@ -7,11 +7,14 @@ import { close_registration } from "./close_registration";
 import { create_area } from "./create_area";
 import { create_athlete } from "./create_athlete";
 import { create_club } from "./create_club";
+import { create_exhibition_bracket } from "./create_exhibition_bracket";
 import { create_registration } from "./create_registration";
+import { create_match_correction } from "./create_match_correction";
 import { create_round_score } from "./create_round_score";
 import { create_team_user } from "./create_team_user";
 import { create_tournament } from "./create_tournament";
 import { delete_area } from "./delete_area";
+import { delete_exhibition_bracket } from "./delete_exhibition_bracket";
 import { delete_registration } from "./delete_registration";
 import { disqualify_for_weight } from "./disqualify_for_weight";
 import { forfeit_match } from "./forfeit_match";
@@ -37,6 +40,7 @@ import { list_clubs } from "./list_clubs";
 import { list_eligible_athletes } from "./list_eligible_athletes";
 import { list_eligible_categories } from "./list_eligible_categories";
 import { list_exhibition_brackets } from "./list_exhibition_brackets";
+import { list_match_corrections } from "./list_match_corrections";
 import { list_exhibition_candidates } from "./list_exhibition_candidates";
 import { list_registrations } from "./list_registrations";
 import { list_team_users } from "./list_team_users";
@@ -71,11 +75,14 @@ export const operations: Record<string, Operation | undefined> = {
   create_area,
   create_athlete,
   create_club,
+  create_exhibition_bracket,
   create_registration,
+  create_match_correction,
   create_round_score,
   create_team_user,
   create_tournament,
   delete_area,
+  delete_exhibition_bracket,
   delete_registration,
   disqualify_for_weight,
   forfeit_match,
@@ -101,6 +108,7 @@ export const operations: Record<string, Operation | undefined> = {
   list_eligible_athletes,
   list_eligible_categories,
   list_exhibition_brackets,
+  list_match_corrections,
   list_exhibition_candidates,
   list_registrations,
   list_team_users,

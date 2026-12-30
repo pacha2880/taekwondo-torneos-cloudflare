@@ -1,12 +1,10 @@
 import { requireRole } from "../access";
 import type { Operation } from "../api";
-import { findMatch, finishByForfeit } from "../match_progress";
+import { findMatch, finishByForfeit, winMethod } from "../match_progress";
 import { showMatches } from "../match_view";
 import { Problem } from "../problems";
 import { storedOption } from "../stored_values";
-import { integer, oneOf, optional, readBody, Refusal, validate } from "../validation";
-
-const winMethod = oneOf(["points", "withdrawal", "disqualification"]);
+import { integer, optional, readBody, Refusal, validate } from "../validation";
 
 const forfeitMethod = (input: unknown) => {
   const method = winMethod(input);

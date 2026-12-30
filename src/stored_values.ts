@@ -12,4 +12,4 @@ export const storedTime = (milliseconds: number, microseconds: number) => new Da
 
 export const storedNow = () => storedTime(Date.now(), 0);
 
-export const storedMinutesAfter = (stored: string, minutes: number) => storedTime(Date.parse(`${stored.slice(0, -3)}Z`) + minutes * 60_000, Number(stored.slice(-3)));
+export const storedMinutesAfter = (stored: string, minutes: number) => storedTime(Date.parse(`${stored.slice(0, -3).replace(" ", "T")}Z`) + minutes * 60_000, Number(stored.slice(-3)));

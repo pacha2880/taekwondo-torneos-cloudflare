@@ -26,6 +26,26 @@ export function findCandidates(sql: SqlStorage, tournamentId: number) {
   }));
 }
 
+export function requireTournamentThatExhibits(status: string) {
+  if (status !== "IN_PROGRESS") throw new Problem(409, "Las llaves de exhibición solo se arman y se borran con el torneo en curso");
+}
+
+export function requireCandidates(sql: SqlStorage, tournamentId: number, athleteIds: number[]) {
+  const candidateIds = new Set(findCandidates(sql, tournamentId).map(({ id }) => id));
+  const others = athleteIds.filter((id) => !candidateIds.has(id));
+  if (!others.length) return;
+  const athletes = findMedalists(sql, others);
+  throw new Problem(422, `No son campeones sin pelea de este torneo: ${others.map((id) => athletes.get(id)?.name ?? id).join(", ")}`);
+}
+
+export function nextExhibitionName(sql: SqlStorage, tournamentId: number) {
+  const brackets = sql.exec<{ name: string }>("SELECT name FROM brackets WHERE category_id IS NULL AND tournament_id = ?", tournamentId).toArray();
+  const taken = new Set(brackets.map(({ name }) => name));
+  let number = taken.size + 1;
+  while (taken.has(`Exhibición ${number}`)) number++;
+  return `Exhibición ${number}`;
+}
+
 export function findExhibition(sql: SqlStorage, bracketId: number, requester: Requester | null) {
   const found = sql
     .exec<StoredBracket & { status: string }>(
