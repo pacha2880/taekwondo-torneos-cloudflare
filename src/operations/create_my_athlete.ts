@@ -1,4 +1,4 @@
-import { CI_OF_ANOTHER_ATHLETE, requireAccount } from "../accounts";
+import { CI_TAKEN_FOR_FAMILIES, requireAccount } from "../accounts";
 import type { Operation } from "../api";
 import { NEW_ATHLETE_FIELDS, requireFreeCi, saveNewAthlete } from "../athletes";
 import { findClub } from "../clubs";
@@ -22,7 +22,7 @@ export const create_my_athlete: Operation = async (call) => {
   const created = liveBoards.saveWhatIsNotShown(() => {
     findClub(sql, athlete.club_id);
     requireRoomForAnother(sql, id);
-    requireFreeCi(sql, athlete.ci, null, CI_OF_ANOTHER_ATHLETE);
+    requireFreeCi(sql, athlete.ci, null, CI_TAKEN_FOR_FAMILIES);
     return saveNewAthlete(sql, athlete, id);
   });
   return http.json(created, 201);
