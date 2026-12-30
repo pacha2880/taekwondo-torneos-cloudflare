@@ -34,13 +34,18 @@ async function readIdentity(token: string, secretKey: string) {
   return { username: sub, isFromTeam: team === true };
 }
 
+export const findActiveTeamUser = (sql: SqlStorage, username: string) =>
+  sql.exec<{ id: number; password_hash: string }>("SELECT id, password_hash FROM team_users WHERE username = ? AND is_active = 1", username).toArray()[0];
+
+export const readTeamRoles = (sql: SqlStorage, userId: number) =>
+  sql.exec<{ role: Role }>("SELECT role FROM team_user_roles WHERE user_id = ?", userId).toArray().map(({ role }) => role);
+
 async function identify(token: string, { storage: { sql }, env }: Call): Promise<Requester> {
   const { username, isFromTeam } = await readIdentity(token, env.SECRET_KEY);
   if (!isFromTeam && username === env.ADMIN_USERNAME) return { username, roles: ["ADMIN"] };
-  const user = sql.exec<{ id: number }>("SELECT id FROM team_users WHERE username = ? AND is_active = 1", username).toArray()[0];
+  const user = findActiveTeamUser(sql, username);
   if (!user) throw invalidToken();
-  const roles = sql.exec<{ role: Role }>("SELECT role FROM team_user_roles WHERE user_id = ?", user.id).toArray();
-  return { username, roles: roles.map(({ role }) => role) };
+  return { username, roles: readTeamRoles(sql, user.id) };
 }
 
 export async function identifyIfTokenSent(call: Call): Promise<Requester | null> {

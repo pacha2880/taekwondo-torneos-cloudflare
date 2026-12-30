@@ -8,5 +8,6 @@
   "durable_objects": { "bindings": [{ "name": "DATABASE", "class_name": "Database" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Database"] }],
   "vars": { "ADMIN_USERNAME": "admin" },
-  "secrets": { "required": ["SECRET_KEY"] }
+  "secrets": { "required": ["SECRET_KEY", "ADMIN_PASSWORD"] },
+  "ratelimits": [{ "name": "LOGIN_LIMIT", "namespace_id": "1101", "simple": { "limit": 30, "period": 60 } }]
 }
