@@ -28,6 +28,8 @@ export const ROUNDS_TO_WIN_IN_SQL = "coalesce(rounds_to_win, 2)";
 
 const sideInNextMatch = (slot: number) => (slot % 2 === 0 ? "athlete_red_id" : "athlete_blue_id");
 
+export const matchNotFound = () => new Problem(404, "Combate no encontrado");
+
 export function findMatch(sql: SqlStorage, matchId: number) {
   const match = sql
     .exec<FoughtMatch>(
@@ -43,7 +45,7 @@ export function findMatch(sql: SqlStorage, matchId: number) {
       matchId,
     )
     .toArray()[0];
-  if (!match) throw new Problem(404, "Combate no encontrado");
+  if (!match) throw matchNotFound();
   return match;
 }
 
