@@ -104,6 +104,7 @@ const refitting: Case[] = [
   { id: "refit-16", scene: running(["REGISTRATION_OPEN"], [enrolled(1, FESTIVAL, { weigh_in_status: "NOT_REQUIRED" })], { birth_date: "2017-01-01" }), request: editAthlete({ birth_date: "2016-12-31" }, CONFIRMED), status: 200, body: moved([1, LIGHT]), after: { registrations: { 1: passes(LIGHT) } } },
   { id: "refit-17", scene: running(["REGISTRATION_OPEN"], [enrolled(1, LIGHT)]), request: editAthlete({ birth_date: "2027-01-01" }, CONFIRMED), status: 200, body: { birth_date: "2027-01-01", moved_registrations: [], withdrawn_category_ids: [LIGHT] } },
   { id: "refit-31", scene: running(["REGISTRATION_OPEN"], [enrolled(1, LIGHT)]), before: [editAthlete({ birth_date: "2027-01-01" }, CONFIRMED)], request: listCategories("?has_registrants=true", "admin"), status: 200, body: [] },
+  { id: "refit-33", scene: running(["REGISTRATION_OPEN"], [enrolled(1, LIGHT), enrolled(2, HEAVY)]), request: editAthlete({ weight_kg: 41 }, CONFIRMED), status: 200, body: { moved_registrations: [], withdrawn_category_ids: [LIGHT] }, after: { registrations: { 2: passes(HEAVY) } } },
   {
     id: "refit-18",
     scene: running(["REGISTRATION_OPEN"], [enrolled(1, 1)], {}, {

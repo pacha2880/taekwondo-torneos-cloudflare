@@ -97,3 +97,4 @@ Con inscripciones. Los pesos van de «Hasta 40 kg» a «Más de 40 kg»:
 | refit-29 | `confirm_withdrawal=no` | como si faltara |
 | refit-30 | Cambia solo la fecha de nacimiento dentro del mismo año | 200 sin confirmar |
 | refit-31 | Después de retirarlo de la única que tenía, se piden las categorías con inscritos | lista vacía |
+| refit-33 | Inscripciones abiertas, inscrito en las dos de combate, pasa de 40 a 41 kg, confirmado | queda la que ya encaja; la otra se borra y sale en `withdrawn_category_ids` |
