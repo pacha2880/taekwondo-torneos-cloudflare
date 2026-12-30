@@ -3,7 +3,7 @@ import type { Operation } from "../api";
 import { date, momentWithZone } from "../dates";
 import { Problem } from "../problems";
 import { currentStatus, findTournament, isPast, newNameOrLocation, showTournament, type StoredTournament } from "../tournament";
-import { integer, optionalOrNull, readBody, validate } from "../validation";
+import { integer, optionalOrNull, readBody, requireFilled, validate } from "../validation";
 
 const points = optionalOrNull(integer(0, 1000));
 
@@ -32,11 +32,6 @@ const dayOf = (moment: string) => moment.slice(0, "AAAA-MM-DD".length);
 
 const hasRegistrants = (sql: SqlStorage, tournamentId: number) =>
   sql.exec("SELECT 1 FROM categories JOIN registrations ON category_id = categories.id WHERE tournament_id = ? LIMIT 1", tournamentId).toArray().length > 0;
-
-function requireFilled(changes: Changes) {
-  const emptied = Object.entries(changes).filter(([name, value]) => value === null && !NAMES_THAT_CAN_BE_EMPTY.includes(name));
-  if (emptied.length) throw new Problem(422, `Estos campos no pueden quedar vacíos: ${emptied.map(([name]) => name).join(", ")}`);
-}
 
 function requireAllowed(sql: SqlStorage, tournamentId: number, tournament: StoredTournament, changes: Changes) {
   const status = currentStatus(tournament);
@@ -78,7 +73,7 @@ export const update_tournament: Operation = async (call) => {
 
   const updated = storage.transactionSync(() => {
     const tournament = findTournament(sql, tournament_id);
-    requireFilled(changes);
+    requireFilled(changes, NAMES_THAT_CAN_BE_EMPTY);
     requireAllowed(sql, tournament_id, tournament, changes);
     saveChanges(sql, tournament_id, changes);
     return findTournament(sql, tournament_id);
