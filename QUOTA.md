@@ -150,9 +150,9 @@ Medido el 2026-12-30 al preparar el grupo 8, con el código de ensayo, que no se
 | `get_poomsae_ranking`, de 10 | 53 |
 | `list_awards`, medido con el código publicado en `test/quota.test.ts` | 2.420 |
 | `mark_award_delivered`, en una llave de 12, medido con el código publicado en `test/quota.test.ts` | 170 |
-| `unmark_award_delivered`, `get_scoresheet`, en una llave de 12 | 144 y 143 |
+| `unmark_award_delivered`, `get_scoresheet`, en una llave de 12, con la pantalla en vivo ya en memoria | 144 y 143 |
 
-- **Entregar los 300 premios es 1 % del cupo**, si se lee solo la categoría de cada inscripción. Leer el torneo entero en cada entrega sería 14,5 %.
+- **Entregar los 300 premios es 1 % del cupo**, contando 170 filas cada uno y si se lee solo la categoría de cada inscripción. Leer el torneo entero en cada entrega sería 14,5 %.
 - **Lo que pesa es `list_awards`.** Desde el 42,9 % del día con todo lo demás, el 50 % se pasa con unas 145 listas. La pantalla de premiación tiene que pedirla una vez y cambiar cada fila con lo que responde la entrega, no volver a pedirla.
 - **La clasificación es pública.** Mil pedidos son 1,1 % del cupo.
 
