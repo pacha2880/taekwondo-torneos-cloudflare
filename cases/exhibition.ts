@@ -127,6 +127,7 @@ const creating: Case[] = [
   { id: "newexhibition-36", scene: champions([1, 2]), before: [createExhibition(both(1, 2)), loadRound(1, 1, 5, 3), loadRound(1, 2, 5, 3)], request: seeCandidates(), status: 200, body: [candidate(1, 1, 1), candidate(2, 2, 1)] },
   created("newexhibition-37", champions([1, 2]), { ...both(1, 2), name: ` ${"🥋".repeat(60)} ` }, { name: "🥋".repeat(60) }),
   badBody("newexhibition-38", { ...both(1, 2), name: "   " }, empty("name", "   ")),
+  badBody("newexhibition-39", { athlete_ids: ["x"] }, inBody("int_parsing", ["athlete_ids", 0], "Tiene que ser un número entero", "x")),
 ];
 
 const NO_EXHIBITION = detail("Llave de exhibición no encontrada");
