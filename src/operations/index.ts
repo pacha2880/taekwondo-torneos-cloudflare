@@ -4,6 +4,7 @@ import { create_team_user } from "./create_team_user";
 import { forfeit_match } from "./forfeit_match";
 import { get_bracket } from "./get_bracket";
 import { get_category } from "./get_category";
+import { get_tournament } from "./get_tournament";
 import { get_tournament_ranking } from "./get_tournament_ranking";
 import { health_check } from "./health_check";
 import { list_team_users } from "./list_team_users";
@@ -20,6 +21,7 @@ export const operations: Record<string, Operation | undefined> = {
   forfeit_match,
   get_bracket,
   get_category,
+  get_tournament,
   get_tournament_ranking,
   health_check,
   list_team_users,
