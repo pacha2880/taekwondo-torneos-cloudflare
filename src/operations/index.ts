@@ -1,4 +1,5 @@
 import type { Operation } from "../api";
+import { close_registration } from "./close_registration";
 import { create_round_score } from "./create_round_score";
 import { create_team_user } from "./create_team_user";
 import { forfeit_match } from "./forfeit_match";
@@ -17,6 +18,7 @@ import { undo_forfeit } from "./undo_forfeit";
 import { update_team_user } from "./update_team_user";
 
 export const operations: Record<string, Operation | undefined> = {
+  close_registration,
   create_round_score,
   create_team_user,
   forfeit_match,
