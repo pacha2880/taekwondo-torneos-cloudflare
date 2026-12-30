@@ -4,6 +4,7 @@ import { firstMillisecondFrom, storedTime } from "./stored_values";
 const MOST_EMAILS_A_DAY = 300;
 const MILLISECONDS_BETWEEN_ROUNDS = 60_000;
 const MILLISECONDS_PER_DAY = 86_400_000;
+const LATEST_ALARM_CLOUDFLARE_ACCEPTS = Date.parse("2189-01-01T00:00:00Z");
 
 export const IS_TO_BE_CLOSED_IN_SQL = "status <> 'DRAFT' AND closing_emails_queued_at IS NULL";
 
@@ -30,12 +31,12 @@ function findNextClosing(sql: SqlStorage, timeIfAlreadyDue: number, now = timeIf
   return earliest(waiting.map(({ deadline }) => firstMillisecondFrom(deadline)).map((closing) => (closing > now ? closing : timeIfAlreadyDue)));
 }
 
-const schedule = (storage: DurableObjectStorage, time: number | null) => (time === null ? storage.deleteAlarm() : storage.setAlarm(time));
+const schedule = (storage: DurableObjectStorage, time: number | null) => (time === null ? storage.deleteAlarm() : storage.setAlarm(Math.min(time, LATEST_ALARM_CLOUDFLARE_ACCEPTS)));
 
 export async function scheduleIfForgotten(storage: DurableObjectStorage) {
   if ((await storage.getAlarm()) !== null) return;
   const closing = findNextClosing(storage.sql, Date.now());
-  if (closing !== null) await storage.setAlarm(closing);
+  if (closing !== null) await schedule(storage, closing);
 }
 
 export async function scheduleAfterChangingTournament(storage: DurableObjectStorage, env: Env) {
