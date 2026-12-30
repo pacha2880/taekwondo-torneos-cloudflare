@@ -68,6 +68,7 @@ const recording: Case[] = [
   accepts("score-28", recent([null]), recordScore({ score: 7 }, "chief"), { recorded_by: "chief" }, { poomsae_scores: { 1: { recorded_by: "chief" } } }),
   accepts("score-29", recent([null], { poomsae_score_corrections: [correction(1, 6), correction(2, 6.5, { corrected_at: "2026-11-15 13:50:00.000000" })] }), recordScore({ score: 7 }), { score: 7, recorded_at: NOW_SHOWN, corrections: [{ previous_score: 6 }, { previous_score: 6.5 }] }),
   accepts("score-30", recent([null, 8]), podiums(), [{ gold: { id: 1 }, silver: { id: 2 } }], {}, [podiums(), recordScore({ score: 9 })]),
+  rejects("score-31", at("DRAFT", recent([null])), recordScore({ score: 7 }), 409, RECORD_IN_PROGRESS),
 ];
 
 const ONE_OF_THE_REASONS = "Tiene que ser uno de: 'no_show' o 'withdrawn'";
@@ -91,6 +92,7 @@ const marking: Case[] = [
   refusedTo("absence-14", recent([null]), markAbsence({ reason: "no_show" }, "inspector"), stays(null)),
   refusedTo("absence-15", recent([null]), markAbsence({ reason: "no_show" }, null), stays(null)),
   accepts("absence-16", recent([null]), markAbsence({ reason: "withdrawn" }, "chief"), { reason: "withdrawn" }, stays("WITHDRAWN")),
+  rejects("absence-17", at("DRAFT", recent([null])), markAbsence(), 409, MARK_IN_PROGRESS, stays(null)),
 ];
 
 const clears = (id: string, scene: Scene, request = clearAbsence(), after: Case["after"] = stays(null)): Case => ({ id, scene, request, status: 204, body: null, after });
@@ -108,6 +110,7 @@ const clearing: Case[] = [
   refusedTo("clearabsence-10", absent(), clearAbsence(1, "inspector"), stays("NO_SHOW")),
   refusedTo("clearabsence-11", absent(), clearAbsence(1, null), stays("NO_SHOW")),
   clears("clearabsence-12", absent("WITHDRAWN"), clearAbsence(1, "chief")),
+  rejects("clearabsence-13", at("DRAFT", recent([null])), clearAbsence(), 409, CLEAR_IN_PROGRESS),
 ];
 
 const NO_SCORE = detail("El competidor no tiene puntaje que corregir");
@@ -144,6 +147,7 @@ const correcting: Case[] = [
   accepts("scorecorrect-26", recent([7]), correctScore({ score: 6 }, "chief"), { recorded_by: "table", corrections: [{ corrected_by: "chief" }] }, { ...saved(6), ...logged(7, { corrected_by: "chief" }) }),
   accepts("scorecorrect-27", recent([7, 8]), podiums(), [{ gold: { id: 1 }, silver: { id: 2 } }], {}, [podiums(), correctScore({ score: 9 })]),
   accepts("scorecorrect-28", recent([7, 8]), podiums(), [{ gold: { id: 2 }, silver: null }], {}, [podiums(), correctScore({ score: null })]),
+  rejects("scorecorrect-29", at("DRAFT", recent([null])), correctScore({ score: 7 }), 409, CORRECT_IN_PROGRESS),
 ];
 
 const LATER = "2026-11-15 13:50:00.123000";

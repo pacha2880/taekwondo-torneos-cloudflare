@@ -23,7 +23,7 @@ Y `npm run contract -- mark_award_delivered`.
 
 ## Listo cuando
 
-- `npm run cases -- mark_award_delivered list_awards` pasa.
+- `npm run cases -- mark_award_delivered list_awards create_round_score` pasa.
 - `npm run judge -- mark_award_delivered` pasa.
 - En `test/quota.test.ts` está medido que, con alguien mirando, entregar un premio en una llave de 12 lee 300 filas o menos, y que la pantalla en vivo no lee ninguna después. Lo medido corrige «Poomsae y premiación» de `QUOTA.md`.
 

@@ -55,6 +55,7 @@ Guarda el puntaje, quién lo cargó y la hora. Responde 200 con `registration_id
 | score-28 | Un usuario del equipo con rol `ADMIN` | 200, y queda su nombre |
 | score-29 | Tuvo un puntaje que se borró | 200, con sus correcciones, la más vieja primero |
 | score-30 | Se vieron los podios, y después se cargó el puntaje más alto | los podios cambian |
+| score-31 | En preparación, la mesa | 409, no 404 |
 
 ## Marcar un ausente: `mark_absence`
 
@@ -80,6 +81,7 @@ Responde 200 con `registration_id` y `reason`. Marcar de nuevo cambia el motivo.
 | absence-14 | La inspección | 403, y no se marca |
 | absence-15 | Sin token | 401, y no se marca |
 | absence-16 | Un usuario del equipo con rol `ADMIN`, `withdrawn` | 200 |
+| absence-17 | En preparación, la mesa | 409, no 404 |
 
 ## Quitar la marca: `clear_absence`
 
@@ -99,6 +101,7 @@ El 409 del estado dice `El ausente de poomsae solo se quita con el torneo en cur
 | clearabsence-10 | La inspección | 403, y sigue marcado |
 | clearabsence-11 | Sin token | 401, y sigue marcado |
 | clearabsence-12 | Un usuario del equipo con rol `ADMIN` | 204 |
+| clearabsence-13 | En preparación, la mesa | 409, no 404 |
 
 ## Corregir un puntaje: `create_poomsae_score_correction`
 
@@ -140,6 +143,7 @@ Reemplaza el puntaje y anota en `poomsae_score_corrections` quién corrigió, cu
 | scorecorrect-26 | Un usuario del equipo con rol `ADMIN` | 200: la corrección lleva su nombre, y la carga sigue con el de antes |
 | scorecorrect-27 | Se vieron los podios, y después se corrigió | los podios cambian |
 | scorecorrect-28 | Se vieron los podios, y después se borró | los podios cambian |
+| scorecorrect-29 | En preparación | 409 |
 
 ## Ver la bitácora: `list_poomsae_score_corrections`
 

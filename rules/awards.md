@@ -60,6 +60,7 @@ En los casos, la llave de 4 es 1 contra 2, y 3 contra 4.
 | awards-34 | Sin token | 401 |
 | awards-35 | Un usuario del equipo con rol `ADMIN` | 200 |
 | awards-36 | Un atleta con CI, fecha de nacimiento, peso y estatura | no sale ninguno de los cuatro |
+| awards-37 | Falta la final, y un finalista perdió una exhibición | sigue sin lugar |
 
 ## Marcar un premio entregado: `mark_award_delivered`
 
@@ -94,6 +95,7 @@ Guarda la hora y el nombre de quien lo marcó.
 | deliver-17 | Un usuario del equipo con rol `ADMIN` | 200, con su nombre |
 | deliver-18 | Se desmarca, y otro lo marca de nuevo | la hora y el nombre nuevos |
 | deliver-19 | Pierde su último round, y se le entrega | 200, lugar 2 |
+| deliver-20 | En preparación, la premiación | 409, no 404 |
 
 ## Desmarcar: `unmark_award_delivered`
 
@@ -111,6 +113,7 @@ Mismos 404 y 409 del estado. Borra la hora y el nombre. Responde 200 con la fila
 | undeliver-08 | La mesa de control | 403, y no cambia nada |
 | undeliver-09 | Sin token | 401, y no cambia nada |
 | undeliver-10 | Un usuario del equipo con rol `ADMIN` | 200 |
+| undeliver-11 | En preparación, la premiación | 409, no 404 |
 
 ## Ver el acta: `get_scoresheet`
 
@@ -126,7 +129,7 @@ Si no existe: 404 `Categoría no encontrada`. Después el 409 del estado, y si e
 | scoresheet-01 | Llave de 4 terminada; la categoría está en el área 2 y sus combates en la 1 | 200 con todos sus datos |
 | scoresheet-02 | Los `id` de los combates van al revés | por ronda y después por `slot` |
 | scoresheet-03 | Un solo inscrito, y sin área | sin combates y con su lugar |
-| scoresheet-04 | Festival | sin combates y sin lugares |
+| scoresheet-04 | Festival | sin combates, y cada inscrito con lugar nulo |
 | scoresheet-05 | Sin inscritos | las dos listas vacías |
 | scoresheet-06 | Un retiro, uno en combate y la final por jugar | los tres, con la hora estimada de los que faltan |
 | scoresheet-07 | Torneo finalizado | 200 |

@@ -96,6 +96,14 @@ const listing: Case[] = [
   refusedTo("awards-34", alone(), listAwards(1, null), {}),
   { id: "awards-35", scene: alone(), request: listAwards(1, "chief"), status: 200, body: [place(1, 1)] },
   { id: "awards-36", scene: { ...alone(), athletes: [SECRET_ATHLETE] }, request: listAwards(), status: 200, body: [{ registration_id: 1 }], absent: PRIVATE },
+  placed(
+    "awards-37",
+    four(points(1), points(3), {}, {
+      brackets: [bracket(4), bracket(2, { id: 2, category_id: null, name: "Exhibición 1" })],
+      matches: [match(1, 1, 0, 1, 2, { next_match_id: 3, ...points(1) }), match(2, 1, 1, 3, 4, { next_match_id: 3, ...points(3) }), match(3, 2, 0, 1, 3), match(4, 1, 0, 3, 1, { bracket_id: 2, ...points(3) })],
+    }),
+    place(2, 3, 4), place(4, 3, 4), place(1, null), place(3, null),
+  ),
 ];
 
 const undelivered = (id = 1) => ({ registrations: { [id]: { award_delivered_at: null, award_delivered_by: null } } });
@@ -127,6 +135,7 @@ const delivering: Case[] = [
   delivers("deliver-17", alone(), 1, place(1, 1), "chief"),
   { id: "deliver-18", scene: alone(DELIVERED), before: [undeliverAward()], request: deliverAward(1, "chief"), status: 200, body: { award_delivered_at: NOW_SHOWN, award_delivered_by: "chief" } },
   { id: "deliver-19", scene: staffed(twoFighters({}, { round_scores: [round(1, 1, 1, 5, 3, 1)] })), before: [loadRound(1, 2, 5, 3)], request: deliverAward(2), status: 200, body: { ...place(2, 2), award_delivered: true } },
+  refuses("deliver-20", at("DRAFT", alone()), deliverAward(), 409, NOT_STARTED),
 ];
 
 const undelivers = (id: string, base: Scene, body: object, request = undeliverAward()): Case => ({ id, scene: base, request, status: 200, body: { registration_id: 1, ...body, ...NOTHING_DELIVERED }, after: undelivered() });
@@ -142,6 +151,7 @@ const undelivering: Case[] = [
   refusedTo("undeliver-08", alone(DELIVERED), undeliverAward(1, "table"), keptAsDelivered),
   refusedTo("undeliver-09", alone(DELIVERED), undeliverAward(1, null), keptAsDelivered),
   undelivers("undeliver-10", alone(DELIVERED), place(1, 1), undeliverAward(1, "chief")),
+  refuses("undeliver-11", at("DRAFT", alone()), undeliverAward(), 409, NOT_STARTED),
 ];
 
 const printed = (id: string, base: Scene, body: object, more: Partial<Case> = {}): Case => ({ id, scene: base, request: seeScoresheet(), status: 200, body, ...more });

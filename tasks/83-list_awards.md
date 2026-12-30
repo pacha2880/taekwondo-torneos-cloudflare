@@ -30,4 +30,4 @@ Y `npm run contract -- list_awards`.
 
 ## Necesita
 
-La tarea 77, por los puntajes que piden sus partidas.
+Nada: se puede hacer antes que las de poomsae.

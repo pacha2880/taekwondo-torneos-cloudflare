@@ -23,7 +23,7 @@ Y `npm run contract -- create_poomsae_score_correction`.
 
 ## Listo cuando
 
-- `npm run cases -- create_poomsae_score_correction record_score list_tournament_podiums create_match_correction` pasa.
+- `npm run cases -- create_poomsae_score_correction record_score list_tournament_podiums create_match_correction get_poomsae_ranking` pasa. Si la 82 falta, scorecorrect-02 queda para ella.
 - `npm run judge -- create_poomsae_score_correction` pasa.
 
 ## Necesita

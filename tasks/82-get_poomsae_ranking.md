@@ -20,7 +20,7 @@ Y `npm run contract -- get_poomsae_ranking`.
 
 ## Listo cuando
 
-- `npm run cases -- get_poomsae_ranking list_category_registrants` pasa.
+- `npm run cases -- get_poomsae_ranking list_category_registrants create_poomsae_score_correction` pasa. Si la 80 falta, scorecorrect-02 queda para ella.
 - `npm run judge -- get_poomsae_ranking` pasa.
 
 ## Necesita
