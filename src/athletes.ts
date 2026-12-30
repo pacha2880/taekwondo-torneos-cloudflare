@@ -24,7 +24,7 @@ export function findAthlete(sql: SqlStorage, athleteId: number) {
 }
 
 export function showAthletes(sql: SqlStorage, athletes: StoredAthlete[]) {
-  const clubIds = JSON.stringify(athletes.map(({ club_id }) => club_id));
+  const clubIds = JSON.stringify([...new Set(athletes.map(({ club_id }) => club_id))]);
   const clubs = sql.exec<Club>("SELECT id, name FROM clubs WHERE id IN (SELECT value FROM json_each(?))", clubIds).toArray();
   const clubById = new Map(clubs.map((club) => [club.id, club]));
   return athletes.map((athlete) => ({ ...athlete, gender: shownOption(athlete.gender), grade: shownOption(athlete.grade), club: clubById.get(athlete.club_id)! }));
