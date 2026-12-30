@@ -1,4 +1,4 @@
-# 12. Iniciar sesión
+# 13. Iniciar sesión
 
 Operación: `login`
 
@@ -24,6 +24,8 @@ Tres cosas que no se ven en los casos:
 - Leer: `src/access.ts`
 - Leer: `src/stored_values.ts`
 - Leer: `src/problems.ts`
+- Leer: `src/validation.ts`
+- Leer: `src/operations/undo_forfeit.ts`
 - Leer: `wrangler.jsonc`
 
 Y `npm run contract -- login`.
@@ -36,4 +38,6 @@ Y `npm run contract -- login`.
 
 ## Necesita
 
-El secreto `ADMIN_PASSWORD` en Cloudflare: `npx wrangler secret list --name taekwondo-torneos` tiene que mostrarlo. Sin él no se publica nada, ni esta operación ni las demás. Lo escribe Pacha; si falta, pídeselo y sigue con la tarea 13.
+La tarea 12. Se puede hacer a la vez que la 14.
+
+El secreto `ADMIN_PASSWORD` ya está en Cloudflare: se comprobó antes de unir esta tarea.

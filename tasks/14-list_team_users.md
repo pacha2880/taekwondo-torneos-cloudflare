@@ -14,6 +14,7 @@ El administrador ve a todos los usuarios del equipo, también a los desactivados
 - Leer: `rules/access.md`
 - Leer: `src/access.ts`
 - Leer: `src/stored_values.ts`
+- Leer: `src/operations/undo_forfeit.ts`
 
 Y `npm run contract -- list_team_users`.
 
@@ -25,4 +26,4 @@ Y `npm run contract -- list_team_users`.
 
 ## Necesita
 
-La tarea 13.
+La tarea 12. Se puede hacer a la vez que la 13.

@@ -54,6 +54,8 @@ async function check({ scene, before = [], request, status, body, headers = {}, 
       const { password_hash } = sql.exec<{ password_hash: string }>("SELECT password_hash FROM team_users WHERE id = ?", Number(id)).one();
       expect(isExpectedValue(PASSWORD_MARK + password, password_hash), `${sent}: la contraseña guardada del usuario ${id} no es ${password}, o no tiene la forma de rules/data.md`).toBe(true);
     }
+    const hashes = Object.keys(passwords).map((id) => sql.exec<{ password_hash: string }>("SELECT password_hash FROM team_users WHERE id = ?", Number(id)).one().password_hash);
+    expect(new Set(hashes).size, `${sent}: dos contraseñas quedaron guardadas igual; la sal es distinta cada vez`).toBe(hashes.length);
     const statuses = (condition: string) => sql.exec<{ status: string }>(`SELECT status FROM matches WHERE round_number ${condition} ORDER BY id`).toArray().map((match) => match.status);
     if (firstRound) expect(statuses("= 1"), `${sent}: primera ronda`).toEqual(firstRound);
     if (laterRounds) expect(statuses("> 1"), `${sent}: rondas siguientes`).toEqual(laterRounds);

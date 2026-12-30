@@ -31,5 +31,6 @@ export async function tokenOf(who: string, now: string, secretKey: string): Prom
 
 export async function claimsOf(token: unknown, now: string, secretKey: string) {
   const { iat, exp, team = null, ...claims } = await verify(String(token), secretKey, { alg: "HS256", exp: false, iat: false, nbf: false });
-  return { ...claims, team, starts: Number(iat) - Math.floor(Date.parse(now) / 1000), lasts: Number(exp) - Number(iat) };
+  if (typeof iat !== "number" || typeof exp !== "number") throw new Error("iat y exp del token tienen que ser números");
+  return { ...claims, team, starts: iat - Math.floor(Date.parse(now) / 1000), lasts: exp - iat };
 }

@@ -12,6 +12,7 @@ Es la primera operación con campos de sí o no, y la primera que rechaza un cam
 
 - Leer: `rules/team.md`
 - Leer: `rules/fields.md`
+- Leer: `rules/validation.md`
 - Leer: `rules/data.md`
 - Leer: `src/validation.ts`
 - Leer: `src/passwords.ts`

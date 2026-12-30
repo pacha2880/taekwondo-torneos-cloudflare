@@ -92,6 +92,7 @@ const creating: Case[] = [
   { id: "create-14", scene: everyone, request: createUser({ username: sixty }), status: 201, body: { username: sixty } },
   { id: "create-15", scene: everyone, request: createUser({ password: eight }), status: 201, passwords: { 5: eight } },
   { id: "create-16", scene: everyone, request: createUser({ password: longest }), status: 201, passwords: { 5: longest } },
+  { id: "create-17", scene: everyone, before: [createUser({ username: "mesa2" })], request: createUser(), status: 201, passwords: { 5: passwordOf("mesa1"), 6: passwordOf("mesa1") } },
 ];
 
 const updating: Case[] = [

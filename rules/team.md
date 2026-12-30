@@ -6,7 +6,7 @@ Quién puede llamar cada operación está en `rules/access.md`; la forma de los 
 
 - **Administrador:** el de las variables `ADMIN_USERNAME` y `ADMIN_PASSWORD`. No tiene fila en `team_users` y no aparece en la lista.
 - **Usuario del equipo:** una fila de `team_users`, activa si `is_active` es 1. No se borra: se desactiva.
-- **Sus datos:** `id`, `username`, `roles` e `is_active`. La contraseña, o lo que se guarda de ella, no sale nunca.
+- **Sus datos:** `id`, `username`, `roles` e `is_active`. Lo que se guarda de la contraseña no sale nunca. La contraseña, solo en el `input` de un 422 y a quien la envió.
 
 Los roles salen siempre en orden alfabético: `admin`, `awards`, `control_table`, `inspector`, `weigh_in`.
 
@@ -90,7 +90,7 @@ Una lista con los datos de cada usuario, por `id`.
 | `password` | texto de 8 a 128 caracteres |
 | `roles` | lista de 1 a 5 roles, sin repetir; si se repite uno, `value_error` con `Un rol no puede repetirse` |
 
-El nombre no puede ser el de otro usuario ni el del administrador, sin importar las mayúsculas: 409 `Ya existe un usuario con ese nombre`. Si todo está bien, se guarda activo y responde 201 con sus datos.
+El nombre no puede ser el de otro usuario ni el del administrador, sin importar las mayúsculas, tampoco las de letras con tilde (gap-o de `rules/gaps.md`): 409 `Ya existe un usuario con ese nombre`. Si todo está bien, se guarda activo y responde 201 con sus datos.
 
 | Caso | Situación | Resultado |
 |---|---|---|
@@ -110,6 +110,7 @@ El nombre no puede ser el de otro usuario ni el del administrador, sin importar 
 | create-14 | Un nombre de 60 emojis | 201: cada emoji es un carácter |
 | create-15 | Una contraseña de 8 emojis | 201 |
 | create-16 | Una contraseña de 128 caracteres | 201 |
+| create-17 | La misma contraseña que otro usuario | 201, y lo guardado es distinto |
 
 ## Editar un usuario: `update_team_user`
 
