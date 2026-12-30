@@ -18,7 +18,7 @@ export function allowOtherOrigins(env: Env): MiddlewareHandler {
     const isAskingBefore = http.req.method === "OPTIONS" && http.req.header("Access-Control-Request-Method") !== undefined;
     if (isAllowed && isAskingBefore) http.res = http.body(null, 204, ACCEPTED_BY_THE_API);
     else await next();
-    if (origins.length && !allowsAny) http.header("Vary", "Origin", { append: true });
+    if (origins.length) http.header("Vary", "Origin", { append: true });
     if (!isAllowed) return;
     http.header("Access-Control-Allow-Origin", allowsAny ? ANY_ORIGIN : origin);
     http.header("Access-Control-Expose-Headers", "ETag");

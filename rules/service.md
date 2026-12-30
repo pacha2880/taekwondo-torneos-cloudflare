@@ -24,6 +24,6 @@ Hoy vale `*`, igual que el servicio de prueba de la API anterior, para que el fr
 | Una dirección autorizada, en cualquier respuesta, también un error o la pantalla en vivo | `Access-Control-Allow-Origin` con esa dirección, o `*`, y `Access-Control-Expose-Headers: ETag` |
 | Otra dirección, o sin la cabecera `Origin` | la misma respuesta, sin esas cabeceras |
 | El `OPTIONS` con `Origin` y `Access-Control-Request-Method` que el navegador manda antes, de una autorizada | 204 con los métodos `GET, POST, PUT, PATCH, DELETE, OPTIONS`, las cabeceras `Authorization, Content-Type, If-None-Match` y 10 minutos para recordarlo |
-| El mismo `OPTIONS`, de otra dirección | el 405 de siempre, sin esas cabeceras |
+| El mismo `OPTIONS`, de otra dirección | el 405 de siempre, sin esas cabeceras. La API anterior responde 400; el navegador bloquea igual |
 
-Con una lista, toda respuesta lleva `Vary: Origin`. Se prueba en `test/cors.test.ts`.
+Si hay alguna autorizada, toda respuesta lleva `Vary: Origin`. Se prueba en `test/cors.test.ts`.
