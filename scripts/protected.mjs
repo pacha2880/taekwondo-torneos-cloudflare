@@ -14,7 +14,7 @@ if (NO_COMMIT.test(from)) {
   console.log("Primer envío del repo: no hay con qué comparar.");
   process.exit(0);
 }
-const changed = run("git", "diff", "--name-only", from, to).split("\n").filter((file) => PROTECTED.some((path) => file.startsWith(path)));
+const changed = run("git", "diff", "--name-only", "--no-renames", "-z", from, to).split("\0").filter((file) => PROTECTED.some((path) => file.startsWith(path)));
 if (!changed.length) {
   console.log("No se tocaron reglas, casos ni juez.");
   process.exit(0);
