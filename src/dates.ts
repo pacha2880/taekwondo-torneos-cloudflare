@@ -4,7 +4,7 @@ import { Refusal } from "./validation";
 type Moment = { milliseconds: number; microseconds: number; minutesAheadOfUtc: number | null };
 
 const WRITTEN = /^(\d{4}-\d{2}-\d{2})(?:[Tt _](\d{2}:\d{2})(?::(\d{2})(?:[.,](\d+))?)?([Zz]|[+\-−](?:[01]\d|2[0-3]):?[0-5]\d)?)?$/;
-const NUMBER_AS_TEXT = /^[+-]?\d+(\.\d*)?$/;
+const NUMBER_AS_TEXT = /^[+-]?(\d+(\.\d*)?|\.\d+)$/;
 const GREATEST_COUNT_OF_SECONDS = 20_000_000_000;
 const MILLISECONDS_PER_MINUTE = 60_000;
 const MILLISECONDS_PER_DAY = 86_400_000;
