@@ -18,7 +18,10 @@ const lastGradeBefore = (next: GradeGroup | undefined) => GRADES.at(next ? GRADE
 
 const lastAgeBefore = (next: AgeDivision | undefined) => (next ? next.from_age - 1 : null);
 
-function readGradeGroups(sql: SqlStorage, tournamentId: number) {
+export const isGradeWithin = (grade: string, { from_grade, to_grade }: { from_grade: string; to_grade: string }) =>
+  GRADES.indexOf(grade) >= GRADES.indexOf(from_grade) && GRADES.indexOf(grade) <= GRADES.indexOf(to_grade);
+
+export function readGradeGroups(sql: SqlStorage, tournamentId: number) {
   const groups = sql
     .exec<GradeGroup>(
       "SELECT id, name, from_grade, poomsae_min_gold, poomsae_min_silver, poomsae_min_bronze FROM grade_groups WHERE tournament_id = ? ORDER BY position",
