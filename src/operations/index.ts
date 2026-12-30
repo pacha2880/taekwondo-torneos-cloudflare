@@ -1,4 +1,5 @@
 import type { Operation } from "../api";
+import { close_registration } from "./close_registration";
 import { create_round_score } from "./create_round_score";
 import { create_team_user } from "./create_team_user";
 import { forfeit_match } from "./forfeit_match";
@@ -10,13 +11,16 @@ import { get_tournament_ranking } from "./get_tournament_ranking";
 import { health_check } from "./health_check";
 import { list_team_users } from "./list_team_users";
 import { list_tournament_podiums } from "./list_tournament_podiums";
+import { list_tournaments } from "./list_tournaments";
 import { login } from "./login";
+import { open_registration } from "./open_registration";
 import { read_current_user } from "./read_current_user";
 import { start_tournament } from "./start_tournament";
 import { undo_forfeit } from "./undo_forfeit";
 import { update_team_user } from "./update_team_user";
 
 export const operations: Record<string, Operation | undefined> = {
+  close_registration,
   create_round_score,
   create_team_user,
   forfeit_match,
@@ -28,7 +32,9 @@ export const operations: Record<string, Operation | undefined> = {
   health_check,
   list_team_users,
   list_tournament_podiums,
+  list_tournaments,
   login,
+  open_registration,
   read_current_user,
   start_tournament,
   undo_forfeit,
