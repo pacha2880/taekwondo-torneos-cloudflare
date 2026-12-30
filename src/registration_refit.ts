@@ -18,7 +18,7 @@ type Enrollment = {
   status: string;
 };
 
-const findEnrollmentsNotFinished = (sql: SqlStorage, athleteId: number) =>
+const findEnrollmentsThatMustFit = (sql: SqlStorage, athleteId: number) =>
   sql
     .exec<Enrollment>(
       `SELECT registrations.id AS registration_id, category_id, discipline, gender, age_label, weight_label, grade_groups.name AS grade_group_name,
@@ -34,7 +34,7 @@ const findEnrollmentsNotFinished = (sql: SqlStorage, athleteId: number) =>
     .toArray();
 
 function findDisplaced(sql: SqlStorage, athlete: StoredAthlete) {
-  const byTournament = Map.groupBy(findEnrollmentsNotFinished(sql, athlete.id), ({ tournament_id }) => tournament_id);
+  const byTournament = Map.groupBy(findEnrollmentsThatMustFit(sql, athlete.id), ({ tournament_id }) => tournament_id);
   return [...byTournament.values()]
     .flatMap((enrollments) => {
       const eligible = findEligibleCategories(sql, athlete, { id: enrollments[0]!.tournament_id, date: enrollments[0]!.date });
