@@ -108,31 +108,41 @@ export async function readBody(http: Context): Promise<unknown> {
   }
 }
 
-export function validate<Path extends Fields, Body extends Fields = {}>(http: Context, path: Path, body?: { sent: unknown; fields: Body; rejectsOthers?: boolean }) {
+export function validate<Path extends Fields, Body extends Fields = {}, Query extends Fields = {}>(
+  http: Context,
+  path: Path,
+  body?: { sent: unknown; fields: Body; rejectsOthers?: boolean },
+  query?: Query,
+) {
   const problems: FieldProblem[] = [];
   const values: Record<string, unknown> = {};
 
-  const check = (place: "path" | "body", name: string, field: Field, input: unknown) => {
+  const check = (place: "path" | "query" | "body", name: string, field: Field, input: unknown) => {
     const value = field(input);
     if (value instanceof Refusal) problems.push({ ...value, loc: [place, name], input });
     else if (value instanceof ItemRefusals) for (const [position, refusal] of value.byPosition) problems.push({ ...refusal, loc: [place, name, position], input: (input as unknown[])[position] });
     else values[name] = value;
   };
 
+  const checkReceived = (place: "query" | "body", received: Map<string, unknown>, fields: Fields, sent: unknown) => {
+    for (const [name, field] of Object.entries(fields))
+      if (received.has(name)) check(place, name, field, received.get(name));
+      else if ("valueIfMissing" in field) values[name] = field.valueIfMissing;
+      else problems.push({ ...MISSING_FIELD, loc: [place, name], input: sent });
+  };
+
   const checkBody = (sent: unknown, fields: Body, rejectsOthers: boolean) => {
     if (sent === null) return problems.push({ type: "missing", loc: ["body"], msg: "Falta el cuerpo de la petición", input: null });
     if (typeof sent !== "object" || Array.isArray(sent)) return problems.push({ type: "model_attributes_type", loc: ["body"], msg: "Tiene que ser un objeto JSON", input: sent });
     const received = new Map(Object.entries(sent));
-    for (const [name, field] of Object.entries(fields))
-      if (received.has(name)) check("body", name, field, received.get(name));
-      else if ("valueIfMissing" in field) values[name] = field.valueIfMissing;
-      else problems.push({ ...MISSING_FIELD, loc: ["body", name], input: sent });
+    checkReceived("body", received, fields, sent);
     if (!rejectsOthers) return;
     for (const [name, input] of received) if (!Object.hasOwn(fields, name)) problems.push({ type: "extra_forbidden", loc: ["body", name], msg: "Este campo no existe", input });
   };
 
   for (const [name, field] of Object.entries(path)) check("path", name, field, http.req.param(name));
+  if (query) checkReceived("query", new Map(new URL(http.req.url).searchParams), query, null);
   if (body) checkBody(body.sent, body.fields, body.rejectsOthers ?? false);
   if (problems.length) throw new Problem(422, problems);
-  return values as Values<Path> & Values<Body>;
+  return values as Values<Path> & Values<Query> & Values<Body>;
 }
