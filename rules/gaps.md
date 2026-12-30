@@ -41,3 +41,4 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-ac | La hora estimada de un combate ya pasó | sale igual: no se compara con la hora de ahora | dejarlo |
 | gap-ad | Un combate se mueve a otra área y luego se asigna a su categoría el área que ya tenía | no cambia nada: el combate no vuelve | dejarlo: se mueve a mano |
 | gap-ae | Se registra un retiro, se borra el área de ese combate y se deshace el retiro | el combate vuelve a estar pendiente pero sin área: no sale en ninguna cola, no se puede mover y asignar el área a su categoría no lo toma. Se puede pelear igual | que al deshacer vuelva al final de la cola del área de su categoría |
+| gap-ag | Se pide `/health` | el contrato dice que responde `ok` y la versión desplegada, pero no el nombre del campo; esta responde solo `{"status": "ok"}`, y ninguna partida la llama | la misma versión que anuncia el CI, con el nombre de campo que tenía la API anterior |
