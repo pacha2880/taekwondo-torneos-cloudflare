@@ -1,7 +1,7 @@
 import { isGradeWithin, readGradeGroups } from "./category_structure";
 
 type Limits = { gender: string; min_age: number; max_age: number | null; min_weight: number | null; max_weight: number | null };
-type CategoryLimits = Limits & { id: number; grade_group_id: number | null };
+type CategoryLimits = Limits & { id: number; discipline: string; grade_group_id: number | null };
 type Requirements = Limits & { tournament_date: string; grades: { from_grade: string; to_grade: string } | null };
 type Tournament = { id: number; date: string };
 type Candidate = { gender: string; birth_date: string; grade: string; weight_kg: number };
@@ -10,7 +10,7 @@ const yearOf = (date: string) => Number(date.slice(0, 4));
 
 const isBetween = (value: number, minimum: number | null, maximum: number | null) => (minimum === null || value >= minimum) && (maximum === null || value <= maximum);
 
-const LIMITS = "SELECT id, gender, min_age, max_age, min_weight, max_weight, grade_group_id FROM categories";
+const LIMITS = "SELECT id, discipline, gender, min_age, max_age, min_weight, max_weight, grade_group_id FROM categories";
 
 function completeRequirements(sql: SqlStorage, { id, date }: Tournament, categories: CategoryLimits[]) {
   const groupById = new Map(readGradeGroups(sql, id).map((group) => [group.id, group]));
