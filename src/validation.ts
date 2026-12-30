@@ -156,8 +156,8 @@ export const optionalOrNull = <Value>(field: (input: unknown) => Value) => optio
 
 export async function readBody(http: Context): Promise<unknown> {
   const bytes = await http.req.arrayBuffer();
+  if (!bytes.byteLength) return null;
   const text = new TextDecoder().decode(bytes);
-  if (text === "") return null;
   if (!JSON_CONTENT.test(http.req.header("Content-Type") ?? "")) return text;
   try {
     return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
