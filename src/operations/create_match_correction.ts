@@ -3,7 +3,7 @@ import type { Operation } from "../api";
 import { findMatch, findRoundWinner, replaceWinnerInNextMatch, resultByForfeit, resultByPoints, saveResult, saveRound, wasFought, winMethod } from "../match_progress";
 import { showMatches } from "../match_view";
 import { Problem } from "../problems";
-import { storedMinutesAfter, storedNow, storedOption } from "../stored_values";
+import { havePassedMinutesSince, storedNow, storedOption } from "../stored_values";
 import { integer, list, object, optional, optionalOrNull, readBody, validate } from "../validation";
 
 const FIELDS = {
@@ -21,7 +21,7 @@ function findCorrectableMatch(sql: SqlStorage, matchId: number) {
   const hasLoadedResult = status === "FINISHED" || (status === "WALKOVER" && forfeited_athlete_id !== null);
   if (!hasLoadedResult || athlete_red_id === null || athlete_blue_id === null || finished_at === null)
     throw new Problem(409, "Solo se corrige un combate con un resultado cargado (no un pase directo, un ganado sin pelear automático ni uno pendiente)");
-  if (storedNow() > storedMinutesAfter(finished_at, correction_window_minutes!)) throw new Problem(409, "Pasó el plazo para corregir este combate");
+  if (havePassedMinutesSince(finished_at, correction_window_minutes!)) throw new Problem(409, "Pasó el plazo para corregir este combate");
   return { ...match, athlete_red_id, athlete_blue_id, finished_at };
 }
 

@@ -2,12 +2,14 @@ import type { Operation } from "../api";
 import { allow_second_weigh_in } from "./allow_second_weigh_in";
 import { assign_areas_to_categories } from "./assign_areas_to_categories";
 import { call_match_to_inspection } from "./call_match_to_inspection";
+import { clear_absence } from "./clear_absence";
 import { clear_weigh_in } from "./clear_weigh_in";
 import { close_registration } from "./close_registration";
 import { create_area } from "./create_area";
 import { create_athlete } from "./create_athlete";
 import { create_club } from "./create_club";
 import { create_exhibition_bracket } from "./create_exhibition_bracket";
+import { create_poomsae_score_correction } from "./create_poomsae_score_correction";
 import { create_registration } from "./create_registration";
 import { create_match_correction } from "./create_match_correction";
 import { create_round_score } from "./create_round_score";
@@ -44,12 +46,14 @@ import { list_eligible_categories } from "./list_eligible_categories";
 import { list_exhibition_brackets } from "./list_exhibition_brackets";
 import { list_match_corrections } from "./list_match_corrections";
 import { list_exhibition_candidates } from "./list_exhibition_candidates";
+import { list_poomsae_score_corrections } from "./list_poomsae_score_corrections";
 import { list_registrations } from "./list_registrations";
 import { list_team_users } from "./list_team_users";
 import { list_tournament_podiums } from "./list_tournament_podiums";
 import { list_tournaments } from "./list_tournaments";
 import { login } from "./login";
 import { mark_award_delivered } from "./mark_award_delivered";
+import { mark_absence } from "./mark_absence";
 import { move_match_to_area } from "./move_match_to_area";
 import { open_registration } from "./open_registration";
 import { read_current_user } from "./read_current_user";
@@ -74,12 +78,14 @@ export const operations: Record<string, Operation | undefined> = {
   allow_second_weigh_in,
   assign_areas_to_categories,
   call_match_to_inspection,
+  clear_absence,
   clear_weigh_in,
   close_registration,
   create_area,
   create_athlete,
   create_club,
   create_exhibition_bracket,
+  create_poomsae_score_correction,
   create_registration,
   create_match_correction,
   create_round_score,
@@ -116,12 +122,14 @@ export const operations: Record<string, Operation | undefined> = {
   list_exhibition_brackets,
   list_match_corrections,
   list_exhibition_candidates,
+  list_poomsae_score_corrections,
   list_registrations,
   list_team_users,
   list_tournament_podiums,
   list_tournaments,
   login,
   mark_award_delivered,
+  mark_absence,
   move_match_to_area,
   open_registration,
   read_current_user,
