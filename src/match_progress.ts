@@ -22,6 +22,9 @@ type FoughtMatch = Place & {
   tournament_status: string | null;
   rounds_to_win: number;
   last_round_number: number;
+  phase: string;
+  red_inspected: number;
+  blue_inspected: number;
 };
 
 export const ROUNDS_TO_WIN_IN_SQL = "coalesce(rounds_to_win, 2)";
@@ -33,7 +36,7 @@ export const matchNotFound = () => new Problem(404, "Combate no encontrado");
 export function findMatch(sql: SqlStorage, matchId: number) {
   const match = sql
     .exec<FoughtMatch>(
-      `SELECT matches.id, bracket_id, slot, next_match_id, matches.status, athlete_red_id, athlete_blue_id, forfeited_athlete_id, matches.area_id,
+      `SELECT matches.id, bracket_id, slot, next_match_id, matches.status, athlete_red_id, athlete_blue_id, forfeited_athlete_id, matches.area_id, phase, red_inspected, blue_inspected,
         brackets.tournament_id, tournaments.status AS tournament_status,
         ${ROUNDS_TO_WIN_IN_SQL} AS rounds_to_win,
         (SELECT coalesce(max(round_number), 0) FROM round_scores WHERE match_id = matches.id) AS last_round_number
