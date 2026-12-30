@@ -100,3 +100,15 @@ export const showBoard = ({ tournament, areas }: LiveBoard) => ({
   status: shownOption(currentStatus(tournament)),
   areas: areas.map(showArea),
 });
+
+type NamedMatch = NamedMatches[number];
+
+const byRound = (one: { round_number: number; id: number }, other: { round_number: number; id: number }) => one.round_number - other.round_number || one.id - other.id;
+
+export function showMatchesOf({ matches, areas }: LiveBoard, isTheirs: (match: NamedMatch) => boolean) {
+  const theirs = matches.filter((match) => match.match.status !== "bye" && isTheirs(match)).map(({ match }) => match);
+  const ids = new Set(theirs.map(({ id }) => id));
+  const inAreas = areas.flatMap(({ queue }) => queue.filter(({ id }) => ids.has(id)).sort((one, other) => one.queue_position! - other.queue_position! || byRound(one, other)));
+  const withoutArea = theirs.filter(({ area_id }) => area_id === null).sort(byRound);
+  return [...inAreas, ...withoutArea.map((match) => ({ ...match, area_name: null, area_color: null, estimated_start_at: null }))];
+}

@@ -3,6 +3,9 @@ import { shownOption, shownTime } from "./stored_values";
 
 type StoredMatch = {
   id: number;
+  round_number: number;
+  athlete_red_id: number | null;
+  athlete_blue_id: number | null;
   status: string;
   phase: string;
   area_id: number | null;
