@@ -18,6 +18,9 @@ type StoredRegistration = {
 
 type RegistrationWithTournament = {
   id: number;
+  weigh_in_status: string;
+  min_weight: number | null;
+  max_weight: number | null;
   status: string;
   registration_deadline: string | null;
 };
@@ -33,7 +36,7 @@ export function requireOpenRegistrations(tournament: Pick<StoredTournament, "sta
 export function findRegistration(sql: SqlStorage, registrationId: number) {
   const registration = sql
     .exec<RegistrationWithTournament>(
-      `SELECT registrations.id, status, registration_deadline
+      `SELECT registrations.id, weigh_in_status, min_weight, max_weight, status, registration_deadline
       FROM registrations
       JOIN categories ON categories.id = category_id
       JOIN tournaments ON tournaments.id = tournament_id

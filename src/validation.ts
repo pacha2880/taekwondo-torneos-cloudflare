@@ -56,6 +56,8 @@ const tooGreat = (maximum: number) => new Refusal("less_than_equal", `Tiene que 
 
 const tooSmall = (minimum: number) => new Refusal("greater_than_equal", `Tiene que ser ${minimum} o más`, { ge: minimum });
 
+const notAbove = (limit: number) => new Refusal("greater_than", `Tiene que ser mayor que ${limit}`, { gt: limit });
+
 function readWholeNumber(input: unknown) {
   if (typeof input === "boolean") return Number(input);
   if (typeof input === "number") return Number.isInteger(input) ? input : new Refusal("int_from_float", NOT_WHOLE);
@@ -82,11 +84,12 @@ function readDecimalNumber(input: unknown) {
 }
 
 export const decimalNumber =
-  ({ decimals, refusal, minimum = -Infinity, maximum = Infinity }: { decimals: number; refusal: string; minimum?: number; maximum?: number }) =>
+  ({ decimals, refusal, above = -Infinity, minimum = -Infinity, maximum = Infinity }: { decimals: number; refusal: string; above?: number; minimum?: number; maximum?: number }) =>
   (input: unknown) => {
     const number = readDecimalNumber(input);
     if (number instanceof Refusal) return number;
     if (maximum < Infinity && !(number <= maximum)) return tooGreat(maximum);
+    if (above > -Infinity && !(number > above)) return notAbove(above);
     if (number < minimum) return tooSmall(minimum);
     return Number.isFinite(number) && Number(number.toFixed(decimals)) === number ? number : new Refusal("value_error", refusal, { error: {} });
   };
