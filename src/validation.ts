@@ -154,10 +154,12 @@ export const orNull = <Value>(field: (input: unknown) => Value) => (input: unkno
 
 export const optionalOrNull = <Value>(field: (input: unknown) => Value) => optional(orNull(field), undefined);
 
+export const decodeKeepingFirstMark = (bytes: ArrayBuffer) => new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes);
+
 export async function readBody(http: Context): Promise<unknown> {
   const bytes = await http.req.arrayBuffer();
   if (!bytes.byteLength) return null;
-  const text = new TextDecoder().decode(bytes);
+  const text = decodeKeepingFirstMark(bytes);
   if (!JSON_CONTENT.test(http.req.header("Content-Type") ?? "")) return text;
   try {
     return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
