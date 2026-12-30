@@ -45,7 +45,7 @@ function findDisplaced(sql: SqlStorage, athlete: StoredAthlete) {
     .sort((one, other) => one.category_id - other.category_id);
 }
 
-function moveRegistration(sql: SqlStorage, registrationId: number, categoryId: number) {
+export function moveRegistration(sql: SqlStorage, registrationId: number, categoryId: number) {
   sql.exec(
     `UPDATE registrations SET category_id = categories.id, first_weight_kg = NULL, second_weight_kg = NULL,
       weigh_in_status = ${INITIAL_WEIGH_IN_STATUS_IN_SQL}
