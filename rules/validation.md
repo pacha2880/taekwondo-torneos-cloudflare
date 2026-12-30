@@ -70,8 +70,10 @@ En `json_invalid`, `loc` es `["body", posición]` e `input` es `{}`. La posició
 
 ## Método que la ruta no acepta
 
-La ruta existe en el contrato, pero no con ese método: 405, y la cabecera `Allow` lista todos los que acepta. No se mira el token.
+La ruta existe en el contrato, pero no con ese método: 405 `Esta ruta no acepta GET; acepta DELETE, POST`. La cabecera `Allow` trae la misma lista: todos los que acepta, por orden alfabético. No se mira el token.
 
 | Caso | Situación | Resultado |
 |---|---|---|
-| validation-54 | `GET` a `/matches/1/forfeit`, que acepta `POST` y `DELETE` | 405 con `Allow: DELETE, POST` |
+| validation-54 | `GET` a `/matches/1/forfeit`, que acepta `POST` y `DELETE` | 405, acepta `DELETE, POST` |
+| validation-55 | `DELETE` a `/tournaments/1/start`, que solo acepta `POST` | 405, acepta `POST` |
+| validation-56 | `PUT` a `/categories/1/bracket`, que solo acepta `GET` | 405, acepta `GET` |

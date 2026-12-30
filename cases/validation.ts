@@ -1,10 +1,12 @@
-import { type Case, createUser, detail, forfeit, loadRound, podiums, roundWithBody, seeBracket, team, twoFighters, undo, updateUser, withdrawal } from "./scene.ts";
+import { type Case, createUser, detail, forfeit, loadRound, podiums, roundWithBody, seeBracket, start, team, twoFighters, undo, updateUser, withdrawal } from "./scene.ts";
 
 const problem = (type: string, loc: string[], msg: string, input: unknown, ctx?: object) => ({ type, loc, msg, input, ...(ctx ? { ctx } : {}) });
 const red = (type: string, msg: string, input: unknown, ctx?: object) => ({ detail: [problem(type, ["body", "red_points"], msg, input, ctx)] });
 const WHOLE = "Tiene que ser un número entero";
 const METHODS = "Tiene que ser uno de: 'points', 'withdrawal' o 'disqualification'";
 const next = (expected: number, sent: number) => detail(`El round que sigue es el ${expected}, no el ${sent}; recargá el combate`);
+
+const notAccepted = (method: string, accepted: string) => ({ status: 405, headers: { Allow: accepted }, body: detail(`Esta ruta no acepta ${method}; acepta ${accepted}`) });
 
 const ROLES = "Tiene que ser uno de: 'admin', 'control_table', 'inspector', 'weigh_in' o 'awards'";
 const YES_OR_NO = "Tiene que ser true o false";
@@ -70,5 +72,7 @@ export const validation: Case[] = [
   { id: "validation-49", scene: people, request: updateUser(1, { is_active: 0 }), status: 200, body: { is_active: false } },
   { id: "validation-50", scene: people, request: updateUser(1, { is_active: "OFF" }), status: 200, body: { is_active: false } },
   { id: "validation-51", scene: people, request: updateUser(2, { is_active: "Yes" }), status: 200, body: { is_active: true } },
-  { id: "validation-54", scene: twoFighters(), request: { ...forfeit(1, 1, {}, null), method: "GET", body: undefined }, status: 405, headers: { Allow: "DELETE, POST" } },
+  { id: "validation-54", scene: twoFighters(), request: { ...forfeit(1, 1, {}, null), method: "GET", body: undefined }, ...notAccepted("GET", "DELETE, POST") },
+  { id: "validation-55", scene: twoFighters(), request: { ...start(null), method: "DELETE" }, ...notAccepted("DELETE", "POST") },
+  { id: "validation-56", scene: twoFighters(), request: { ...seeBracket(1), method: "PUT" }, ...notAccepted("PUT", "GET") },
 ];
