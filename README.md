@@ -26,6 +26,12 @@ Ya está lista: GitHub guarda `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`. 
 2. Borra *Zone policy*, elige tu cuenta en *Account policy*, sigue con *Continue to summary* y *Create Token*.
 3. En GitHub, *Settings → Secrets and variables → Actions*, reemplaza `CLOUDFLARE_API_TOKEN`.
 
+## Las alertas
+
+Los errores 500 y cada versión nueva avisan a Telegram a través de `pacha-hub`, cuando GitHub tiene los secretos `ALERTS_URL` y `ALERTS_KEY`. El CI los pasa a Cloudflare al publicar: no se cargan en otro lado. Sin ellos no se manda nada y todo lo demás funciona.
+
+La clave es propia de este servidor. Se crea en el repo `pacha-hub`, con el cliente `taekwondo-cloudflare` y el canal `alertas-tkd`.
+
 ## Lo que decides tú
 
 [rules/gaps.md](rules/gaps.md) tiene los casos que nadie había definido. Ninguno frena las tareas.

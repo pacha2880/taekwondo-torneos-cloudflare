@@ -1,4 +1,4 @@
-# 49. Preparar el siguiente grupo de operaciones
+# 50. Preparar el siguiente grupo de operaciones
 
 ## Lograr
 
@@ -37,5 +37,5 @@ La API anterior está en https://github.com/pacha2880/taekwondo-tournament-manag
 
 ## Necesita
 
-- Las tareas 41 a 48, y ningún cupo de `QUOTA.md` sobre el 50 %. Si no se cumple, para: primero se decide si se sigue.
+- Las tareas 41 a 49, y ningún cupo de `QUOTA.md` sobre el 50 %. Si no se cumple, para: primero se decide si se sigue.
 - No es para una rutina: además de los dos repos, los choques pueden pedir una prueba en Cloudflare. Una sesión que pueda leer y escribir los dos repos. Si solo tiene este, para y pide el otro.

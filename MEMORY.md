@@ -27,6 +27,7 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 | 2026-12-30 | Las reglas del grupo 2 se decidieron sin esperar su respuesta. Se apartan de la API anterior en lo que lista `rules/dates_and_numbers.md`, con ★ en cada caso | Pacha lo pidió así en su rutina; el PR lista cada decisión |
 | 2026-12-30 | Las reglas del grupo 3 también se decidieron sin esperar su respuesta. Solo se aparta de la API anterior un texto con medio emoji, que daba un error 500: `rules/clubs.md` y `rules/athletes.md`, con ★ | Su permiso vale para todos los grupos |
 | 2026-12-30 | Las reglas del grupo 4 copian lo que hace la API anterior, sin ningún ★: `rules/registrations.md` y `rules/weigh_in.md`. Lo discutible está en `rules/gaps.md` | No apareció ningún error que corregir |
+| 2026-12-30 | Las alertas salen por `pacha-hub`, sin una tabla propia, y son una tarea aparte antes del grupo 5 | Pacha lo aprobó: así avisan mientras se hacen los demás grupos. El porqué de cada parte está en `GROUPS.md` |
 
 ## Tropiezos ya resueltos
 

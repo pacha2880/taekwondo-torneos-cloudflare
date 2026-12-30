@@ -4,9 +4,11 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkPublished } from "./published.mjs";
+import { announceRelease } from "./release_notice.mjs";
 
 const WORKER_DOES_NOT_EXIST = /\b10007\b|Worker "[^"]+" not found\./;
-const { CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID } = process.env;
+const { CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ALERTS_URL, ALERTS_KEY } = process.env;
+const hasAlerts = Boolean(ALERTS_URL && ALERTS_KEY);
 
 if (!CLOUDFLARE_API_TOKEN || !CLOUDFLARE_ACCOUNT_ID) {
   console.log("::warning::No se publicó: faltan los secretos CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID. Los pasos están en README.md.");
@@ -22,10 +24,13 @@ function needsSecretKey() {
   throw new Error(`No se pudo saber si SECRET_KEY ya existe, y crear otra cerraría todas las sesiones:\n${stderr || stdout}`);
 }
 
+if (!hasAlerts) console.log("::warning::No hay alertas: faltan los secretos ALERTS_URL y ALERTS_KEY.");
+
+const secrets = { ...(needsSecretKey() && { SECRET_KEY: randomBytes(32).toString("hex") }), ...(hasAlerts && { ALERTS_URL, ALERTS_KEY }) };
 const options = ["deploy"];
-if (needsSecretKey()) {
+if (Object.keys(secrets).length) {
   const file = join(mkdtempSync(join(tmpdir(), "secrets-")), "secrets.json");
-  writeFileSync(file, JSON.stringify({ SECRET_KEY: randomBytes(32).toString("hex") }), { mode: 0o600 });
+  writeFileSync(file, JSON.stringify(secrets), { mode: 0o600 });
   options.push("--secrets-file", file);
 }
 
@@ -37,3 +42,4 @@ const [address] = deployed.stdout.match(/https:\/\/\S+\.workers\.dev/) ?? [];
 if (!address) throw new Error("Se publicó, pero wrangler no mostró la dirección para comprobarla");
 const answering = await checkPublished(address);
 console.log(`::notice::Publicado en ${address}. Responden: ${answering.join(", ")}`);
+if (hasAlerts) console.log(await announceRelease(process.env));

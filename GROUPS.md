@@ -12,7 +12,8 @@ Las 84 operaciones que quedan después del piloto, en el orden en que se hacen. 
 | 6. Llamado y pantalla en vivo | `get_match`, `call_match_to_inspection`, `undo_match_call`, `set_match_inspection`, `get_live_board`, `stream_live_board`, `list_athlete_matches`, `list_club_matches` | sin preparar |
 | 7. Correcciones y exhibición | `create_match_correction`, `list_match_corrections`, `list_exhibition_candidates`, `create_exhibition_bracket`, `list_exhibition_brackets`, `get_exhibition_bracket`, `delete_exhibition_bracket` | sin preparar |
 | 8. Poomsae y premiación | `record_score`, `mark_absence`, `clear_absence`, `create_poomsae_score_correction`, `list_poomsae_score_corrections`, `get_poomsae_ranking`, `list_awards`, `mark_award_delivered`, `unmark_award_delivered`, `get_scoresheet` | sin preparar |
-| 9. Cierre y correos | `finish_tournament`, `list_outbox`, `retry_outbox`, `send_test_alert` | sin preparar |
+| 9. Cierre y correos | `finish_tournament`, `list_outbox`, `retry_outbox` | sin preparar |
+| Alertas (tarea 49, antes del grupo 5) | `send_test_alert`, y el aviso de cada error 500 | preparado |
 | 10. Cuentas de las familias | `read_my_account`, `list_my_athletes`, `create_my_athlete`, `read_my_athlete`, `update_my_athlete`, `list_my_athlete_eligible_categories`, `list_my_registrations`, `create_my_registration`, `delete_my_registration`, `list_accounts`, `update_account`, `link_athlete_to_account`, `unlink_athlete_from_account` | sin preparar |
 
 ## Lo que puede chocar con Cloudflare
@@ -24,6 +25,15 @@ Se resuelve al preparar el grupo, con la documentación oficial a la vista y una
 | 6 | la pantalla en vivo mira la base cada 0,2 s y mantiene la conexión hasta 30 minutos | cómo avisar solo cuando algo cambia, y cuánto cupo gasta cada persona mirando |
 | 9 | un vigilante revisa cada 60 s qué correos de cierre salen | cómo despertar solo cuando hace falta |
 | 10 | valida tokens de Google con claves que cambian | dónde se guardan esas claves para no pedirlas en cada pedido |
+
+## Lo que ningún contrato dice
+
+El grupo 9 trae además dos alertas de la API anterior, que el juez no ve porque solo compara respuestas y datos guardados. Sus filas van en `rules/alerts.md` y salen como la de un error 500, sin el correo, el nombre ni el texto de nadie:
+
+- **El servicio de correos rechaza la clave.** El correo queda retenido.
+- **Un correo de cierre agota sus intentos.** Un administrador puede reintentarlo.
+
+Un intento que falla y se va a repetir solo se registra: no pide hacer nada.
 
 ## Lo que ya se resolvió
 
@@ -47,3 +57,9 @@ Mientras calcula, el objeto no atiende otra cosa: unos 5 inicios de sesión por 
 - Son 30 por minuto porque en un coliseo todos salen por la misma conexión. Treinta contraseñas ocupan unos 6 segundos de cada minuto.
 - La cuenta es aproximada, y con `period` solo se puede elegir 10 o 60 segundos.
 - Medido el 2026-12-30 con un Worker de prueba en la cuenta pacha2881, ya borrado, con tope de 30: de 60 pedidos seguidos pasaron 31, igual en el objeto que en el Worker. Tras 65 segundos, de 90 pedidos de a 6 pasaron 18 en el objeto y 19 en el Worker. `CF-Connecting-IP` llega al objeto.
+
+**Alertas: por HTTP a `pacha-hub`, desde el Durable Object.** El hub elige el canal de Telegram y junta las repetidas; la API no nombra ninguno de los dos. No hay una tabla de alertas: si falla la base tampoco se podría escribir, y los errores ya quedan 7 días en los [registros de Cloudflare](https://developers.cloudflare.com/workers/observability/logs/workers-logs/), aunque el hub se caiga.
+
+- El hub está en la misma cuenta. La [documentación](https://developers.cloudflare.com/workers/runtime-apis/fetch/) pide `global_fetch_strictly_public` para llamar así a otro Worker.
+- Medido el 2026-12-30 con dos Workers de prueba en la cuenta pacha2881, ya borrados: el objeto llegó al hub en 5 de 5 pedidos con ese ajuste y en 5 de 5 sin él. Se pone igual, porque es lo que está documentado.
+- En la misma prueba, lo que quedó en marcha con `ctx.waitUntil` terminó 3 segundos después de responder, y un `console.error` del objeto apareció en `wrangler tail`. No se miró si queda guardado los 7 días.
