@@ -4,6 +4,15 @@ const IS_WAITING_IN_SQL = "matches.status = 'PENDING' AND NOT EXISTS (SELECT 1 F
 
 type WaitingCategory = { id: number; area_id: number | null; pending_matches: number };
 
+type AreaWithLoad = { id: number; load: number };
+
+function findLeastLoadedArea(areas: AreaWithLoad[]) {
+  const leastLoad = Math.min(...areas.map(({ load }) => load));
+  const area = areas.find(({ load }) => load === leastLoad);
+  if (!area) throw new Error("El torneo no tiene áreas donde repartir los combates");
+  return area;
+}
+
 function assignAreas(sql: SqlStorage, tournamentId: number) {
   const categories = sql
     .exec<WaitingCategory>(
@@ -25,9 +34,7 @@ function assignAreas(sql: SqlStorage, tournamentId: number) {
   for (const { area_id, pending_matches } of categories) for (const area of areas) if (area.id === area_id) area.load += pending_matches;
   for (const { id, area_id, pending_matches } of categories) {
     if (area_id !== null) continue;
-    const leastLoad = Math.min(...areas.map(({ load }) => load));
-    const area = areas.find(({ load }) => load === leastLoad);
-    if (!area) throw new Error("El torneo no tiene áreas donde repartir los combates");
+    const area = findLeastLoadedArea(areas);
     area.load += pending_matches;
     sql.exec("UPDATE categories SET area_id = ? WHERE id = ?", area.id, id);
   }
@@ -99,4 +106,31 @@ export function reorderQueue(sql: SqlStorage, areaId: number, matchIds: number[]
   const positions = [...positionById.values()].sort((one, other) => one - other);
   const changed = matchIds.map((id, place) => ({ id, position: positions[place]! })).filter(({ id, position }) => positionById.get(id) !== position);
   sql.exec("UPDATE matches SET queue_position = value ->> 'position' FROM json_each(?) WHERE matches.id = value ->> 'id'", JSON.stringify(changed));
+}
+
+export function emptyQueue(sql: SqlStorage, areaId: number, tournamentId: number) {
+  const areas = sql
+    .exec<AreaWithLoad>(
+      `SELECT id, (SELECT count(*) FROM matches WHERE area_id = areas.id AND ${IS_WAITING_IN_SQL}) AS load
+      FROM areas WHERE tournament_id = ? AND id <> ? ORDER BY id`,
+      tournamentId,
+      areaId,
+    )
+    .toArray();
+  const waiting = sql
+    .exec<{ id: number; bracket_id: number; category_id: number | null }>(
+      `SELECT matches.id, bracket_id, category_id
+      FROM matches JOIN brackets ON brackets.id = bracket_id
+      WHERE area_id = ? AND ${IS_WAITING_IN_SQL}
+      ORDER BY queue_position, matches.id`,
+      areaId,
+    )
+    .toArray();
+  for (const matches of Map.groupBy(waiting, ({ bracket_id }) => bracket_id).values()) {
+    const area = findLeastLoadedArea(areas);
+    area.load += matches.length;
+    moveToEndOfQueue(sql, area.id, matches.map(({ id }) => id));
+    sql.exec("UPDATE categories SET area_id = ? WHERE id = ?", area.id, matches[0]!.category_id);
+  }
+  sql.exec("UPDATE matches SET area_id = NULL, queue_position = NULL WHERE area_id = ?", areaId);
 }
