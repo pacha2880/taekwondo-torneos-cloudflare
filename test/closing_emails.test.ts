@@ -4,6 +4,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { hall, pending } from "../cases/areas";
 import { athlete, registration, type Row, type Scene, scene, tournament } from "../cases/scene";
 import { ClosingEmails } from "../src/closing_emails";
+import { scheduleAfterChangingTournament } from "../src/closing_rounds";
 import { sendEmail } from "../src/email_service";
 import { Database } from "../src/index";
 import { LiveBoards } from "../src/live_boards";
@@ -138,5 +139,14 @@ test("un torneo que no se pudo armar no atrasa al que cierra antes de un minuto"
     await run();
     queries.mockRestore();
     expect(await storage.getAlarm()).toBe(closing);
+  });
+});
+
+test("si se edita un torneo durante una vuelta y el objeto muere, los pendientes no quedan olvidados", () => {
+  const emails = [{ id: 1, tournament_id: 1, to_email: "familia@torneo.example", subject: "Asunto", body: "Texto", status: "PENDING", attempts: 0, created_at: stored(0) }];
+  const tournaments = [tournament(1, "REGISTRATION_OPEN", { registration_deadline: stored(Date.now() + HOUR) })];
+  return inADatabase("edición a la vez", familyOfOne({ tournaments, outbox_emails: emails }), async ({ storage }) => {
+    await scheduleAfterChangingTournament(storage, { ...env, ...SETTINGS });
+    expect(await storage.getAlarm()).toBeLessThanOrEqual(Date.now() + MINUTE);
   });
 });

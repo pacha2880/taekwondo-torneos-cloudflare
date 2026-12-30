@@ -1,5 +1,5 @@
 import { type Alert, alertIfConfigured } from "./alerts";
-import { countEmailsLeftToday, scheduleAfterFailedRound, scheduleAfterRound } from "./closing_rounds";
+import { countEmailsLeftToday, IS_TO_BE_CLOSED_IN_SQL, scheduleAfterFailedRound, scheduleAfterRound } from "./closing_rounds";
 import { type ClosingTournament, type Enrolled, type Family, writeToFamily, writeToOrganizer } from "./closing_texts";
 import { findEmailService, sendEmail } from "./email_service";
 import type { LiveBoards } from "./live_boards";
@@ -51,7 +51,7 @@ export class ClosingEmails {
   #queueOfClosedTournaments(now: string, report: (error: Error) => void) {
     const { sql } = this.storage;
     const closed = sql
-      .exec<ClosingTournament>("SELECT id, name, date, location FROM tournaments WHERE status <> 'DRAFT' AND registration_deadline <= ? AND closing_emails_queued_at IS NULL ORDER BY id", now)
+      .exec<ClosingTournament>(`SELECT id, name, date, location FROM tournaments WHERE ${IS_TO_BE_CLOSED_IN_SQL} AND registration_deadline <= ? ORDER BY id`, now)
       .toArray();
     for (const tournament of closed)
       try {

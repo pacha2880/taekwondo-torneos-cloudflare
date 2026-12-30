@@ -1,13 +1,13 @@
 import { findEmailService } from "./email_service";
-import { storedTime } from "./stored_values";
+import { firstMillisecondFrom, storedTime } from "./stored_values";
 
 const MOST_EMAILS_A_DAY = 300;
 const MILLISECONDS_BETWEEN_ROUNDS = 60_000;
 const MILLISECONDS_PER_DAY = 86_400_000;
 
-const startOfDay = (time: number) => time - (time % MILLISECONDS_PER_DAY);
+export const IS_TO_BE_CLOSED_IN_SQL = "status <> 'DRAFT' AND closing_emails_queued_at IS NULL";
 
-const firstMillisecondFrom = (stored: string) => Date.parse(`${stored.slice(0, -3).replace(" ", "T")}Z`) + (stored.endsWith("000") ? 0 : 1);
+const startOfDay = (time: number) => time - (time % MILLISECONDS_PER_DAY);
 
 const earliest = (times: (number | null)[]) => {
   const known = times.filter((time) => time !== null);
@@ -25,7 +25,7 @@ const unlessNoneLeftToday = (sql: SqlStorage, now: number, time: number) => (cou
 
 function findNextClosing(sql: SqlStorage, timeIfAlreadyDue: number, now = timeIfAlreadyDue) {
   const waiting = sql
-    .exec<{ deadline: string }>("SELECT registration_deadline AS deadline FROM tournaments WHERE status <> 'DRAFT' AND closing_emails_queued_at IS NULL AND registration_deadline IS NOT NULL")
+    .exec<{ deadline: string }>(`SELECT registration_deadline AS deadline FROM tournaments WHERE ${IS_TO_BE_CLOSED_IN_SQL} AND registration_deadline IS NOT NULL`)
     .toArray();
   return earliest(waiting.map(({ deadline }) => firstMillisecondFrom(deadline)).map((closing) => (closing > now ? closing : timeIfAlreadyDue)));
 }
@@ -39,8 +39,9 @@ export async function scheduleIfForgotten(storage: DurableObjectStorage) {
 }
 
 export async function scheduleAfterChangingTournament(storage: DurableObjectStorage, env: Env) {
-  const retry = hasEmailsToSend(storage.sql, env) ? await storage.getAlarm() : null;
-  await schedule(storage, earliest([findNextClosing(storage.sql, Date.now()), retry]));
+  const now = Date.now();
+  const sending = hasEmailsToSend(storage.sql, env) ? ((await storage.getAlarm()) ?? now + MILLISECONDS_BETWEEN_ROUNDS) : null;
+  await schedule(storage, earliest([findNextClosing(storage.sql, now), sending]));
 }
 
 export async function scheduleNow(storage: DurableObjectStorage, env: Env) {
