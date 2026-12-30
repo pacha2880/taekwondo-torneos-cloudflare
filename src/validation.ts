@@ -4,7 +4,7 @@ import { type FieldProblem, Problem } from "./problems";
 const LEAST_INTEGER = -2147483648;
 const GREATEST_INTEGER = 2147483647;
 const WHOLE_NUMBER_AS_TEXT = /^[+-]?\d+(_\d+)*(\.0+)?$/;
-const JSON_CONTENT = /^application\/([\w.-]+\+)?json\b/i;
+const JSON_CONTENT = /^application\/([\w.-]+\+)?json\s*(;|$)/i;
 const NOT_WHOLE = "Tiene que ser un número entero";
 
 export class Refusal {
