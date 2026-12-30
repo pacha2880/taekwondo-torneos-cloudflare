@@ -13,22 +13,15 @@ const honoPath = (contractPath: string) => contractPath.replace(/\{(\w+)\}/g, ":
 
 const acceptedMethods = [...Map.groupBy(routes, ({ path }) => path)].map(([path, accepting]) => [path, accepting.map(({ method }) => method).sort()] as const);
 
-export function createApi(storage: DurableObjectStorage, env: Env, finishAfterResponding: (work: Promise<void>) => void = () => {}) {
+export function createApi(storage: DurableObjectStorage, env: Env, finishAfterResponding: (work: Promise<void>) => void = () => {}, liveBoards = new LiveBoards(storage), liveStreams = new LiveStreams(liveBoards)) {
   const api = new Hono<{ Variables: { operation: string } }>();
-  const liveBoards = new LiveBoards(storage);
-  const liveStreams = new LiveStreams(liveBoards);
   const report = (error: Error, operation: string) => {
     console.error(error);
     finishAfterResponding(alertUnexpectedError(env, error, operation));
   };
   api.use(async (http, next) => {
     await next();
-    try {
-      liveStreams.announceChanges();
-    } catch (error) {
-      report(error as Error, http.get("operation"));
-      liveStreams.closeAll();
-    }
+    liveStreams.announceChangesOrClose((error) => report(error, http.get("operation")));
   });
   for (const { operation, method, path } of routes) {
     const implementation = operations[operation];

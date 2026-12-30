@@ -1,6 +1,6 @@
 # Cupos gratis en un día de torneo
 
-**Con 600 teléfonos mirando entra: el cupo más usado son las filas leídas, con el 39 %, y el 42 % con la pantalla en vivo.** Los seis quedan debajo del 50 %. Las cuentas de abajo que parten de «39,3 %» no suman todavía ese 2,5 %.
+**Con 600 teléfonos mirando entra: el cupo más usado son las filas leídas, con el 39 %, y el 42 % con la pantalla en vivo.** Los seis quedan debajo del 50 %. Las cuentas de abajo que parten de «39,3 %» no suman todavía ese 2,5 %, ni el 0,1 % que agregó mirar al despertar si hay un torneo por cerrar.
 
 Medido el 2026-12-29 con un torneo inventado de 300 inscritos. Las filas por pedido son medidas; cuánta gente mira y cuántas veces es un supuesto, y el total del día es la multiplicación.
 
@@ -11,7 +11,7 @@ Medido el 2026-12-29 con un torneo inventado de 300 inscritos. Las filas por ped
 | Pedidos al Worker | 100.000 por día | 10.761 | 10,8 % |
 | Pedidos al Durable Object | 100.000 por día | 10.761 | 10,8 % |
 | Duración del Durable Object | 13.000 GB-s por día | 4.608, como máximo | 35,4 % |
-| **Filas leídas** | **5.000.000 por día** | **1.965.609** | **39,3 %** |
+| **Filas leídas** | **5.000.000 por día** | **1.969.209** | **39,4 %** |
 | Filas escritas | 100.000 por día | 5.265 | 5,3 % |
 | Espacio | 5 GB en total | 0,27 MB | menos de 0,01 % |
 
@@ -33,7 +33,7 @@ El torneo medido tiene 40 llaves de 2, 3, 5, 8 y 12 inscritos (240 personas), 30
 | `get_bracket` | 6.580 | 600 teléfonos la miran 10 veces y la mesa la recarga tras cada uno de los 580 cambios | 121,6 | 800.292 | 0 |
 | `list_tournament_podiums` | 2.400 | 600 teléfonos los miran 3 veces y una pantalla los pide cada minuto | 1.730 al calcular, 2 al mirar | 436.800 | 500 |
 | `get_tournament_ranking` | 1.200 | 600 teléfonos lo miran 2 veces | 1.973 al calcular, 2 al mirar | 495.150 | 500 |
-| Despertar el objeto | hasta 3.600 | se duerme a los 10 s sin pedidos; al despertar comprueba que las tablas existan | 57 | 205.200 | 0 |
+| Despertar el objeto | hasta 3.600 | se duerme a los 10 s sin pedidos; al despertar comprueba que las tablas existan y, si no hay una alarma puesta, busca torneos por cerrar: una fila más por cada torneo guardado | 58 | 208.800 | 0 |
 
 - Los 600 teléfonos son uno por inscrito y uno por acompañante. Se eligieron antes de ver las filas y no se ajustaron después.
 - Las lecturas se midieron con todos los combates resueltos y las notas de poomsae cargadas, que es cuando más filas hay. `get_bracket` es el promedio de lo que ve cada competidor: el de una llave de 12 lee más que el de una de 2.
@@ -185,4 +185,4 @@ Antes, `list_tournament_podiums` y `get_tournament_ranking` recorrían el torneo
 - No se mide el tiempo de procesador por pedido.
 - Todo salió de la prueba local, con el mismo motor que usa Cloudflare; no se comparó con el panel de la cuenta.
 
-La prueba está en `test/quota.test.ts` y falla si cambia lo que gasta una operación. Entonces hay que corregir también este archivo. El despertar se mide con una copia de la consulta de `src/database.ts`: si esa consulta cambia, hay que cambiar la copia.
+La prueba está en `test/quota.test.ts` y falla si cambia lo que gasta una operación. Entonces hay que corregir también este archivo. El despertar se mide con una copia de la consulta de `src/database.ts`, y si esa consulta cambia, hay que cambiar la copia; más lo que lee `scheduleIfForgotten`.

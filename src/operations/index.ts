@@ -63,6 +63,7 @@ import { read_current_user } from "./read_current_user";
 import { record_score } from "./record_score";
 import { record_weigh_in } from "./record_weigh_in";
 import { reorder_area_queue } from "./reorder_area_queue";
+import { retry_outbox } from "./retry_outbox";
 import { send_test_alert } from "./send_test_alert";
 import { set_match_inspection } from "./set_match_inspection";
 import { start_tournament } from "./start_tournament";
@@ -143,6 +144,7 @@ export const operations: Record<string, Operation | undefined> = {
   record_score,
   record_weigh_in,
   reorder_area_queue,
+  retry_outbox,
   send_test_alert,
   set_match_inspection,
   start_tournament,

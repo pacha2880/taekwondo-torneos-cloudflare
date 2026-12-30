@@ -5,6 +5,7 @@ import { callMatch, correctMatch, deliverAward, inspectMatch, listAwards, record
 import { sentBy } from "../judge/bindings";
 import { athlete, bracket, category, forfeit, loadRound, podiums, ranking, registration, type Request as Sent, type Row, scene, seeBracket, start, tournament, undo } from "../cases/scene";
 import { createApi } from "../src/api";
+import { scheduleIfForgotten } from "../src/closing_rounds";
 import { DATABASE_NAME } from "../src/index";
 
 const SPARRING_SIZES = Array.from({ length: 8 }, () => [2, 3, 5, 8, 12]).flat();
@@ -112,7 +113,10 @@ async function measureDay(storage: DurableObjectStorage) {
 
   const waking = sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'calculated_results'");
   waking.toArray();
-  return { usage, calculated, resolved, writtenBeforeTheDay, writtenByCorrectedScore: correctedScore.rowsWritten, readOnWaking: waking.rowsRead, bytes };
+  cursors.length = 0;
+  await scheduleIfForgotten(Object.assign(recordingCursors(storage, cursors), { getAlarm: async () => null, setAlarm: async () => {} }));
+  const readOnWaking = cursors.reduce((total, { rowsRead }) => total + rowsRead, waking.rowsRead);
+  return { usage, calculated, resolved, writtenBeforeTheDay, writtenByCorrectedScore: correctedScore.rowsWritten, readOnWaking, bytes };
 }
 
 test("un torneo de 300 inscritos gasta lo que dice QUOTA.md", async () => {
@@ -135,7 +139,7 @@ test("un torneo de 300 inscritos gasta lo que dice QUOTA.md", async () => {
     resolved: 200,
     writtenBeforeTheDay: 2644,
     writtenByCorrectedScore: 3,
-    readOnWaking: 57,
+    readOnWaking: 58,
     bytes: 274432,
   });
 });
