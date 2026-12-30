@@ -99,11 +99,12 @@ export const unchangedIfNull = <Value>(field: (input: unknown) => Value) => opti
 export const optionalOrNull = <Value>(field: (input: unknown) => Value) => optional((input) => (input === null ? null : field(input)), undefined);
 
 export async function readBody(http: Context): Promise<unknown> {
-  const text = await http.req.text();
-  if (text === "") return null;
+  const bytes = await http.req.arrayBuffer();
+  if (!bytes.byteLength) return null;
+  const text = new TextDecoder().decode(bytes);
   if (!JSON_CONTENT.test(http.req.header("Content-Type") ?? "")) return text;
   try {
-    return JSON.parse(text);
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   } catch (error) {
     const position = Number(/position (\d+)/.exec((error as Error).message)?.[1] ?? text.length);
     throw new Problem(422, [{ type: "json_invalid", loc: ["body", position], msg: "El cuerpo no es un JSON válido", input: {}, ctx: { error: "JSON mal formado" } }]);
