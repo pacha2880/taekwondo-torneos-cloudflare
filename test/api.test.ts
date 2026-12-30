@@ -6,7 +6,7 @@ const get = (path: string) => exports.default.fetch(new Request(`http://api${pat
 
 test("health responde ok con la base creada", async () => {
   const response = await get("/health");
-  expect([response.status, await response.json()]).toEqual([200, { status: "ok" }]);
+  expect([response.status, await response.json()]).toEqual([200, { status: "ok", version: "local" }]);
 });
 
 test("una operación del contrato sin escribir responde 501", async () => {
