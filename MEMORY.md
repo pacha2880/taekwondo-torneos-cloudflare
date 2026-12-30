@@ -29,7 +29,7 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 | 2026-12-30 | Las reglas del grupo 4 copian lo que hace la API anterior, sin ningún ★: `rules/registrations.md` y `rules/weigh_in.md`. Lo discutible está en `rules/gaps.md` | No apareció ningún error que corregir |
 | 2026-12-30 | Las reglas del grupo 5 copian lo que hace la API anterior, salvo un nombre o un color con medio emoji, que daba un error 500: `rules/areas.md`, con ★. Lo discutible está en `rules/gaps.md` | Es el mismo arreglo que en los clubes y los atletas |
 | 2026-12-30 | Las reglas del grupo 6 copian lo que hace la API anterior, salvo tres detalles de la pantalla en vivo que eran errores: `rules/live.md`, con ★. Lo discutible está en `rules/gaps.md` | Un estado viejo después de la fecha límite, una conexión que podía quedar muda y un error repetido |
-| 2026-12-30 | La pantalla en vivo guarda los combates en la memoria del objeto, y `total_changes()` de SQLite dice si algo cambió | No gasta filas, y una operación nueva no puede olvidarse de avisar: si no dice qué llave tocó, se lee todo de nuevo |
+| 2026-12-30 | La pantalla en vivo guarda los combates en la memoria del objeto, y `total_changes()` de SQLite dice si algo cambió | No gasta filas, y una operación nueva no puede olvidarse de avisar: si no dice qué llave tocó, se lee todo de nuevo. En `src/live_boards.ts`, `saveMatch` dice cuál y `saveWhatIsNotShown` dice que el cambio no se ve |
 | 2026-12-30 | Las alertas salen por `pacha-hub`, sin una tabla propia, y son una tarea aparte antes del grupo 5 | Pacha lo aprobó: así avisan mientras se hacen los demás grupos. El porqué de cada parte está en `GROUPS.md` |
 
 ## Tropiezos ya resueltos
