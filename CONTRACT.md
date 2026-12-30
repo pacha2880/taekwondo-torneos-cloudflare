@@ -1,6 +1,6 @@
 # El contrato entero
 
-Las 94 operaciones del contrato están escritas y publicadas, y juntas hacen lo mismo que la API anterior: **1.600 torneos grabados, 105.094 pasos comparados, cero diferencias**. Medido el 2026-12-30 sobre el commit `dfe5260`. La API anterior es la rama `dev` de `taekwondo-tournament-manager`, en el commit `169ba59`.
+Las 92 operaciones del contrato están escritas y publicadas, y juntas hacen lo mismo que la API anterior: **1.600 torneos grabados, 105.094 pasos comparados, cero diferencias**. Medido el 2026-12-30 sobre el commit `dfe5260`. La API anterior es la rama `dev` de `taekwondo-tournament-manager`, en el commit `169ba59`.
 
 Todavía no se puede cambiar una por otra: falta lo que dice «Qué falta para reemplazar la API anterior».
 
@@ -8,7 +8,7 @@ Todavía no se puede cambiar una por otra: falta lo que dice «Qué falta para r
 
 | Comando | Resultado | Tiempo |
 |---|---|---:|
-| `npm run cases` | 2.230 casos pasan | 42 s |
+| `npm run cases` | 2.229 casos pasan | 42 s |
 | `npm run judge -- --all`, en cuatro partes a la vez | 1.600 partidas pasan | 2 min 12 s |
 
 En cada paso el juez compara la respuesta y lo que quedó guardado. Los pasos se contaron aparte, leyendo los archivos, y coinciden con los que contó el juez en cada operación.
@@ -17,7 +17,7 @@ En cada paso el juez compara la respuesta y lo que quedó guardado. Los pasos se
 
 **El contrato:** se comparó `contract/openapi.json` con el que da hoy la API anterior. Hay dos diferencias, las dos agregadas: `login` puede responder 400 y 429.
 
-**Los ★:** los 2.230 casos se corrieron también contra la API anterior. No coinciden 62: 48 llevan ★ y los otros 14 son de alertas, que `check_cases.py` no sabe configurar allá. No apareció ninguna diferencia sin anotar. Dos ★, `alert-05` y `closing-31`, salen iguales porque lo que cambia ahí es la configuración o cuántas alertas salen, y ese script no lo mira.
+**Los ★:** los 2.229 casos se corrieron también contra la API anterior. No coinciden 62: 48 llevan ★ y los otros 14 son de alertas, que `check_cases.py` no sabe configurar allá. No apareció ninguna diferencia sin anotar. Dos ★, `alert-05` y `closing-31`, salen iguales porque lo que cambia ahí es la configuración o cuántas alertas salen, y ese script no lo mira.
 
 ## Qué falló
 
@@ -31,6 +31,8 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 
 ## Pasos de cada operación
 
+| Operación | Partidas | Pasos | Aceptados | Rechazados |
+|---|---:|---:|---:|---:|
 | `login` | 60 | 299 | 151 | 148 |
 | `read_current_user` | 88 | 324 | 131 | 193 |
 | `list_clubs` | 79 | 183 | 183 | 0 |
@@ -132,7 +134,7 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 
 | Qué | Cuánto | Filas leídas |
 |---|---|---:|
-| La tabla de `QUOTA.md`: llaves, podios, ranking, rounds y despertar | 600 teléfonos | 1.972.809 |
+| La tabla de `QUOTA.md`: llaves, podios, ranking, rounds y despertar. Son sus 1.969.209 filas y 3.600 más, una por despertar, con un solo torneo guardado | 600 teléfonos | 1.972.809 |
 | Pantalla en vivo, con llamado e inspección | 200 combates | 127.236 |
 | Cambios que obligan a leer toda la pantalla de nuevo | 20 | 81.440 |
 | Entregar premios, y ver la lista | 300 y 10 veces | 75.200 |
@@ -153,7 +155,8 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 1. **La barra al final**, como `/clubs/`: la anterior redirige y la nueva responde 404. Espera tu respuesta en el [PR 151](https://github.com/pacha2880/taekwondo-torneos-cloudflare/pull/151).
 2. **Tres secretos en GitHub.** El CI avisa que faltan `FIREBASE_PROJECT_ID`, sin el que ninguna familia puede entrar, y `BREVO_API_KEY` y `MAIL_FROM`, sin los que no salen los correos de cierre. `ORGANIZER_EMAIL`, para la copia al organizador, es optativo y el CI no avisa si falta. Los pasos están en `README.md`.
 3. **La dirección del frontend** en `CORS_ORIGINS`: hoy vale `*`.
-4. **Los vacíos** de `rules/gaps.md`: la API nueva copia lo que hacía la anterior. Ninguno impide el cambio.
+4. **La página de documentación.** La anterior la muestra en `/docs` y `/redoc`, con el contrato en `/openapi.json`, y su guía manda ahí al frontend. La nueva responde 404 en las tres: el contrato está solo en `contract/openapi.json`, en este repo. Hay que decidir si se sirve.
+5. **Los vacíos** de `rules/gaps.md`: la API nueva copia lo que hacía la anterior. Ninguno impide el cambio.
 
 ### Lo que va a notar quien usa la API
 
@@ -164,11 +167,12 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 - **Un formulario de `login` mal armado** responde 400, o 422 si los datos llegan como archivos.
 - **Los nombres del equipo se guardan sin espacios alrededor.**
 - **`/health` da otra versión**, `1.0.0-beta.<número>`.
-- **La marca de la pantalla en vivo** cambia al vencer la fecha límite; antes quedaba el estado viejo.
+- **La pantalla en vivo** pasa a `weigh_in` al vencer la fecha límite; antes podía quedar el estado viejo. El `: ping` sale cada 15 segundos aunque haya cambios que no se ven.
+- **Los correos de cierre** salen de a 40 por minuto, no todos juntos. Lo demás que cambia en ellos está al final de `rules/outbox.md`.
 - **Reintentar los correos** sin `MAIL_FROM` responde 409.
 - **Un método que la ruta no acepta** responde el mismo 405, y su cabecera nombra todos los que sí.
 
-Los demás ★ son datos raros que antes daban un error 500 o se guardaban mal: medio emoji, fechas fuera de los años 1 a 9999 y números enormes. También cambian los textos de dos errores de conexión.
+Los demás ★ son casos raros, como medio emoji o fechas fuera de los años 1 a 9999. Cada uno está en `rules/`, marcado.
 
 ### Cómo se pasan los datos: qué hay que decidir
 
