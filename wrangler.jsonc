@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "taekwondo-torneos",
-  "main": "src/index.ts",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-12-16",
   "compatibility_flags": ["global_fetch_strictly_public"],
   "observability": { "enabled": true, "redact_query_string": true },
