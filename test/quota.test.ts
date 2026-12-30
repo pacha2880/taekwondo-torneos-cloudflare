@@ -1,7 +1,7 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { expect, test } from "vitest";
-import { callMatch, inspectMatch, seeLive, watchLive } from "../cases/requests";
+import { callMatch, inspectMatch, seeAthleteMatches, seeLive, watchLive } from "../cases/requests";
 import { sentBy } from "../judge/bindings";
 import { athlete, bracket, category, forfeit, loadRound, podiums, ranking, registration, type Request as Sent, type Row, scene, seeBracket, start, tournament, undo } from "../cases/scene";
 import { createApi } from "../src/api";
@@ -346,10 +346,10 @@ test("la foto de la pantalla en vivo lee lo que dice QUOTA.md, y nada si ya est�
       const { areas } = await response.json<{ areas: { next_matches: unknown[] }[] }>();
       return { shown: areas.flatMap(({ next_matches }) => next_matches).length, read };
     };
-    return { first: await look(), second: await look() };
+    return { first: await look(), second: await look(), matchesOfOneAthlete: (await ask(seeAthleteMatches())).read };
   });
 
-  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ first: { shown: 200, read: 2153 }, second: { shown: 200, read: 0 } });
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ first: { shown: 200, read: 2153 }, second: { shown: 200, read: 0 }, matchesOfOneAthlete: 1 });
 });
 
 const READY_TO_CALL = "SELECT id FROM matches WHERE bracket_id < 1000 AND status = 'PENDING' AND athlete_red_id IS NOT NULL AND athlete_blue_id IS NOT NULL ORDER BY queue_position, area_id LIMIT 1";
