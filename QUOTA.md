@@ -183,7 +183,7 @@ Medido el 2026-12-30 al preparar el grupo 10, con el código de ensayo, que no s
 | `create_my_athlete` | 3.022 | 4 |
 | `update_my_athlete`, y 495 más para la pantalla en vivo | 3.011, y 3.277 si cambia de categoría | 2 a 5 |
 | `list_my_athlete_eligible_categories` | 262 | 0 |
-| `list_my_registrations`, con dos | 27 | 0 |
+| `list_my_registrations`, con dos de un mismo atleta | 22 | 0 |
 | `create_my_registration` | 294 | 4 |
 | `delete_my_registration` | 6 | 1 |
 | `list_accounts` | 1.501 | 0 |
