@@ -10,6 +10,7 @@ import { createApi } from "../src/api";
 type Ask = (request: Sent) => Promise<Response>;
 
 const TIMERS = ["Date", "setTimeout", "clearTimeout"] as const;
+const LONGEST_TEST_MILLISECONDS = 5000;
 const FIRST_LOOK = /^retry: 3000\n\nevent: snapshot\ndata: .*\n\n$/;
 
 beforeEach(() => vi.useFakeTimers({ toFake: [...TIMERS], now: new Date(NOW) }));
@@ -49,7 +50,7 @@ test("dos conexiones reciben lo mismo", () =>
     const { value } = await first.read();
     expect(readArea(value)).toEqual(areaEvent({ id: 1, phase: "called" }));
     expect((await second.read()).value).toBe(value);
-  }));
+  }), LONGEST_TEST_MILLISECONDS);
 
 test("una conexión que se va no deja relojes y no rompe a la otra", () =>
   inATournament("una se va", async (ask) => {
@@ -61,7 +62,7 @@ test("una conexión que se va no deja relojes y no rompe a la otra", () =>
     expect(readArea((await staying.read()).value)).toEqual(areaEvent({ id: 1, phase: "called" }));
     await staying.cancel();
     expect(vi.getTimerCount()).toBe(0);
-  }));
+  }), LONGEST_TEST_MILLISECONDS);
 
 test("una conexión que no lee recibe solo lo último, y ningún ping acumulado", () =>
   inATournament("una no lee", async (ask) => {
@@ -75,7 +76,7 @@ test("una conexión que no lee recibe solo lo último, y ningún ping acumulado"
       { id: 1, next_matches: [{ id: 2, phase: "called" }] },
       { id: 2, next_matches: [{ id: 3 }, { id: 1, phase: "called" }] },
     ]);
-  }));
+  }), LONGEST_TEST_MILLISECONDS);
 
 test("si leer la foto falla después de guardar un round, el round responde 201 y las conexiones se cierran", () =>
   inATournament("falla al avisar", async (ask, storage) => {
@@ -91,7 +92,7 @@ test("si leer la foto falla después de guardar un round, el round responde 201 
     expect([(await first.read()).done, (await second.read()).done]).toEqual([true, true]);
     expect(logged.mock.calls).toEqual([[failure]]);
     expect(vi.getTimerCount()).toBe(0);
-  }));
+  }), LONGEST_TEST_MILLISECONDS);
 
 test("ver los podios guarda el cálculo y no manda nada", () =>
   inATournament("ver los podios", async (ask) => {
@@ -99,4 +100,4 @@ test("ver los podios guarda el cálculo y no manda nada", () =>
     expect((await ask(podiums())).status).toBe(200);
     expect((await ask(callMatch(3))).status).toBe(200);
     expect(readArea((await reader.read()).value)).toEqual(areaEvent({ id: 3, phase: "called" }));
-  }));
+  }), LONGEST_TEST_MILLISECONDS);
