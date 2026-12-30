@@ -22,7 +22,7 @@ API de torneos en un Worker de Cloudflare, con todos los datos en un solo Durabl
 | `judge/` | torneos grabados de la API anterior, para comparar | con etiqueta |
 | `contract/` | rutas y formas de los datos | con etiqueta |
 
-También van con etiqueta `src/schema.sql`, `scripts/`, `.github/` y `vitest.config.ts`. Es `cambia-reglas`, en el PR; sin ella el CI lo rechaza. La pone la sesión:
+También van con etiqueta `src/schema.sql`, `src/calculated_results.sql`, `scripts/`, `.github/` y `vitest.config.ts`. Es `cambia-reglas`, en el PR; sin ella el CI lo rechaza. La pone la sesión:
 
 - **Sin preguntar, si no cambia qué tiene que pasar:** arreglar el juez, un script o el CI, o agregar una fila y su caso con lo que la API anterior ya hace y el juez confirma. Va en un PR sin nada de `src/`, no toca filas ni casos que ya existen y comprueba que una respuesta mala sigue fallando.
 - **Con el sí de Pacha en el chat, todo lo demás.** Si en su pedido ya dijo qué tiene que pasar, ese es el sí. Si no, pregúntale en una línea y anota su respuesta en el PR. En las tareas 05 a 10 no se le pregunta: vale «Tareas 05 a 10» de [do-task](.claude/skills/do-task/SKILL.md).

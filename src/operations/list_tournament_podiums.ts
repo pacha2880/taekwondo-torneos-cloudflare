@@ -1,16 +1,12 @@
 import type { Operation } from "../api";
 import { findMedals } from "../medals";
-import { requirePublishedResults } from "../published_results";
+import { calculateOnce, requirePublishedResults } from "../published_results";
 import { integer, validate } from "../validation";
 
 type Medalist = { id: number; name: string; club_id: number; club_name: string };
 
-export const list_tournament_podiums: Operation = ({ http, storage }) => {
-  const { sql } = storage;
-  const { tournament_id } = validate(http, { tournament_id: integer() });
-  requirePublishedResults(sql, tournament_id);
-
-  const podiums = findMedals(sql, tournament_id);
+function calculatePodiums(sql: SqlStorage, tournamentId: number) {
+  const podiums = findMedals(sql, tournamentId);
   const medalistIds = podiums.flatMap(({ gold, silver, bronze }) => [gold, silver, bronze]).filter((athleteId) => athleteId !== null);
   const medalists = sql
     .exec<Medalist>(
@@ -23,5 +19,15 @@ export const list_tournament_podiums: Operation = ({ http, storage }) => {
   const medalistById = new Map(medalists.map((medalist) => [medalist.id, medalist]));
   const medalist = (athleteId: number | null) => (athleteId === null ? null : medalistById.get(athleteId)!);
 
-  return http.json(podiums.map(({ has_bracket, ...podium }) => ({ ...podium, gold: medalist(podium.gold), silver: medalist(podium.silver), bronze: medalist(podium.bronze) })));
+  return podiums.map(({ has_bracket, ...podium }) => ({ ...podium, gold: medalist(podium.gold), silver: medalist(podium.silver), bronze: medalist(podium.bronze) }));
+}
+
+export const list_tournament_podiums: Operation = ({ http, storage }) => {
+  const { sql } = storage;
+  const { tournament_id } = validate(http, { tournament_id: integer() });
+  const podiums = storage.transactionSync(() => {
+    requirePublishedResults(sql, tournament_id);
+    return calculateOnce(sql, tournament_id, "podiums", () => calculatePodiums(sql, tournament_id));
+  });
+  return http.json(podiums);
 };

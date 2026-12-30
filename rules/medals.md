@@ -1,6 +1,6 @@
 # Medallas, podios y ranking
 
-`list_tournament_podiums` y `get_tournament_ranking` se calculan al pedirlos, con lo que haya hasta ese momento.
+`list_tournament_podiums` y `get_tournament_ranking` muestran lo que haya hasta el momento en que se piden.
 
 | Podio | Ranking | Situación | Resultado |
 |---|---|---|---|

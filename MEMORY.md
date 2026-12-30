@@ -19,6 +19,7 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 | 2026-12-29 | Se publica en la cuenta de Cloudflare pacha2881, en https://taekwondo-torneos.pacha2881.workers.dev | Es la suya; el token no llega a otras cuentas |
 | 2026-12-29 | La ruta nueva la comprueba en producción el CI (`scripts/published.mjs`), no la sesión | Pacha no quiere dar aprobaciones, y la red de una sesión puede no llegar a producción |
 | 2026-12-29 | El juez reinicia los ids en cada partida y salta los que la grabación usó y borró | Sin eso falla cualquier operación que crea filas |
+| 2026-12-29 | Podios y ranking se guardan ya calculados y los borran disparadores SQL, no las operaciones | Sin eso se pasaba el cupo gratis de filas leídas (`QUOTA.md`). Con disparadores, una operación nueva no puede olvidarse de borrarlos. Si una operación nueva hace que dependan de otro dato, se agrega su disparador y su prueba |
 | 2026-12-29 | Experimento: dos rutinas en la nube, «Taekwondo: siguiente tarea», hacen una tarea por hora cada una, cruzadas cada media hora: la cuenta de Claude 2881 al minuto 7 y la 2883 al 37. Terminan con la tarea 10. Se ven y se apagan en https://claude.ai/code/routines, cada una en su cuenta | Pacha no quiere pedir cada tarea. La 11 queda fuera: con los números de la 08, 09 y 10 se decide si se sigue, necesita el otro repo y su PR espera el sí de Pacha |
 
 ## Tropiezos ya resueltos
@@ -26,5 +27,6 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 - Recién publicado, el Worker puede responder unos segundos con la versión anterior. Si algo sale raro, repite el pedido antes de buscar un error (2026-12-29).
 - El juez con `--all` es largo en un solo proceso. Con las siete operaciones tardó 1 min 51 s entero y 37 s partido en cinco a la vez; en otra máquina, partido, tardó de 2 a 3 minutos y medio. En bash: `GAMES_TO_PLAY=all JUDGED_OPERATIONS=create_round_score npx vitest run --dir judge --reporter default -t "partida 000[0-1]"`, y lo mismo con `[2-3]` hasta `[8-9]`. Sin `--reporter default` no sale el resumen de pasos. Las 100 partidas de `npm run check` se parten igual, con `partida 0000[0-1]` (2026-12-29).
 - Los errores a propósito se prueban a la vez en copias del commit (`git archive HEAD`, con `node_modules` enlazado por `cp -al`): seis tardan unos 8 segundos y no tocan `src/` (2026-12-29).
+- `src/database.ts` aplica cada archivo `.sql` una sola vez, si falta su tabla. Cambiar una tabla o un disparador que ya existe no llega solo a producción: hay que escribir ese cambio aparte, y las pruebas no avisan porque parten de una base nueva (2026-12-29).
 - La base de producción está vacía: allí se comprueba que la ruta responda, no un torneo entero (2026-12-29).
 - La red de la sesión en la nube no abre `developers.cloudflare.com`. La búsqueda web limitada a ese dominio sí trae las cifras (2026-12-29).

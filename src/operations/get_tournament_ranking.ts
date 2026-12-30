@@ -1,20 +1,16 @@
 import type { Operation } from "../api";
 import { IS_FESTIVAL_IN_SQL } from "../festival";
 import { findMedals } from "../medals";
-import { requirePublishedResults } from "../published_results";
+import { calculateOnce, requirePublishedResults } from "../published_results";
 import { integer, validate } from "../validation";
 
-export const get_tournament_ranking: Operation = ({ http, storage }) => {
-  const { sql } = storage;
-  const { tournament_id } = validate(http, { tournament_id: integer() });
-  requirePublishedResults(sql, tournament_id);
-
-  const awards = findMedals(sql, tournament_id).flatMap(({ gold, silver, bronze, without_fight, has_bracket }) => [
+function calculateRanking(sql: SqlStorage, tournamentId: number) {
+  const awards = findMedals(sql, tournamentId).flatMap(({ gold, silver, bronze, without_fight, has_bracket }) => [
     { athlete_id: gold, counts_as: without_fight && !has_bracket ? "without_fight" : "gold" },
     { athlete_id: silver, counts_as: "silver" },
     { athlete_id: bronze, counts_as: "bronze" },
   ]);
-  const ranking = sql
+  return sql
     .exec(
       `WITH awards AS (
         SELECT value ->> 'athlete_id' AS athlete_id, value ->> 'counts_as' AS counts_as FROM json_each(?)
@@ -45,9 +41,18 @@ export const get_tournament_ranking: Operation = ({ http, storage }) => {
       GROUP BY club_id
       ORDER BY points DESC, gold DESC, silver DESC, bronze DESC, club_name`,
       JSON.stringify(awards),
-      tournament_id,
-      tournament_id,
+      tournamentId,
+      tournamentId,
     )
     .toArray();
+}
+
+export const get_tournament_ranking: Operation = ({ http, storage }) => {
+  const { sql } = storage;
+  const { tournament_id } = validate(http, { tournament_id: integer() });
+  const ranking = storage.transactionSync(() => {
+    requirePublishedResults(sql, tournament_id);
+    return calculateOnce(sql, tournament_id, "ranking", () => calculateRanking(sql, tournament_id));
+  });
   return http.json(ranking);
 };
