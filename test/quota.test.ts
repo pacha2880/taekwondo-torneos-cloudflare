@@ -96,12 +96,22 @@ async function measureDay(storage: DurableObjectStorage) {
   for (const { id } of poomsaeEntries) insert(sql, "poomsae_scores", { registration_id: id, score: 6 + id / 100, recorded_by: "table", recorded_at: "2026-11-15 15:00:00.000000" });
 
   for (const [index, size] of SPARRING_SIZES.entries()) for (let viewer = 0; viewer < size; viewer++) await send(seeBracket(index + 1));
-  await send(podiums());
-  await send(ranking());
+  const viewResults = async () => {
+    await send(podiums());
+    await send(ranking());
+  };
+  await viewResults();
+  const calculated = { list_tournament_podiums: usage.list_tournament_podiums, get_tournament_ranking: usage.get_tournament_ranking };
+  delete usage.list_tournament_podiums;
+  delete usage.get_tournament_ranking;
+  await viewResults();
 
-  const waking = sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'tournaments'");
+  const bytes = sql.databaseSize;
+  const correctedScore = sql.exec("UPDATE poomsae_scores SET score = 5 WHERE registration_id = ?", poomsaeEntries[0]!.id);
+
+  const waking = sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'calculated_results'");
   waking.toArray();
-  return { usage, resolved, writtenBeforeTheDay, readOnWaking: waking.rowsRead, bytes: sql.databaseSize };
+  return { usage, calculated, resolved, writtenBeforeTheDay, writtenByCorrectedScore: correctedScore.rowsWritten, readOnWaking: waking.rowsRead, bytes };
 }
 
 test("un torneo de 300 inscritos gasta lo que dice QUOTA.md", async () => {
@@ -109,17 +119,22 @@ test("un torneo de 300 inscritos gasta lo que dice QUOTA.md", async () => {
 
   expect(day, "si el gasto cambió, actualiza también QUOTA.md").toEqual({
     usage: {
-      start_tournament: { requests: 1, read: 9422, written: 2249 },
+      start_tournament: { requests: 1, read: 9686, written: 2249 },
       create_round_score: { requests: 540, read: 17164, written: 1943 },
       forfeit_match: { requests: 30, read: 1077, written: 55 },
       undo_forfeit: { requests: 10, read: 240, written: 18 },
       get_bracket: { requests: 240, read: 29190, written: 0 },
-      list_tournament_podiums: { requests: 1, read: 1730, written: 0 },
-      get_tournament_ranking: { requests: 1, read: 1973, written: 0 },
+      list_tournament_podiums: { requests: 1, read: 2, written: 0 },
+      get_tournament_ranking: { requests: 1, read: 2, written: 0 },
+    },
+    calculated: {
+      list_tournament_podiums: { requests: 1, read: 1730, written: 1 },
+      get_tournament_ranking: { requests: 1, read: 1973, written: 1 },
     },
     resolved: 200,
     writtenBeforeTheDay: 2644,
-    readOnWaking: 38,
-    bytes: 245760,
+    writtenByCorrectedScore: 3,
+    readOnWaking: 57,
+    bytes: 274432,
   });
 });

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
-const PROTECTED = ["rules/", "cases/", "judge/", "contract/", "src/schema.sql", "scripts/", "vitest.config.ts", ".github/"];
+const PROTECTED = ["rules/", "cases/", "judge/", "contract/", "src/schema.sql", "src/calculated_results.sql", "scripts/", "vitest.config.ts", ".github/"];
 const PERMISSION = "cambia-reglas";
 const NO_COMMIT = /^0+$/;
 
