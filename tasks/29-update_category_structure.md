@@ -12,6 +12,8 @@ De `rules/validation.md` hace falta «Orden de las comprobaciones» y la tabla d
 
 Con `validate_only` hace todo dentro de la transacción y después la deshace: lanza una señal propia con el resultado, y afuera la atrapa solo a ella. Así los `id` nuevos salen iguales y no queda nada guardado.
 
+Los nombres repetidos se ordenan por el código de cada letra. `src/operations/start_tournament.ts` ya tiene esa comparación: pásala a un archivo compartido.
+
 Borra las categorías que sobran antes que sus grupos y divisiones, o fallan las claves foráneas.
 
 ## Leer

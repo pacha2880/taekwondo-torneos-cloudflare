@@ -32,7 +32,7 @@ En este orden. El primero que falla responde y no se guarda nada. Donde dice «N
 |---:|---|---|
 | 1 | no hay grupos | `Tiene que haber al menos un grupo de grado` |
 | 2 | un grupo con el nombre vacío o de solo espacios | `Hay grupos de grado sin nombre` |
-| 3 | dos grupos con el mismo nombre; cuentan las mayúsculas y las tildes | `Hay grupos de grado con el mismo nombre: Avanzados, Novatos`, recortados, en orden y una vez cada uno |
+| 3 | dos grupos con el mismo nombre; cuentan las mayúsculas y las tildes | `Hay grupos de grado con el mismo nombre: Avanzados, Novatos`, recortados, una vez cada uno y en el orden de `rules/data.md` |
 | 4 | un `id` de grupo repetido | `Hay grupos de grado repetidos` |
 | 5 | un `id` que no es de un grupo de este torneo | `Estos ids de grupos de grado no son de este torneo: 4, 100`, de menor a mayor |
 | 6 | el primero no empieza en `kup_10` | `El primer grupo de grado tiene que empezar en 10mo Kup` |
