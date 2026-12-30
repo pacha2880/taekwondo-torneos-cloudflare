@@ -37,6 +37,7 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 ## Tropiezos ya resueltos
 
 - Recién publicado, el Worker puede responder unos segundos con la versión anterior. Si algo sale raro, repite el pedido antes de buscar un error (2026-12-29).
+- Casi siempre la versión nueva responde en menos de 15 segundos, pero una vez pasó los 29 y el CI de `main` quedó en rojo con un 501 en la operación nueva, aunque se había publicado bien. Por eso `scripts/published.mjs` pregunta hasta 3 minutos antes de rendirse (2026-12-30).
 - El juez con `--all` es largo en un solo proceso: va en cuatro partes a la vez, `npm run judge -- <operación> --all --part=1/4` hasta `4/4`. Cada parte juega partidas distintas de todas las clases, y ninguna queda afuera (2026-12-30).
 - Los errores a propósito se prueban a la vez en copias del commit (`git archive HEAD`, con `node_modules` enlazado por `cp -al`): seis tardan unos 8 segundos y no tocan `src/` (2026-12-29).
 - `src/database.ts` aplica cada archivo `.sql` una sola vez, si falta su tabla. Cambiar una tabla o un disparador que ya existe no llega solo a producción: hay que escribir ese cambio aparte, y las pruebas no avisan porque parten de una base nueva (2026-12-29).

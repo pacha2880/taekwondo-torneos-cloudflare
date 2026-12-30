@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const ATTEMPTS = 10;
+const ATTEMPTS = 60;
 const LONGEST_ANSWER_MILLISECONDS = 10_000;
 
 const written = readdirSync("src/operations").map((file) => basename(file, ".ts"));
