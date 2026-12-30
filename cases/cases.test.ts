@@ -52,7 +52,8 @@ const readExpectedBody = (status: number, text: string) => (status === UNEXPECTE
 
 async function whileStorageFails<Result>(failure: Error | undefined, work: () => Promise<Result>) {
   if (!failure) return work();
-  const exec = vi.spyOn(SqlStorage.prototype, "exec").mockImplementation(() => {
+  const prototype = await inStorage(({ sql }) => Object.getPrototypeOf(sql) as SqlStorage);
+  const exec = vi.spyOn(prototype, "exec").mockImplementation(() => {
     throw failure;
   });
   try {
