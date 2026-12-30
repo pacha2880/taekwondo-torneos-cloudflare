@@ -42,6 +42,10 @@ export function requireOpenRegistrations(tournament: Pick<StoredTournament, "sta
   if (!statusesThatAdmitChanges.includes(currentStatus(tournament))) throw new Problem(409, "Las inscripciones no están abiertas");
 }
 
+export const registrationNotFound = () => new Problem(404, "Inscripción no encontrada");
+
+export const deleteRegistration = (sql: SqlStorage, registrationId: number) => sql.exec("DELETE FROM registrations WHERE id = ?", registrationId);
+
 export function findRegistration(sql: SqlStorage, registrationId: number) {
   const registration = sql
     .exec<RegistrationWithTournament>(
@@ -53,7 +57,7 @@ export function findRegistration(sql: SqlStorage, registrationId: number) {
       registrationId,
     )
     .toArray()[0];
-  if (!registration) throw new Problem(404, "Inscripción no encontrada");
+  if (!registration) throw registrationNotFound();
   return registration;
 }
 

@@ -2,7 +2,7 @@ import type { StoredAthlete } from "./athletes";
 import { categoryName } from "./category_name";
 import { findEligibleCategories } from "./eligibility";
 import { Problem } from "./problems";
-import { INITIAL_WEIGH_IN_STATUS_IN_SQL } from "./registrations";
+import { deleteRegistration, INITIAL_WEIGH_IN_STATUS_IN_SQL } from "./registrations";
 import { currentStatus } from "./tournament";
 
 type Enrollment = {
@@ -74,7 +74,7 @@ export function refitRegistrations(sql: SqlStorage, athlete: StoredAthlete, isCo
   const withdrawn_category_ids: number[] = [];
   for (const { registration_id, category_id, new_category_id } of displaced)
     if (new_category_id === undefined) {
-      sql.exec("DELETE FROM registrations WHERE id = ?", registration_id);
+      deleteRegistration(sql, registration_id);
       withdrawn_category_ids.push(category_id);
     } else {
       moveRegistration(sql, registration_id, new_category_id);

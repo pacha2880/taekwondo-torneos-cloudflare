@@ -38,7 +38,7 @@ test.each(["!!", "=", "."])("una firma buena seguida de %s no vale", async (extr
   expect(await answerTo((await tokenOfAna()) + extra)).toBe(401);
 });
 
-test.each([["GET", "/athletes/0"], ["PATCH", "/athletes/0"], ["GET", "/athletes/0/eligible-categories?tournament_id=1"]])("%s %s: un id 0 en la ruta es uno que no existe", async (method, path) => {
+test.each([["GET", "/athletes/0"], ["PATCH", "/athletes/0"], ["GET", "/athletes/0/eligible-categories?tournament_id=1"], ["DELETE", "/registrations/0"]])("%s %s: un id 0 en la ruta es uno que no existe", async (method, path) => {
   expect(await answerTo(await tokenOfAna(), method, path)).toBe(404);
 });
 
