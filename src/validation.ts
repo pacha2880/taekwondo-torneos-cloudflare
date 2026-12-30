@@ -1,4 +1,5 @@
 import type { Context } from "hono";
+import { withoutOuterSpaces } from "./outer_spaces";
 import { type FieldProblem, Problem } from "./problems";
 
 const LEAST_INTEGER = -2147483648;
@@ -62,7 +63,8 @@ function readWholeNumber(input: unknown) {
   if (typeof input === "boolean") return Number(input);
   if (typeof input === "number") return Number.isInteger(input) ? input : new Refusal("int_from_float", NOT_WHOLE);
   if (typeof input !== "string") return new Refusal("int_type", NOT_WHOLE);
-  return WHOLE_NUMBER_AS_TEXT.test(input.trim()) ? Number(input.replaceAll("_", "")) : new Refusal("int_parsing", NOT_WHOLE);
+  const written = withoutOuterSpaces(input);
+  return WHOLE_NUMBER_AS_TEXT.test(written) ? Number(written.replaceAll("_", "")) : new Refusal("int_parsing", NOT_WHOLE);
 }
 
 export const integer =
@@ -78,7 +80,7 @@ export const integer =
 function readDecimalNumber(input: unknown) {
   if (typeof input === "number" || typeof input === "boolean") return Number(input);
   if (typeof input !== "string") return new Refusal("float_type", NOT_A_NUMBER);
-  const written = input.trim();
+  const written = withoutOuterSpaces(input);
   if (NOT_FINITE_AS_TEXT.test(written)) return /nan/i.test(written) ? NaN : Number(`${written.startsWith("-") ? "-" : ""}Infinity`);
   return DECIMAL_NUMBER_AS_TEXT.test(written) ? Number(written.replaceAll("_", "")) : new Refusal("float_parsing", NOT_A_NUMBER);
 }
@@ -108,7 +110,7 @@ export const text =
   ({ minimum, maximum, trimmed = false }: { minimum: number; maximum: number; trimmed?: boolean }) =>
   (input: unknown) => {
     if (typeof input !== "string" || !input.isWellFormed()) return NOT_A_TEXT;
-    const value = trimmed ? input.trim() : input;
+    const value = trimmed ? withoutOuterSpaces(input) : input;
     const length = [...value].length;
     if (length < minimum) return new Refusal("string_too_short", minimum === 1 ? "No puede quedar vacío" : `Tiene que tener al menos ${minimum} caracteres`, { min_length: minimum });
     if (length > maximum) return new Refusal("string_too_long", `Puede tener hasta ${maximum} caracteres`, { max_length: maximum });

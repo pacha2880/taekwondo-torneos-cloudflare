@@ -1,6 +1,7 @@
 import { requireRole } from "../access";
 import type { Operation } from "../api";
 import { adjustCategories, GRADES, readStructure, saveWeightLimits, SHOWN_GRADES, showStructure } from "../category_structure";
+import { withoutOuterSpaces } from "../outer_spaces";
 import { Problem } from "../problems";
 import { shownOption, storedOption } from "../stored_values";
 import { compareByLetterCode } from "../text_order";
@@ -48,7 +49,7 @@ const sentIds = (items: { id: number | null }[]) => items.flatMap(({ id }) => (i
 const eachWithPrevious = <Item>(items: Item[]) => items.slice(1).map((item, position) => ({ item, previous: items[position]! }));
 
 function requireDistinctNames(kind: string, items: { name: string }[]) {
-  const names = items.map(({ name }) => name.trim());
+  const names = items.map(({ name }) => withoutOuterSpaces(name));
   if (names.includes("")) reject(`Hay ${kind} sin nombre`);
   const repeated = repeatedIn(names).sort(compareByLetterCode);
   if (repeated.length) reject(`Hay ${kind} con el mismo nombre: ${repeated.join(", ")}`);
@@ -81,7 +82,7 @@ function requireValidGroups(groups: SentGroup[], saved: SavedStructure["grade_gr
 function requireValidDivisions(divisions: SentDivision[], saved: SavedStructure["age_divisions"]) {
   if (!divisions.length) reject("Tiene que haber al menos una división de edad después de Festival");
   requireDistinctNames(DIVISIONS, divisions);
-  if (divisions.some(({ name }) => name.trim().toLowerCase() === "festival")) reject("Festival es fijo: no se envía en la estructura");
+  if (divisions.some(({ name }) => withoutOuterSpaces(name).toLowerCase() === "festival")) reject("Festival es fijo: no se envía en la estructura");
   requireSavedIds(DIVISIONS, divisions, saved.filter(({ has_weight_divisions }) => has_weight_divisions).map(({ id }) => id));
   if (divisions[0]!.from_age !== FIRST_AGE_AFTER_FESTIVAL) reject("La primera división de edad tiene que empezar en 10 (Festival llega hasta 9)");
   for (const { item, previous } of eachWithPrevious(divisions))
@@ -117,9 +118,9 @@ function saveRow(sql: SqlStorage, table: "grade_groups" | "age_divisions", id: n
 
 function saveStructure(sql: SqlStorage, tournament_id: number, { grade_groups, age_divisions }: SentStructure) {
   for (const [position, { id, name, from_grade, ...minimums }] of grade_groups.entries())
-    saveRow(sql, "grade_groups", id, { tournament_id, position, name: name.trim(), from_grade: storedOption(from_grade), ...minimums });
+    saveRow(sql, "grade_groups", id, { tournament_id, position, name: withoutOuterSpaces(name), from_grade: storedOption(from_grade), ...minimums });
   const divisions = age_divisions.map(({ id, name, from_age, weight_limits }, position) => ({
-    id: saveRow(sql, "age_divisions", id, { tournament_id, position: position + 1, name: name.trim(), from_age }),
+    id: saveRow(sql, "age_divisions", id, { tournament_id, position: position + 1, name: withoutOuterSpaces(name), from_age }),
     weight_limits,
   }));
   saveWeightLimits(sql, divisions);
