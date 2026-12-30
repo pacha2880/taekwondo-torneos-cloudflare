@@ -35,8 +35,10 @@ async function readForm(http: Context): Promise<FormData | URLSearchParams> {
   const contentType = http.req.header("Content-Type") ?? "";
   if (URL_ENCODED_CONTENT.test(contentType)) return new URLSearchParams(await http.req.text());
   if (!MULTIPART_CONTENT.test(contentType)) return new URLSearchParams();
+  const body = await http.req.arrayBuffer();
+  if (!body.byteLength) return new URLSearchParams();
   try {
-    return await http.req.raw.formData();
+    return await new Response(body, { headers: { "Content-Type": contentType } }).formData();
   } catch (error) {
     if (error instanceof TypeError) throw new Problem(400, "No se pudo leer el formulario");
     throw error;
