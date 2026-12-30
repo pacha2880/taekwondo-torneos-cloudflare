@@ -7,12 +7,10 @@ const FRONTEND = "https://frontend.example";
 const OTHER = "https://ajena.example";
 const ASKED_BEFORE = { "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type" };
 
-const ask = (origins: string | undefined, path: string, headers: Record<string, string>, method = "GET") =>
-  runInDurableObject(env.DATABASE.getByName("main"), async (_, { storage }) => {
-    const response = await createApi(storage, { ...env, CORS_ORIGINS: origins }).fetch(new Request(`http://api${path}`, { method, headers }));
-    await response.body?.cancel();
-    return response;
-  });
+const ask = (origins: string, path: string, headers: Record<string, string>, method = "GET") =>
+  runInDurableObject(env.DATABASE.getByName("main"), async (_, { storage }) =>
+    createApi(storage, { ...env, CORS_ORIGINS: origins as Env["CORS_ORIGINS"] }).fetch(new Request(`http://api${path}`, { method, headers })),
+  );
 
 const allowed = ({ headers }: Response) => headers.get("Access-Control-Allow-Origin");
 
@@ -28,7 +26,7 @@ test.each([FRONTEND, `${FRONTEND}/`, ` http://localhost:5173 , ${FRONTEND} ,`])(
   expect([refused.status, allowed(refused), refused.headers.get("Vary")]).toEqual([200, null, "Origin"]);
 });
 
-test.each([undefined, "", " , "])("con la variable en «%s» no se autoriza a ninguna", async (origins) => {
+test.each(["", " , "])("con la variable en «%s» no se autoriza a ninguna", async (origins) => {
   expect(allowed(await ask(origins, "/health", { Origin: FRONTEND }))).toBeNull();
   expect((await ask(origins, "/api/v1/clubs", { Origin: FRONTEND, ...ASKED_BEFORE }, "OPTIONS")).status).toBe(405);
 });

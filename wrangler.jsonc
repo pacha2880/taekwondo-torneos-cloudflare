@@ -8,7 +8,7 @@
   "rules": [{ "type": "Text", "globs": ["**/*.sql"] }],
   "durable_objects": { "bindings": [{ "name": "DATABASE", "class_name": "Database" }], "code_update_strategy": { "mode": "immediate" } },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Database"] }],
-  "vars": { "ADMIN_USERNAME": "admin", "VERSION": "local" },
+  "vars": { "ADMIN_USERNAME": "admin", "VERSION": "local", "CORS_ORIGINS": "*" },
   "secrets": { "required": ["SECRET_KEY", "ADMIN_PASSWORD"] },
   "ratelimits": [{ "name": "LOGIN_LIMIT", "namespace_id": "1101", "simple": { "limit": 30, "period": 60 } }]
 }
