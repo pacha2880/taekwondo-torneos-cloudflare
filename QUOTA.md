@@ -92,7 +92,7 @@ Medido el 2026-12-30 al preparar el grupo 5, con el código de ensayo, que no se
 |---|---:|
 | `list_areas` | 8 |
 | `create_area`, `update_area` | 5 o menos |
-| `get_area_queue` de 34 combates sin empezar | 264 |
+| `get_area_queue` de 34 combates sin empezar, medido con el código publicado en `test/quota.test.ts` | 263 |
 | `get_area_queue` de 22 combates ya terminados, con tres rounds cada uno | 411 |
 | `reorder_area_queue` de 34 combates | 333, y escribe 34 |
 | `move_match_to_area` | 128, y escribe 4 |

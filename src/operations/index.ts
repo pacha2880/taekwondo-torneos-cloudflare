@@ -12,6 +12,7 @@ import { create_tournament } from "./create_tournament";
 import { delete_registration } from "./delete_registration";
 import { disqualify_for_weight } from "./disqualify_for_weight";
 import { forfeit_match } from "./forfeit_match";
+import { get_area_queue } from "./get_area_queue";
 import { get_athlete } from "./get_athlete";
 import { get_bracket } from "./get_bracket";
 import { get_category } from "./get_category";
@@ -38,6 +39,7 @@ import { record_weigh_in } from "./record_weigh_in";
 import { send_test_alert } from "./send_test_alert";
 import { start_tournament } from "./start_tournament";
 import { undo_forfeit } from "./undo_forfeit";
+import { update_area } from "./update_area";
 import { update_athlete } from "./update_athlete";
 import { update_category_structure } from "./update_category_structure";
 import { update_club } from "./update_club";
@@ -59,6 +61,7 @@ export const operations: Record<string, Operation | undefined> = {
   delete_registration,
   disqualify_for_weight,
   forfeit_match,
+  get_area_queue,
   get_athlete,
   get_bracket,
   get_category,
@@ -85,6 +88,7 @@ export const operations: Record<string, Operation | undefined> = {
   send_test_alert,
   start_tournament,
   undo_forfeit,
+  update_area,
   update_athlete,
   update_category_structure,
   update_club,
