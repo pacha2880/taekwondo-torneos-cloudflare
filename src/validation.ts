@@ -115,6 +115,11 @@ export const text =
     return value;
   };
 
+export const textMatching = (pattern: RegExp) => (input: unknown) => {
+  if (typeof input !== "string" || !input.isWellFormed()) return NOT_A_TEXT;
+  return pattern.test(input) ? input : new Refusal("string_pattern_mismatch", "No tiene el formato esperado", { pattern: pattern.source });
+};
+
 const YES = ["1", "true", "t", "yes", "y", "on"];
 const NO = ["0", "false", "f", "no", "n", "off"];
 

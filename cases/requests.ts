@@ -33,3 +33,11 @@ export const weigh = (body: unknown, who: Who = "weigher", id: Id = 1) => call("
 export const clearWeighIn = (id: Id = 1, who: Who = "weigher") => call("clear_weigh_in", "DELETE", `/registrations/${id}/weigh-in`, who);
 export const allowSecondWeighIn = (id: Id = 1, who: Who = "weigher", body?: string) => call("allow_second_weigh_in", "POST", `/registrations/${id}/second-weigh-in`, who, body);
 export const disqualify = (id: Id = 1, who: Who = "weigher", body?: string) => call("disqualify_for_weight", "POST", `/registrations/${id}/disqualify`, who, body);
+export const listAreas = (id: Id = 1, who: Who = null) => call("list_areas", "GET", `/tournaments/${id}/areas`, who);
+export const createArea = (body: unknown, who: Who = "admin", id: Id = 1) => call("create_area", "POST", `/tournaments/${id}/areas`, who, body);
+export const editArea = (body: unknown, who: Who = "admin", id: Id = 1) => call("update_area", "PATCH", `/areas/${id}`, who, body);
+export const deleteArea = (id: Id = 1, who: Who = "admin") => call("delete_area", "DELETE", `/areas/${id}`, who);
+export const assignArea = (body: unknown, who: Who = "admin", id: Id = 1) => call("assign_areas_to_categories", "PUT", `/tournaments/${id}/category-areas`, who, body);
+export const seeQueue = (id: Id = 1, who: Who = null) => call("get_area_queue", "GET", `/areas/${id}/queue`, who);
+export const reorderQueue = (body: unknown, who: Who = "admin", id: Id = 1) => call("reorder_area_queue", "PUT", `/areas/${id}/queue`, who, body);
+export const moveMatch = (body: unknown, who: Who = "admin", id: Id = 1) => call("move_match_to_area", "POST", `/matches/${id}/move`, who, body);

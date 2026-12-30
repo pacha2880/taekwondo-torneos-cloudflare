@@ -2,6 +2,7 @@ import type { Operation } from "../api";
 import { allow_second_weigh_in } from "./allow_second_weigh_in";
 import { clear_weigh_in } from "./clear_weigh_in";
 import { close_registration } from "./close_registration";
+import { create_area } from "./create_area";
 import { create_athlete } from "./create_athlete";
 import { create_club } from "./create_club";
 import { create_registration } from "./create_registration";
@@ -19,6 +20,7 @@ import { get_club } from "./get_club";
 import { get_tournament } from "./get_tournament";
 import { get_tournament_ranking } from "./get_tournament_ranking";
 import { health_check } from "./health_check";
+import { list_areas } from "./list_areas";
 import { list_athletes } from "./list_athletes";
 import { list_categories } from "./list_categories";
 import { list_category_registrants } from "./list_category_registrants";
@@ -47,6 +49,7 @@ export const operations: Record<string, Operation | undefined> = {
   allow_second_weigh_in,
   clear_weigh_in,
   close_registration,
+  create_area,
   create_athlete,
   create_club,
   create_registration,
@@ -64,6 +67,7 @@ export const operations: Record<string, Operation | undefined> = {
   get_tournament,
   get_tournament_ranking,
   health_check,
+  list_areas,
   list_athletes,
   list_categories,
   list_category_registrants,
