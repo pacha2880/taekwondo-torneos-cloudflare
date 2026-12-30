@@ -6,6 +6,7 @@ import { type Bindings, readBody } from "../judge/bindings";
 import { firstDifference } from "../judge/differences";
 import { withoutFreeTexts } from "../judge/free_texts";
 import type { Game } from "../judge/games";
+import { type Message, WatchedStream } from "../judge/live_messages";
 import { isExpectedValue, storedValue } from "../judge/passwords";
 import { checkStart } from "../judge/start";
 import { ExpectedTables } from "../judge/tables";
@@ -84,8 +85,9 @@ test("el juez lee el token de quien inicia sesión y rechaza uno con otra firma"
   await expect(claimsOf(await tokenOf("foreign_signature", now, secretKey), now, secretKey)).rejects.toThrow();
 });
 
-describe("el juez acepta una respuesta sin cuerpo solo en un 204", () => {
+describe("el juez acepta una respuesta sin cuerpo solo en un 204 o un 304", () => {
   test("acepta un 204 vacío", () => expect(readBody(204, "")).toBeNull());
+  test("acepta un 304 vacío", () => expect(readBody(304, "")).toBeNull());
   test("rechaza un 200 vacío", () => expect(() => readBody(200, "")).toThrow());
   test("rechaza un 201 vacío", () => expect(() => readBody(201, "")).toThrow());
 });
@@ -102,4 +104,30 @@ describe("el juez deja libre la explicación de una fecha mal escrita, y nada m�
   test("rechaza otro campo", () => expect(difference({ ...recorded, loc: ["body", "name"] })).not.toBeNull());
   test("compara entero cualquier otro error", () => expect(difference({ ...recorded, type: "enum" }, { ...recorded, type: "enum", ctx: { error: "otro" } })).not.toBeNull());
   test("mira también el segundo error", () => expect(firstDifference(withoutFreeTexts({ detail: [recorded, recorded] }), withoutFreeTexts({ detail: [recorded, { ...recorded, input: "otra" }] }))).not.toBeNull());
+});
+
+describe("el juez compara lo que llega por un stream abierto", () => {
+  const SENT = 'retry: 3000\n\nevent: area\ndata: {"id":1,"next_matches":[]}\n\n';
+  const EXPECTED: Message[] = ["retry: 3000", { event: "area", data: { id: 1, next_matches: [] } }];
+  const verdict = async (body: BodyInit, expected = EXPECTED) => {
+    const stream = new WatchedStream();
+    stream.open(new Response(body));
+    try {
+      await stream.check(expected);
+      await stream.stop();
+      return "bien";
+    } catch (error) {
+      return (error as Error).message;
+    }
+  };
+  const broken = () => new ReadableStream({ pull: (controller) => controller.error(new Error("corte")) });
+
+  test("acepta lo mismo", async () => expect(await verdict(SENT)).toBe("bien"));
+  test("rechaza que falte un mensaje", async () => expect(await verdict("retry: 3000\n\n")).not.toBe("bien"));
+  test("rechaza un mensaje sin su línea vacía", async () => expect(await verdict(SENT.slice(0, -1))).not.toBe("bien"));
+  test("rechaza un mensaje de más", async () => expect(await verdict(`${SENT}: ping\n\n`)).toContain("de más"));
+  test("rechaza otro nombre", async () => expect(await verdict(SENT.replace("event: area", "event: snapshot"))).not.toBe("bien"));
+  test("rechaza otro dato", async () => expect(await verdict(SENT.replace(":1", ":2"))).not.toBe("bien"));
+  test("rechaza un campo de más", async () => expect(await verdict(SENT.replace(":1", ':1,"ci":null'))).not.toBe("bien"));
+  test("rechaza un stream que se corta", async () => expect(await verdict(broken())).toContain("se cortó"));
 });

@@ -57,7 +57,7 @@ Todo 401 lleva la cabecera `WWW-Authenticate: Bearer`.
 | Operación | Quién |
 |---|---|
 | `start_tournament` | `ADMIN` |
-| `create_round_score`, `forfeit_match`, `undo_forfeit` | `CONTROL_TABLE` o `ADMIN` |
+| `create_round_score`, `forfeit_match`, `undo_forfeit`, `call_match_to_inspection`, `undo_match_call` | `CONTROL_TABLE` o `ADMIN` |
 | `get_bracket` | cualquiera; el token es opcional |
 | `list_tournament_podiums`, `get_tournament_ranking` | cualquiera; el token se ignora aunque sea inválido |
 | `login` | cualquiera; el token se ignora |
@@ -70,7 +70,9 @@ Todo 401 lleva la cabecera `WWW-Authenticate: Bearer`.
 | `create_registration`, `update_registration_category`, `delete_registration` | `ADMIN` |
 | `send_test_alert` | `ADMIN` |
 | `create_area`, `update_area`, `delete_area`, `assign_areas_to_categories`, `reorder_area_queue`, `move_match_to_area` | `ADMIN` |
-| `list_areas`, `get_area_queue` | cualquiera; el token es opcional |
+| `list_areas`, `get_area_queue`, `get_live_board`, `stream_live_board`, `list_athlete_matches`, `list_club_matches` | cualquiera; el token es opcional |
+| `set_match_inspection` | `INSPECTOR` o `ADMIN` |
+| `get_match` | cualquiera; el token se ignora aunque sea inválido |
 | `list_registrations`, `record_weigh_in`, `clear_weigh_in`, `allow_second_weigh_in`, `disqualify_for_weight` | `WEIGH_IN` o `ADMIN` |
 
 | Caso | Situación | Resultado |
