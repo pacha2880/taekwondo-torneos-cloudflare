@@ -51,6 +51,7 @@ import { list_match_corrections } from "./list_match_corrections";
 import { list_exhibition_candidates } from "./list_exhibition_candidates";
 import { list_my_athlete_eligible_categories } from "./list_my_athlete_eligible_categories";
 import { list_my_athletes } from "./list_my_athletes";
+import { list_my_registrations } from "./list_my_registrations";
 import { list_outbox } from "./list_outbox";
 import { list_poomsae_score_corrections } from "./list_poomsae_score_corrections";
 import { list_registrations } from "./list_registrations";
@@ -138,6 +139,7 @@ export const operations: Record<string, Operation | undefined> = {
   list_exhibition_candidates,
   list_my_athlete_eligible_categories,
   list_my_athletes,
+  list_my_registrations,
   list_outbox,
   list_poomsae_score_corrections,
   list_registrations,

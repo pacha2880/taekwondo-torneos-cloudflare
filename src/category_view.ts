@@ -5,6 +5,7 @@ import { shownOption } from "./stored_values";
 export const DISCIPLINES = ["sparring", "poomsae"] as const;
 
 type StoredCategory = {
+  tournament_id: number;
   discipline: string;
   gender: string;
   age_label: string;
