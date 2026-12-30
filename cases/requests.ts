@@ -41,3 +41,11 @@ export const assignArea = (body: unknown, who: Who = "admin", id: Id = 1) => cal
 export const seeQueue = (id: Id = 1, who: Who = null) => call("get_area_queue", "GET", `/areas/${id}/queue`, who);
 export const reorderQueue = (body: unknown, who: Who = "admin", id: Id = 1) => call("reorder_area_queue", "PUT", `/areas/${id}/queue`, who, body);
 export const moveMatch = (body: unknown, who: Who = "admin", id: Id = 1) => call("move_match_to_area", "POST", `/matches/${id}/move`, who, body);
+export const seeMatch = (id: Id = 1, who: Who = null) => call("get_match", "GET", `/matches/${id}`, who);
+export const callMatch = (id: Id = 2, who: Who = "table", body?: string) => call("call_match_to_inspection", "POST", `/matches/${id}/call`, who, body);
+export const undoCall = (id: Id = 2, who: Who = "table") => call("undo_match_call", "DELETE", `/matches/${id}/call`, who);
+export const inspectMatch = (body: unknown, who: Who = "inspector", id: Id = 2) => call("set_match_inspection", "PUT", `/matches/${id}/inspection`, who, body);
+export const seeLive = (id: Id = 1, who: Who = null) => call("get_live_board", "GET", `/tournaments/${id}/live`, who);
+export const watchLive = (id: Id = 1, who: Who = null) => call("stream_live_board", "GET", `/tournaments/${id}/live/stream`, who);
+export const seeAthleteMatches = (athleteId: Id = 1, who: Who = null, id: Id = 1) => call("list_athlete_matches", "GET", `/tournaments/${id}/athletes/${athleteId}/matches`, who);
+export const seeClubMatches = (clubId: Id = 1, who: Who = null, id: Id = 1) => call("list_club_matches", "GET", `/tournaments/${id}/clubs/${clubId}/matches`, who);

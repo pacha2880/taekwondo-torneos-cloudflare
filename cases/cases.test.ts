@@ -3,13 +3,14 @@ import { env, exports } from "cloudflare:workers";
 import { expect, test, vi } from "vitest";
 import { type Bindings, readBody, sentBy, withReadableToken } from "../judge/bindings";
 import type { Game } from "../judge/games";
+import { LiveMessages } from "../judge/live_messages";
 import { isExpectedValue, storedValue } from "../judge/passwords";
 import { checkStart } from "../judge/start";
 import { DATABASE_NAME } from "../src/index";
 import { operations } from "../src/operations";
 import { startAlertService } from "./alert_service";
 import { cases } from "./index";
-import { type Case, NOW, operationsOf, PASSWORD_MARK, type Request, type Row, type Scene } from "./scene";
+import { type Case, LAST_ETAG, NOW, operationsOf, PASSWORD_MARK, type Request, type Row, type Scene, type WatchedMoment } from "./scene";
 
 const { JUDGED_OPERATIONS } = env as Bindings;
 const written = Object.keys(operations);
@@ -38,8 +39,10 @@ async function waitForAMinuteWithRoom() {
   if (second > 60 - SECONDS_TO_FILL_THE_LIMIT) await new Promise((resolve) => setTimeout(resolve, (61 - second) * 1000));
 }
 
-async function send({ method, path, who, body, authorization, contentType, connection }: Request) {
+async function send({ method, path, who, body, authorization, contentType, connection, ifNoneMatch, at }: Request, lastEtag = "") {
+  if (at) vi.setSystemTime(new Date(at));
   const headers = new Headers();
+  if (ifNoneMatch) headers.set("If-None-Match", ifNoneMatch.replace(LAST_ETAG, lastEtag));
   const credentials = authorization ?? (await sentBy(who, NOW));
   if (credentials) headers.set("Authorization", credentials);
   if (connection) headers.set("CF-Connecting-IP", connection);
@@ -74,18 +77,55 @@ async function checkWithAlerts(example: Case) {
   }
 }
 
-async function check({ scene, before = [], request, status, body, headers = {}, absent = [], after = {}, passwords = {}, firstRound, laterRounds, storageFailure, alerts }: Case, alertService?: ReturnType<typeof startAlertService>) {
+const TIMERS = ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] as const;
+
+async function checkWithTimers(example: Case) {
+  if (!example.watched) return checkWithAlerts(example);
+  vi.useFakeTimers({ toFake: ["Date", ...TIMERS] });
+  try {
+    await check(example);
+  } finally {
+    vi.useFakeTimers({ toFake: ["Date"] });
+  }
+}
+
+const letTimePass = (seconds: number) => runInDurableObject(database, () => vi.advanceTimersByTimeAsync(seconds * 1000));
+
+async function watch(response: Response, sent: string, moments: WatchedMoment[]) {
+  const messages = new LiveMessages(response);
+  try {
+    for (const { after, seconds = 0, receives, closes = false } of moments) {
+      if (after) expect((await send(after)).ok, `${sent}: ${after.method} ${after.path}`).toBe(true);
+      if (seconds) await letTimePass(seconds);
+      const moment = `${sent}: lo que llega ${after ? `tras ${after.method} ${after.path}` : seconds ? `tras ${seconds} segundos` : "al abrir"}`;
+      expect(await messages.takeAll(receives.length), moment).toMatchObject(receives);
+      if (closes) await messages.waitUntilClosed();
+      expect(messages.isClosed, `${moment}: se cerró`).toBe(closes);
+    }
+  } finally {
+    await messages.stop();
+  }
+  return messages.text;
+}
+
+async function check({ scene, before = [], request, status, body, headers = {}, absent = [], after = {}, passwords = {}, firstRound, laterRounds, storageFailure, alerts, watched }: Case, alertService?: ReturnType<typeof startAlertService>) {
   vi.setSystemTime(new Date(NOW));
   await inStorage((storage) => put(storage, scene));
   if (before.some(({ connection }) => connection)) await waitForAMinuteWithRoom();
-  for (const previous of before) expect((await send(previous)).ok).toBe(true);
-  const response = await whileStorageFails(storageFailure, () => send(request));
-  const text = await response.text();
+  let lastEtag = "";
+  for (const previous of before) {
+    const answer = await send(previous, lastEtag);
+    expect(answer.ok).toBe(true);
+    await answer.arrayBuffer();
+    lastEtag = answer.headers.get("ETag") ?? lastEtag;
+  }
+  const response = await whileStorageFails(storageFailure, () => send(request, lastEtag));
   const sent = `${request.method} ${request.path} ${request.body ?? ""} (${request.authorization ?? request.who ?? "sin token"})`;
+  const text = watched && response.ok ? await watch(response, sent, watched) : await response.text();
   alertService?.checkAnsweredFirst(sent);
-  const received = await withReadableToken(readExpectedBody(response.status, text), NOW);
+  const received = watched && response.ok ? null : await withReadableToken(readExpectedBody(response.status, text), NOW);
   expect({ status: response.status, body: withPrintableTexts(received) }, sent).toMatchObject({ status, ...(body === undefined ? {} : { body: withPrintableTexts(body) }) });
-  for (const [name, value] of Object.entries(headers)) expect(response.headers.get(name), `${sent}: cabecera ${name}`).toBe(value);
+  for (const [name, value] of Object.entries(headers)) expect(response.headers.get(name), `${sent}: cabecera ${name}`).toBe(value.replace(LAST_ETAG, lastEtag));
   for (const hidden of absent) expect(text, `${sent}: no tiene que salir ${hidden}`).not.toContain(hidden);
   if (alerts) await alertService?.check(sent, text, alerts);
   await inStorage((storage) => {
@@ -117,5 +157,5 @@ test("lo que se prueba está escrito", () => {
 
 for (const example of cases.filter((candidate) => operationsOf(candidate).every((operation) => requested.includes(operation))))
   test(example.id, async () => {
-    for (let attempt = 0; attempt < (example.repeat ?? 1); attempt++) await checkWithAlerts(example);
+    for (let attempt = 0; attempt < (example.repeat ?? 1); attempt++) await checkWithTimers(example);
   });
