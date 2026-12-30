@@ -11,15 +11,18 @@ type BracketMatch = Place & {
 };
 
 type FoughtMatch = Place & {
+  winner_id: number | null;
   id: number;
   bracket_id: number;
   status: string;
   athlete_red_id: number | null;
   athlete_blue_id: number | null;
   forfeited_athlete_id: number | null;
+  finished_at: string | null;
   area_id: number | null;
   tournament_id: number | null;
   tournament_status: string | null;
+  correction_window_minutes: number | null;
   rounds_to_win: number;
   last_round_number: number;
   phase: string;
@@ -36,8 +39,8 @@ export const matchNotFound = () => new Problem(404, "Combate no encontrado");
 export function findMatch(sql: SqlStorage, matchId: number) {
   const match = sql
     .exec<FoughtMatch>(
-      `SELECT matches.id, bracket_id, slot, next_match_id, matches.status, athlete_red_id, athlete_blue_id, forfeited_athlete_id, matches.area_id, phase, red_inspected, blue_inspected,
-        brackets.tournament_id, tournaments.status AS tournament_status,
+      `SELECT matches.id, bracket_id, slot, next_match_id, matches.status, winner_id, athlete_red_id, athlete_blue_id, forfeited_athlete_id, finished_at, matches.area_id, phase, red_inspected, blue_inspected,
+        brackets.tournament_id, tournaments.status AS tournament_status, correction_window_minutes,
         ${ROUNDS_TO_WIN_IN_SQL} AS rounds_to_win,
         (SELECT coalesce(max(round_number), 0) FROM round_scores WHERE match_id = matches.id) AS last_round_number
       FROM matches
@@ -52,6 +55,25 @@ export function findMatch(sql: SqlStorage, matchId: number) {
   return match;
 }
 
+type RoundPoints = { red_points: number; blue_points: number };
+
+export const findRoundWinner = <Id>({ athlete_red_id, athlete_blue_id }: { athlete_red_id: Id; athlete_blue_id: Id }, { red_points, blue_points }: RoundPoints) =>
+  red_points > blue_points ? athlete_red_id : athlete_blue_id;
+
+export const saveRound = (sql: SqlStorage, matchId: number, round: RoundPoints & { round_number: number; round_winner_id: number }, recordedBy: string) =>
+  sql
+    .exec(
+      `INSERT INTO round_scores (match_id, round_number, red_points, blue_points, round_winner_id, recorded_by) VALUES (?, ?, ?, ?, ?, ?)
+      RETURNING id, match_id, round_number, red_points, blue_points, round_winner_id`,
+      matchId,
+      round.round_number,
+      round.red_points,
+      round.blue_points,
+      round.round_winner_id,
+      recordedBy,
+    )
+    .one();
+
 export function hasRoundsToWin(sql: SqlStorage, match: { id: number; rounds_to_win: number }, athleteId: number | null) {
   const { won } = sql.exec<{ won: number }>("SELECT count(*) AS won FROM round_scores WHERE match_id = ? AND round_winner_id = ?", match.id, athleteId).one();
   return won >= match.rounds_to_win;
@@ -59,6 +81,12 @@ export function hasRoundsToWin(sql: SqlStorage, match: { id: number; rounds_to_w
 
 export function advanceWinner(sql: SqlStorage, { slot, next_match_id }: Place, winnerId: number) {
   if (next_match_id !== null) sql.exec(`UPDATE matches SET ${sideInNextMatch(slot)} = ? WHERE id = ?`, winnerId, next_match_id);
+}
+
+export function replaceWinnerInNextMatch(sql: SqlStorage, place: Place, winnerId: number) {
+  advanceWinner(sql, place, winnerId);
+  const inspected = sideInNextMatch(place.slot) === "athlete_red_id" ? "red_inspected" : "blue_inspected";
+  sql.exec(`UPDATE matches SET ${inspected} = 0, phase = CASE phase WHEN 'READY' THEN 'CALLED' ELSE phase END WHERE id = ?`, place.next_match_id);
 }
 
 export function resolveAutomaticWins(sql: SqlStorage, bracketId: number) {
@@ -90,8 +118,14 @@ type Result = {
   recordedBy: string | null;
 };
 
-function finishMatch(sql: SqlStorage, match: MatchInBracket, { status, winnerId, winMethod, forfeitedAthleteId, recordedBy }: Result) {
-  const place = sql
+type Forfeit = { winnerId: number; winMethod: string; forfeitedAthleteId: number; recordedBy: string };
+
+export const resultByPoints = (winnerId: number): Result => ({ status: "FINISHED", winnerId, winMethod: "POINTS", forfeitedAthleteId: null, recordedBy: null });
+
+export const resultByForfeit = (forfeit: Forfeit, roundCount: number): Result => ({ ...forfeit, status: roundCount > 0 ? "FINISHED" : "WALKOVER" });
+
+export const saveResult = (sql: SqlStorage, matchId: number, { status, winnerId, winMethod, forfeitedAthleteId, recordedBy }: Result, finishedAt: string) =>
+  sql
     .exec<Place>(
       `UPDATE matches SET status = ?, winner_id = ?, win_method = ?, forfeited_athlete_id = ?, result_recorded_by = ?, finished_at = ?
       WHERE id = ? RETURNING slot, next_match_id`,
@@ -100,25 +134,21 @@ function finishMatch(sql: SqlStorage, match: MatchInBracket, { status, winnerId,
       winMethod,
       forfeitedAthleteId,
       recordedBy,
-      storedNow(),
-      match.id,
+      finishedAt,
+      matchId,
     )
     .one();
-  advanceWinner(sql, place, winnerId);
+
+function finishMatch(sql: SqlStorage, match: MatchInBracket, result: Result) {
+  const place = saveResult(sql, match.id, result, storedNow());
+  advanceWinner(sql, place, result.winnerId);
   resolveAutomaticWins(sql, match.bracket_id);
 }
 
-export function finishByPoints(sql: SqlStorage, match: MatchInBracket, winnerId: number) {
-  finishMatch(sql, match, { status: "FINISHED", winnerId, winMethod: "POINTS", forfeitedAthleteId: null, recordedBy: null });
-}
+export const finishByPoints = (sql: SqlStorage, match: MatchInBracket, winnerId: number) => finishMatch(sql, match, resultByPoints(winnerId));
 
-export function finishByForfeit(
-  sql: SqlStorage,
-  match: MatchInBracket & { last_round_number: number },
-  forfeit: { winnerId: number; winMethod: string; forfeitedAthleteId: number; recordedBy: string },
-) {
-  finishMatch(sql, match, { ...forfeit, status: match.last_round_number > 0 ? "FINISHED" : "WALKOVER" });
-}
+export const finishByForfeit = (sql: SqlStorage, match: MatchInBracket & { last_round_number: number }, forfeit: Forfeit) =>
+  finishMatch(sql, match, resultByForfeit(forfeit, match.last_round_number));
 
 export function reopenMatch(sql: SqlStorage, { id, slot, next_match_id }: Place & { id: number }) {
   sql.exec(

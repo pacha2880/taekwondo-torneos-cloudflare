@@ -126,7 +126,7 @@ Medido el 2026-12-30 al preparar el grupo 7, con el código de ensayo, que no se
 
 | Operación | Filas leídas por pedido |
 |---|---:|
-| `create_match_correction`, en una llave de 12 | 179 |
+| `create_match_correction`, en una llave de 12, medido con el código publicado en `test/quota.test.ts` | 204 |
 | `list_match_corrections`, con una | 7 |
 | `list_exhibition_candidates` | 1.240 |
 | `create_exhibition_bracket`, con cinco | 3.921, con la foto leída de nuevo |

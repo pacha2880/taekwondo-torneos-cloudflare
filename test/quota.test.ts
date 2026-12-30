@@ -1,7 +1,7 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { expect, test } from "vitest";
-import { callMatch, inspectMatch, seeAthleteMatches, seeClubMatches, seeLive, watchLive } from "../cases/requests";
+import { callMatch, correctMatch, inspectMatch, seeAthleteMatches, seeClubMatches, seeLive, watchLive } from "../cases/requests";
 import { sentBy } from "../judge/bindings";
 import { athlete, bracket, category, forfeit, loadRound, podiums, ranking, registration, type Request as Sent, type Row, scene, seeBracket, start, tournament, undo } from "../cases/scene";
 import { createApi } from "../src/api";
@@ -393,4 +393,29 @@ test("con alguien mirando, un día de combates lee lo que dice QUOTA.md", async 
     atTheEnd: 0,
     afterAnotherChange: 4072,
   });
+});
+
+const CATEGORY_OF_TWELVE = SPARRING_SIZES.indexOf(12) + 1;
+
+test("con alguien mirando, corregir un combate de una llave de 12 lee lo que dice QUOTA.md", async () => {
+  const read = await withTenStartedTournaments("corregir un combate", async (ask, storage) => {
+    const reader = (await ask(watchLive())).response.body!.getReader();
+    const readEverything = (async () => {
+      while (!(await reader.read()).done);
+    })();
+    const { id } = storage.sql
+      .exec<{ id: number }>(
+        `SELECT matches.id FROM matches JOIN brackets ON brackets.id = bracket_id
+        WHERE category_id = ? AND status = 'PENDING' AND athlete_red_id IS NOT NULL AND athlete_blue_id IS NOT NULL AND next_match_id IS NOT NULL LIMIT 1`,
+        CATEGORY_OF_TWELVE,
+      )
+      .one();
+    for (const round of [1, 2]) await ask(loadRound(id, round, 5, 3));
+    const corrected = await ask(correctMatch({ round_scores: [{ red_points: 3, blue_points: 5 }, { red_points: 5, blue_points: 3 }, { red_points: 3, blue_points: 5 }] }, id));
+    await reader.cancel();
+    await readEverything;
+    return corrected.read;
+  });
+
+  expect(read, "si el gasto cambió, actualiza también QUOTA.md").toBe(204);
 });
