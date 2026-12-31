@@ -26,9 +26,10 @@ Ninguna partida grabada tiene una fecha así: 747 altas y ediciones aceptadas, c
 ## Leer
 
 - Leer: `rules/athletes.md`
-- Leer: `rules/dates_and_numbers.md`
 - Leer: `src/athletes.ts`
 - Leer: `src/validation.ts`
+
+De `rules/dates_and_numbers.md`, la parte de los días.
 
 ## Listo cuando
 
