@@ -43,3 +43,4 @@ No se vuelve a proponer salvo que Pacha o Abel lo pidan.
 - Editar un round suelto, porque se corrige el combate entero, y una duración de combate por categoría.
 - Dos bronces configurables, y un puntaje de desempate aparte en poomsae.
 - Un modelo de lenguaje dentro de la aplicación: nada del torneo lo necesita.
+- Bloques con hora, o de mañana y tarde: Abel dijo que no (2026-12-31). Alcanza con ordenar edades y poomsae en cada área, y a media mañana una hora ya no se cumple. Está en las tareas 122 a 125.
