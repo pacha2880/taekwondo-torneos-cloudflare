@@ -1,6 +1,7 @@
 {
   "name": "taekwondo-torneos-cloudflare",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22.19"
