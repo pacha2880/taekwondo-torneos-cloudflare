@@ -1,4 +1,4 @@
-import { env, exports } from "cloudflare:workers";
+import { exports } from "cloudflare:workers";
 import { expect, test } from "vitest";
 
 const MOST_BYTES = 1_000_000;
@@ -34,6 +34,6 @@ test("no se espera al final de un pedido que no termina", async () => {
 });
 
 test("una página web también puede leer ese error", async () => {
-  const response = await exports.default.fetch(new Request("http://api/api/v1/clubs", { method: "POST", body: " ".repeat(MOST_BYTES + 1), headers: { Origin: env.CORS_ORIGINS } }));
-  expect([response.status, response.headers.get("Access-Control-Allow-Origin")]).toEqual([413, env.CORS_ORIGINS]);
+  const response = await exports.default.fetch(new Request("http://api/api/v1/clubs", { method: "POST", body: " ".repeat(MOST_BYTES + 1), headers: { Origin: "https://taekwondo-tournament-web.vercel.app" } }));
+  expect([response.status, response.headers.get("Access-Control-Allow-Origin")]).toEqual([413, "https://taekwondo-tournament-web.vercel.app"]);
 });
