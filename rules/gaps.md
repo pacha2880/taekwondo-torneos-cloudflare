@@ -15,10 +15,7 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-f | Se crea «tigres x» y ya existe «Tigres X» | se aceptan los dos | rechazar el segundo |
 | gap-k | Un error inesperado del servidor (500) | texto en inglés: `Internal Server Error` | un `detail` en español, como los demás errores |
 | gap-o | Dos grupos o dos divisiones cuyo nombre solo cambia en una mayúscula o una tilde: `Novatos` y `novatos` | se aceptan los dos | rechazar el segundo |
-| gap-p | Dos atletas con el mismo nombre, en quién encaja | el orden no está definido; en la grabación va antes el de `id` menor | el de `id` menor |
 | gap-q | Un peso de 0 o negativo, o una fecha de nacimiento futura o de hace siglos | se aceptan, y puede encajar: un peso de 0 entra en la categoría más liviana y quien nació hace siglos, en la última división; solo quien nace después del año del torneo no encaja en ninguna | rechazar un peso de 0 o menos y una fecha futura |
-| gap-s | Un cambio afecta varias inscripciones: en qué orden salen | no está definido; en la grabación, por el `id` de la categoría que tenían | el de la grabación |
-| gap-t | Dos atletas con el mismo nombre, al ver los atletas | el orden no está definido; en la grabación va antes el de `id` menor | el de `id` menor |
 | gap-x | Un peso imposible en la balanza, como 400 kg | se acepta; en una categoría sin máximo queda habilitado | rechazar más de 300 kg |
 | gap-z | Se crea «área 1» y ya existe «Área 1» en el torneo | se aceptan las dos | rechazar la segunda |
 | gap-aa | Se borra un área con un combate suelto de una categoría que tiene otra área | la categoría pasa al área que recibe ese combate, aunque el resto de sus combates siga donde estaba | que la categoría conserve la suya |
@@ -27,6 +24,8 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-as | El único competidor de una categoría de poomsae no llega a ningún mínimo | no lleva medalla, pero en la premiación sale con lugar 1 | que salga sin lugar, para que nadie le entregue un oro |
 | gap-ax | Brevo está caído más de unos minutos | cada minuto gasta un intento del primer correo pendiente: a los 5 queda `failed` y sigue el próximo | esperar más entre un intento y otro |
 | gap-bg | Una familia le cambia el club a su atleta con el torneo en curso o finalizado | se puede, y el ranking pasa los puntos al club nuevo | que solo un administrador lo cambie desde que empieza el pesaje |
+| gap-r | A un descalificado por peso le cambian el peso y pasa a otra categoría | queda sin pesar: puede pesarse de nuevo | que no se pueda: ya está decidido, en la tarea 126 |
+| gap-v | A un descalificado por peso lo retiran y lo inscriben de nuevo, o lo pasan a otra categoría | queda sin pesar: puede pesarse de nuevo | que no se pueda: ya está decidido, en la tarea 126 |
 
 ## Decididos: se dejan como hoy
 
@@ -44,9 +43,7 @@ Pacha revisó la lista el 2026-12-31 y los cerró. No se vuelven a preguntar; «
 | gap-l | Dos torneos con la misma fecha, al listar | va antes el de `id` menor | así lo muestra la grabación |
 | gap-m | Se cambia el nombre, el lugar o la fecha de un torneo en curso o finalizado | se puede, si con inscritos no pasa a otro año | |
 | gap-n | Un torneo con una fecha que ya pasó, o una hora de inicio de otro día que el del torneo | se aceptan | |
-| gap-r | A un descalificado por peso le cambian el peso y pasa a otra categoría | queda sin pesar: puede pesarse de nuevo | solo lo hace un administrador, y lo confirma |
 | gap-u | Dos atletas que parecen el mismo | se guardan los dos y la respuesta avisa; si los dos tienen CI, no avisa | |
-| gap-v | A un descalificado por peso lo retiran y lo inscriben de nuevo, o lo pasan a otra categoría | queda sin pesar: puede pesarse de nuevo | solo lo hace un administrador |
 | gap-w | Se borra el pesaje de quien ya no entró dos veces | se puede, y empieza de cero; no queda registro de los pesos ni de quién lo borró | |
 | gap-y | El peso de la balanza es muy distinto del declarado | no se avisa y el declarado no cambia | |
 | gap-ab | Con el torneo en curso, se le quita el área a una categoría | sus combates siguen en la cola donde estaban | |
@@ -75,3 +72,6 @@ Pacha revisó la lista el 2026-12-31 y los cerró. No se vuelven a preguntar; «
 | gap-bd | Se vinculan atletas a una cuenta que ya tiene 200 | se puede; la familia no puede crear más hasta bajar de 200 | |
 | gap-be | Una familia prueba un CI, o un nombre con su fecha de nacimiento | el 409 o `similar_athlete_ids` le dicen que alguien así ya está registrado, sin decir quién | hace falta una cuenta verificada, y no sale ningún dato |
 | gap-bf | Una familia borra su usuario de Firebase y entra de nuevo con el mismo correo | es otra cuenta, sin sus atletas | el administrador los vincula |
+| gap-p | Dos atletas con el mismo nombre, en quién encaja | va antes el de `id` menor | así lo muestra la grabación |
+| gap-s | Un cambio afecta varias inscripciones: en qué orden salen | por el `id` de la categoría que tenían | así lo muestra la grabación |
+| gap-t | Dos atletas con el mismo nombre, al ver los atletas | va antes el de `id` menor | así lo muestra la grabación |
