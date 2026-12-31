@@ -82,7 +82,7 @@ La ruta existe en el contrato, pero no con ese método: 405 `Esta ruta no acepta
 
 ## Una barra de más al final
 
-Una ruta del contrato con una o más barras de más al final responde 307, sin cuerpo. `Location` trae la misma dirección sin esas barras, con su consulta. Vale para cualquier método, también uno que la ruta no acepta, y no se mira el token ni se hace nada: el navegador repite solo el pedido en la dirección buena. Si sin las barras tampoco es una ruta, 404 `No existe esa ruta`.
+Una ruta del contrato con una o más barras de más al final responde 307, sin cuerpo. `Location` trae la misma dirección sin esas barras, con su consulta. Vale para cualquier método, también uno que la ruta no acepta, y no se mira el token ni se hace nada: el navegador repite solo el pedido en la dirección buena. Si sin las barras tampoco es una ruta, 404 `No existe esa ruta`. Antes solo se miran el tamaño del pedido y el `OPTIONS` del navegador (`rules/service.md`).
 
 Es lo que hace la API anterior. Pacha lo aprobó el 2026-12-30.
 

@@ -18,14 +18,18 @@ const acceptedMethods = [...Map.groupBy(routes, ({ path }) => path)].map(([path,
 
 const contractPaths = acceptedMethods.map(([path]) => new RegExp(`^${path.replace(/\{\w+\}/g, "[^/]+")}$`));
 
-function addressWithoutFinalSlashes(address: string) {
-  const url = new URL(address);
-  const { pathname } = url;
-  if (!pathname.endsWith("/")) return null;
-  let end = pathname.length;
-  while (pathname[end - 1] === "/") end--;
-  url.pathname = pathname.slice(0, end);
-  return contractPaths.some((path) => path.test(url.pathname)) ? url.href : null;
+function withoutFinalSlashes(path: string) {
+  let end = path.length;
+  while (path[end - 1] === "/") end--;
+  return path.slice(0, end);
+}
+
+function addressWithoutFinalSlashes({ path, url }: { path: string; url: string }) {
+  const known = withoutFinalSlashes(path);
+  if (known === path || !contractPaths.some((contractPath) => contractPath.test(known))) return null;
+  const address = new URL(url);
+  address.pathname = withoutFinalSlashes(address.pathname);
+  return address.href;
 }
 
 export function createApi(storage: DurableObjectStorage, env: Env, finishAfterResponding: (work: Promise<void>) => void = () => {}, liveBoards = new LiveBoards(storage), liveStreams = new LiveStreams(liveBoards)) {
@@ -60,7 +64,7 @@ export function createApi(storage: DurableObjectStorage, env: Env, finishAfterRe
     return http.text("Internal Server Error", 500);
   });
   api.notFound((http) => {
-    const address = addressWithoutFinalSlashes(http.req.url);
+    const address = addressWithoutFinalSlashes(http.req);
     return address ? http.redirect(address, 307) : http.json({ detail: "No existe esa ruta" }, 404);
   });
   return api;
