@@ -152,11 +152,10 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 
 ### Para Pacha
 
-1. **La barra al final**, como `/clubs/`: la anterior redirige y la nueva responde 404. Espera tu respuesta en el [PR 151](https://github.com/pacha2880/taekwondo-torneos-cloudflare/pull/151).
-2. **Tres secretos en GitHub.** El CI avisa que faltan `FIREBASE_PROJECT_ID`, sin el que ninguna familia puede entrar, y `BREVO_API_KEY` y `MAIL_FROM`, sin los que no salen los correos de cierre. `ORGANIZER_EMAIL`, para la copia al organizador, es optativo y el CI no avisa si falta. Los pasos están en `README.md`.
-3. **La dirección del frontend** en `CORS_ORIGINS`: hoy vale `*`.
-4. **La página de documentación.** La anterior la muestra en `/docs` y `/redoc`, con el contrato en `/openapi.json`, y su guía manda ahí al frontend. La nueva responde 404 en las tres: el contrato está solo en `contract/openapi.json`, en este repo. Hay que decidir si se sirve.
-5. **Los vacíos** de `rules/gaps.md`: la API nueva copia lo que hacía la anterior. Ninguno impide el cambio.
+1. **Tres secretos en GitHub.** El CI avisa que faltan `FIREBASE_PROJECT_ID`, sin el que ninguna familia puede entrar, y `BREVO_API_KEY` y `MAIL_FROM`, sin los que no salen los correos de cierre. `ORGANIZER_EMAIL`, para la copia al organizador, es optativo y el CI no avisa si falta. Los pasos están en `README.md`.
+2. **La dirección del frontend** en `CORS_ORIGINS`: hoy vale `*`.
+3. **La página de documentación.** La anterior la muestra en `/docs` y `/redoc`, con el contrato en `/openapi.json`, y su guía manda ahí al frontend. La nueva responde 404 en las tres: el contrato está solo en `contract/openapi.json`, en este repo. Hay que decidir si se sirve.
+4. **Los vacíos** de `rules/gaps.md`: la API nueva copia lo que hacía la anterior. Ninguno impide el cambio.
 
 ### Lo que va a notar quien usa la API
 

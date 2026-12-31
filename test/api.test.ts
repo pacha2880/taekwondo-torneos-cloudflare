@@ -25,3 +25,14 @@ test.each([...new Set(routes.map(({ path }) => path))])("%s no acepta HEAD", asy
   const response = await exports.default.fetch(new Request(`http://api${path.replace(/\{\w+\}/g, "1")}`, { method: "HEAD" }));
   expect([response.status, response.headers.get("Allow"), await response.text()]).toEqual([405, accepted, ""]);
 });
+
+test.each([...new Set(routes.map(({ path }) => path))])("%s con una barra de más al final manda a la dirección sin la barra", async (path) => {
+  const address = `http://api${path.replace(/\{\w+\}/g, "1")}`;
+  const response = await exports.default.fetch(new Request(`${address}/?a=1`, { redirect: "manual" }));
+  expect([response.status, response.headers.get("Location"), await response.text()]).toEqual([307, `${address}?a=1`, ""]);
+});
+
+test.each(["/", "//", "/api/v1/", "//clubs/", "/api/v1//clubs/", "/api/v1/clubs//1/"])("%s no es una ruta aunque se le quite la barra del final", async (path) => {
+  const response = await exports.default.fetch(new Request(`http://api${path}`, { redirect: "manual" }));
+  expect([response.status, await response.json()]).toEqual([404, { detail: "No existe esa ruta" }]);
+});
