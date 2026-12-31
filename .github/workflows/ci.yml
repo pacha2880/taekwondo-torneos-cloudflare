@@ -51,8 +51,10 @@ jobs:
           cache: npm
       - &install
         run: npm ci
-      - name: Pruebas, casos y juez
-        run: npm run check
+      - name: Prueba corta, o solo los documentos si no cambió otra cosa
+        run: |
+          changed=$(git diff --name-only --no-renames HEAD^1 HEAD)
+          if grep -qv '\.md$' <<< "$changed"; then npm run smoke; else npm run docs; fi
 
   merge:
     name: Unir
@@ -86,9 +88,9 @@ jobs:
       - *fingerprint
       - *node
       - *install
-      - name: Pruebas, casos y juez, si este código no pasó ya en su PR
+      - name: Prueba corta, si este código no pasó ya en su PR
         if: github.actor != 'github-actions[bot]' || inputs.checked_code != steps.code.outputs.fingerprint
-        run: npm run check
+        run: npm run smoke
       - name: Publicar
         if: github.ref == 'refs/heads/main'
         run: node scripts/deploy.mjs

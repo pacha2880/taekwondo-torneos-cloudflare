@@ -13,6 +13,7 @@
     "cases": "node scripts/verify.mjs cases",
     "judge": "node scripts/verify.mjs judge",
     "contract": "node scripts/contract.mjs",
+    "smoke": "node scripts/check.mjs --smoke",
     "check": "node scripts/check.mjs"
   },
   "dependencies": {

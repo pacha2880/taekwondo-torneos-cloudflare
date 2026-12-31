@@ -7,7 +7,7 @@ const COMMENT = /^\s*(\/\/|\/\*|\*\s|\{\/\*)|[;{},)]\s+\/\/\s/;
 const MOST_BYTES_TO_READ_FOR_A_TASK = 32_000;
 const problems = [];
 
-const filesIn = (folder, ending) => readdirSync(folder, { recursive: true }).map((name) => join(folder, name)).filter((name) => name.endsWith(ending));
+const filesIn = (folder, ending) => readdirSync(folder, { recursive: true }).map((name) => join(folder, name).replaceAll("\\", "/")).filter((name) => name.endsWith(ending));
 const read = (file) => readFileSync(file, "utf8");
 
 const toBeCreated = new Set(filesIn("tasks", ".md").flatMap((task) => [...read(task).matchAll(/^- Crear: `([^`]+)`/gm)].map(([, file]) => file)));
