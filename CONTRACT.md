@@ -152,11 +152,10 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 
 ### Para Pacha
 
-1. **La barra al final**, como `/clubs/`: la anterior redirige y la nueva responde 404. Espera tu respuesta en el [PR 151](https://github.com/pacha2880/taekwondo-torneos-cloudflare/pull/151).
-2. **Tres secretos en GitHub.** El CI avisa que faltan `FIREBASE_PROJECT_ID`, sin el que ninguna familia puede entrar, y `BREVO_API_KEY` y `MAIL_FROM`, sin los que no salen los correos de cierre. `ORGANIZER_EMAIL`, para la copia al organizador, es optativo y el CI no avisa si falta. Los pasos están en `README.md`.
-3. **Que el frontend pruebe esta API.** Llama a la API desde su servidor: alcanza con cambiar su variable `API_URL`. `CORS_ORIGINS` ya admite solo su dirección.
-4. **La página de documentación.** Ya decidido: se sirve en `/docs`, `/redoc` y `/openapi.json`, como la anterior. Falta hacerlo, en la tarea 107. Hasta entonces las tres responden 404.
-5. **Los vacíos** de `rules/gaps.md`: la API nueva copia lo que hacía la anterior. Ninguno impide el cambio.
+1. **Tres secretos en GitHub.** El CI avisa que faltan `FIREBASE_PROJECT_ID`, sin el que ninguna familia puede entrar, y `BREVO_API_KEY` y `MAIL_FROM`, sin los que no salen los correos de cierre. `ORGANIZER_EMAIL`, para la copia al organizador, es optativo y el CI no avisa si falta. Los pasos están en `README.md`.
+2. **Que el frontend pruebe esta API.** Llama a la API desde su servidor: alcanza con cambiar su variable `API_URL`. `CORS_ORIGINS` ya admite solo su dirección.
+3. **La página de documentación.** Ya decidido: se sirve en `/docs`, `/redoc` y `/openapi.json`, como la anterior. Falta hacerlo, en la tarea 107. Hasta entonces las tres responden 404.
+4. **Los vacíos** de `rules/gaps.md`: la API nueva copia lo que hacía la anterior. Ninguno impide el cambio.
 
 ### Lo que va a notar quien usa la API
 

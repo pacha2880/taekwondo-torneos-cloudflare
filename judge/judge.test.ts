@@ -37,7 +37,7 @@ async function send({ method, path, who, id_token, body, now, content_type }: St
   const credentials = await sentBy(who, now, id_token);
   if (credentials) headers.set("Authorization", credentials);
   if (body !== undefined) headers.set("Content-Type", content_type ?? "application/json");
-  return exports.default.fetch(new Request(`http://judge${path}`, { method, headers, body }));
+  return exports.default.fetch(new Request(`http://judge${path}`, { method, headers, body, redirect: "manual" }));
 }
 
 const OPERATION_WITH_THE_CLOSING_EMAILS = "retry_outbox";

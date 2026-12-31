@@ -52,7 +52,7 @@ async function send({ method, path, who, body, authorization, contentType, conne
   if (credentials) headers.set("Authorization", credentials);
   if (connection) headers.set("CF-Connecting-IP", connection);
   if (body !== undefined && contentType !== null) headers.set("Content-Type", contentType ?? "application/json");
-  return exports.default.fetch(new Request(`http://cases${path}`, { method, headers, body: contentType === null ? new TextEncoder().encode(body) : body }));
+  return exports.default.fetch(new Request(`http://cases${path}`, { method, headers, redirect: "manual", body: contentType === null ? new TextEncoder().encode(body) : body }));
 }
 
 const UNEXPECTED_ERROR = 500;

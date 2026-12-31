@@ -16,6 +16,22 @@ const honoPath = (contractPath: string) => contractPath.replace(/\{(\w+)\}/g, ":
 
 const acceptedMethods = [...Map.groupBy(routes, ({ path }) => path)].map(([path, accepting]) => [path, accepting.map(({ method }) => method).sort()] as const);
 
+const contractPaths = acceptedMethods.map(([path]) => new RegExp(`^${path.replace(/\{\w+\}/g, "[^/]+")}$`));
+
+function withoutFinalSlashes(path: string) {
+  let end = path.length;
+  while (path[end - 1] === "/") end--;
+  return path.slice(0, end);
+}
+
+function addressWithoutFinalSlashes({ path, url }: { path: string; url: string }) {
+  const known = withoutFinalSlashes(path);
+  if (known === path || !contractPaths.some((contractPath) => contractPath.test(known))) return null;
+  const address = new URL(url);
+  address.pathname = withoutFinalSlashes(address.pathname);
+  return address.href;
+}
+
 export function createApi(storage: DurableObjectStorage, env: Env, finishAfterResponding: (work: Promise<void>) => void = () => {}, liveBoards = new LiveBoards(storage), liveStreams = new LiveStreams(liveBoards)) {
   const api = new Hono<{ Variables: { operation: string } }>();
   const googleKeys = new GoogleKeys(storage, liveBoards);
@@ -47,6 +63,9 @@ export function createApi(storage: DurableObjectStorage, env: Env, finishAfterRe
     report(error, http.get("operation"));
     return http.text("Internal Server Error", 500);
   });
-  api.notFound((http) => http.json({ detail: "No existe esa ruta" }, 404));
+  api.notFound((http) => {
+    const address = addressWithoutFinalSlashes(http.req);
+    return address ? http.redirect(address, 307) : http.json({ detail: "No existe esa ruta" }, 404);
+  });
   return api;
 }

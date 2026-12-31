@@ -1,4 +1,4 @@
-import { type Case, createUser, detail, forfeit, loadRound, podiums, roundWithBody, seeBracket, start, team, twoFighters, undo, updateUser, withdrawal } from "./scene.ts";
+import { call, type Case, createUser, detail, forfeit, loadRound, podiums, roundWithBody, seeBracket, start, team, twoFighters, undo, updateUser, withdrawal } from "./scene.ts";
 
 const problem = (type: string, loc: string[], msg: string, input: unknown, ctx?: object) => ({ type, loc, msg, input, ...(ctx ? { ctx } : {}) });
 const red = (type: string, msg: string, input: unknown, ctx?: object) => ({ detail: [problem(type, ["body", "red_points"], msg, input, ctx)] });
@@ -7,6 +7,10 @@ const METHODS = "Tiene que ser uno de: 'points', 'withdrawal' o 'disqualificatio
 const next = (expected: number, sent: number) => detail(`El round que sigue es el ${expected}, no el ${sent}; recargá el combate`);
 
 const notAccepted = (method: string, accepted: string) => ({ status: 405, headers: { Allow: accepted }, body: detail(`Esta ruta no acepta ${method}; acepta ${accepted}`) });
+
+const seenAt = (path: string) => call("list_clubs", "GET", path, null);
+const sentTo = (path: string) => ({ status: 307, headers: { Location: `http://cases${path}` } });
+const NO_ROUTE = { status: 404, body: detail("No existe esa ruta") };
 
 const ROLES = "Tiene que ser uno de: 'admin', 'control_table', 'inspector', 'weigh_in' o 'awards'";
 const YES_OR_NO = "Tiene que ser true o false";
@@ -75,4 +79,13 @@ export const validation: Case[] = [
   { id: "validation-54", scene: twoFighters(), request: { ...forfeit(1, 1, {}, null), method: "GET", body: undefined }, ...notAccepted("GET", "DELETE, POST") },
   { id: "validation-55", scene: twoFighters(), request: { ...start(null), method: "DELETE" }, ...notAccepted("DELETE", "POST") },
   { id: "validation-56", scene: twoFighters(), request: { ...seeBracket(1), method: "PUT" }, ...notAccepted("PUT", "GET") },
+  { id: "validation-57", scene: twoFighters(), request: seenAt("/clubs/"), ...sentTo("/api/v1/clubs") },
+  { id: "validation-58", scene: twoFighters(), request: call("get_club", "GET", "/clubs/1/", null), ...sentTo("/api/v1/clubs/1") },
+  { id: "validation-59", scene: twoFighters(), request: call("list_athletes", "GET", "/athletes/?q=%C3%B1&limit=5", null), ...sentTo("/api/v1/athletes?q=%C3%B1&limit=5") },
+  { id: "validation-60", scene: twoFighters(), request: call("create_club", "POST", "/clubs/", "admin", { name: "Cóndores" }), ...sentTo("/api/v1/clubs"), count: { clubs: 3 } },
+  { id: "validation-61", scene: twoFighters(), request: seenAt("/clubs///"), ...sentTo("/api/v1/clubs") },
+  { id: "validation-62", scene: twoFighters(), request: call("start_tournament", "DELETE", "/tournaments/1/start/", null), ...sentTo("/api/v1/tournaments/1/start") },
+  { id: "validation-63", scene: twoFighters(), request: { operation: "health_check", method: "GET", path: "/health/", who: null }, ...sentTo("/health") },
+  { id: "validation-64", scene: twoFighters(), request: seenAt("/nada/"), ...NO_ROUTE },
+  { id: "validation-65", scene: twoFighters(), request: seenAt("/clubs/1/nada/"), ...NO_ROUTE },
 ];
