@@ -3,6 +3,7 @@ import { env, exports } from "cloudflare:workers";
 import { expect, test } from "vitest";
 import { createApi } from "../src/api";
 
+const PUBLISHED_FRONTEND = "https://taekwondo-tournament-web.vercel.app";
 const FRONTEND = "https://frontend.example";
 const OTHER = `${FRONTEND}.ajena.example`;
 const ASKED_BEFORE = { "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "authorization,content-type" };
@@ -14,8 +15,13 @@ const ask = (origins: string, path: string, headers: Record<string, string>, met
 
 const allowed = ({ headers }: Response) => headers.get("Access-Control-Allow-Origin");
 
-test("hoy cualquier dirección está autorizada", async () => {
-  const response = await exports.default.fetch(new Request("http://api/health", { headers: { Origin: OTHER } }));
+test.each([[PUBLISHED_FRONTEND, PUBLISHED_FRONTEND], [OTHER, null], ["http://localhost:3000", null]])("lo publicado, desde %s, autoriza a %s", async (origin, expected) => {
+  const response = await exports.default.fetch(new Request("http://api/health", { headers: { Origin: origin } }));
+  expect([response.status, allowed(response), response.headers.get("Vary")]).toEqual([200, expected, "Origin"]);
+});
+
+test("con * cualquier dirección está autorizada", async () => {
+  const response = await ask("*", "/health", { Origin: OTHER });
   expect([allowed(response), response.headers.get("Vary")]).toEqual(["*", "Origin"]);
 });
 
