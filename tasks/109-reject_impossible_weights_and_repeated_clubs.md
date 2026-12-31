@@ -41,4 +41,5 @@ De `rules/weigh_in.md`, `rules/athletes.md`, `rules/athlete_update.md` y `rules/
 
 ## Necesita
 
+- Se hace junto con la 121, en la misma sesión: los dos cambios en la API anterior y una sola grabación.
 - El repo `taekwondo-tournament-manager`, para cambiar `dev` y volver a grabar. Toca `rules/`, `cases/`, `judge/` y `contract/`: lleva la etiqueta `cambia-reglas`, con la decisión de Pacha de arriba como su sí.
