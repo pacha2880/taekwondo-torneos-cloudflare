@@ -34,7 +34,7 @@ También van con etiqueta `src/schema.sql`, `src/calculated_results.sql`, `scrip
 | `npm run contract -- get_bracket` | ver una operación del contrato sin abrir el archivo entero |
 | `npm run cases -- get_bracket` | probar los casos de una operación, o uno solo: `-- bracket-03` |
 | `npm run judge -- get_bracket` | comparar una operación con 100 torneos grabados; `--all` usa todos |
-| `npm run check` | todo lo que corre el CI. Para un bug no hace falta: lo corre el CI |
+| `npm run smoke` y `npm run check` | lo que corre el CI: todo, con una partida del juez de cada clase; y la corrida completa, que va en una computadora y de vez en cuando (`MEMORY.md`) |
 
 ## Cómo se trabaja
 

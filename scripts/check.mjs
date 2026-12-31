@@ -4,7 +4,8 @@ import { stripVTControlCharacters } from "node:util";
 
 const JUDGE_PARTS = 4;
 const judgeParts = Array.from({ length: JUDGE_PARTS }, (_, index) => ["judge", `--part=${index + 1}/${JUDGE_PARTS}`]);
-const waiting = [["docs"], ["types"], ...judgeParts, ["cases"], ["test"]];
+const judge = process.argv.includes("--smoke") ? [["judge", "--smoke"]] : judgeParts;
+const waiting = [["docs"], ["types"], ...judge, ["cases"], ["test"]];
 const failed = [];
 
 function run([script, ...options]) {
