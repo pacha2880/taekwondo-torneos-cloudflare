@@ -14,7 +14,7 @@ const toBeCreated = new Set(filesIn("tasks", ".md").flatMap((task) => [...read(t
 const operationFiles = new Set(JSON.parse(read("contract/routes.json")).map(({ operation }) => `src/operations/${operation}.ts`));
 const mayBeMissing = (file) => toBeCreated.has(file) || operationFiles.has(file);
 
-const documents = ["AGENTS.md", "MEMORY.md", "README.md", "BUGS.md", "GROUPS.md", ...["rules", "tasks", ".claude"].flatMap((folder) => filesIn(folder, ".md"))];
+const documents = ["AGENTS.md", "MEMORY.md", "README.md", "OPERATIONS.md", "BUGS.md", "GROUPS.md", ...["rules", "tasks", ".claude"].flatMap((folder) => filesIn(folder, ".md"))];
 for (const document of documents) {
   const text = read(document);
   for (const [, target] of text.matchAll(/\]\((?!http)([^)#]+)[^)]*\)/g)) if (!existsSync(join(dirname(document), target))) problems.push(`${document}: el enlace ${target} no existe`);

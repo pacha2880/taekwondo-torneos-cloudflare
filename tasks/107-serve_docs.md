@@ -33,7 +33,7 @@ Cómo:
 - `rules/service.md` tiene una sección para estas direcciones, y una prueba en `test/` que primero salió en rojo.
 - En `wrangler dev`, abierto en un navegador: `/docs` muestra las 92 operaciones, *Authorize* inicia sesión con el usuario administrador local y una operación protegida responde 200 desde la página. `/redoc` también abre.
 - `scripts/published.mjs` comprueba en producción que `/docs` y `/openapi.json` responden 200.
-- `CONTRACT.md` ya no la nombra en «Para Pacha», y `README.md` dice dónde está.
+- `CONTRACT.md` ya no la nombra en «Para Pacha», y `OPERATIONS.md` dice dónde está.
 
 ## Necesita
 
