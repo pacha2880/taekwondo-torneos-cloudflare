@@ -15,7 +15,7 @@ Lo que una sesión nueva necesita saber y no se ve en el código, en `tasks/` ni
 
 | Fecha | Decisión | Por qué |
 |---|---|---|
-| 2026-12-29 | La sesión pone la etiqueta `cambia-reglas`, dentro de los límites de `AGENTS.md` | Pacha no quiere ser quien destraba cada PR |
+| 2026-12-31 | El repo es público, con licencia MIT. Pacha aceptó que se vean su correo en commits viejos y los prompts, y dijo que Abel y Kike están de acuerdo. La sesión pone la etiqueta `cambia-reglas` dentro de los límites de `AGENTS.md`, y nunca en un PR de otra cuenta | Que lo vean recruiters. La etiqueta: Pacha no quiere ser quien destraba cada PR |
 | 2026-12-29 | El repo sigue el método ICM: `AGENTS.md` dirige, cada tarea dice qué leer y cómo se comprueba, y el estado son los archivos que existen. Para cambiar la estructura se usa la skill `icm-architect` (está en el repo `capai-cerebro`) | Cualquier sesión, de cualquier IA, sigue sin contexto |
 | 2026-12-29 | Se publica en la cuenta de Cloudflare pacha2881, en https://taekwondo-torneos.pacha2881.workers.dev | Es la suya; el token no llega a otras cuentas |
 | 2026-12-29 | La ruta nueva la comprueba en producción el CI (`scripts/published.mjs`), no la sesión | Pacha no quiere dar aprobaciones, y la red de una sesión puede no llegar a producción |

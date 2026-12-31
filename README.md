@@ -98,4 +98,4 @@ La API queda en `http://localhost:8787`. Se entra con el usuario `admin` en `POS
 | [contract/](contract/) | las rutas y las formas de los datos |
 | [tasks/](tasks/) | lo que falta; lo hecho está en `tasks/done/` |
 
-Para operarla, [OPERATIONS.md](OPERATIONS.md). Para trabajar en ella con un agente, [AGENTS.md](AGENTS.md).
+Licencia [MIT](LICENSE). Para operarla, [OPERATIONS.md](OPERATIONS.md). Para trabajar en ella con un agente, [AGENTS.md](AGENTS.md).
