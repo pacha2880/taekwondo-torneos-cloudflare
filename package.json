@@ -27,5 +27,8 @@
     "vitest": "^5.1.2",
     "wrangler": "^4.177.0"
   },
-  "version": "1.0.0-beta"
+  "version": "1.0.0-beta",
+  "overrides": {
+    "ws": "8.23.4"
+  }
 }
