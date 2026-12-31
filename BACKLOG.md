@@ -8,7 +8,7 @@ Hoy funciona como dice la columna «Hoy», y eso vale mientras no se decida otra
 
 | | Situación | Hoy | Propuesta |
 |---|---|---|---|
-| A | Un niño inscrito en Festival no viene | su club suma igual `points_festival`, 7 por defecto: con 30 niños le gana a uno con 4 campeones | la tarea 128 marca quién participó: falta decidir si solo esos suman, y confirmar los 7 puntos con Abel |
+| A | Un niño inscrito en Festival no viene | su club suma igual `points_festival`, 7 por defecto: con 30 niños le gana a uno con 4 campeones | marcar la asistencia, y confirmar los 7 puntos con Abel |
 | A | Se finaliza el torneo apenas termina la última final | se puede, y ya nadie puede corregir ese resultado aunque siga dentro de `correction_window_minutes` | responder 409 hasta que venza ese plazo, salvo que se fuerce |
 | M | En la inspección se descubre que un atleta está en la categoría equivocada | con el torneo en curso no se puede mover | moverlo y sortear de nuevo, mientras nadie haya peleado en esa llave |
 | M | Expulsan a un atleta por conducta con rounds ya cargados | es `disqualification`, igual que perder por faltas, y puede llevar medalla | un motivo «expulsión» que lo saque del podio |
