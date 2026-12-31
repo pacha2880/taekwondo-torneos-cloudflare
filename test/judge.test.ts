@@ -158,9 +158,10 @@ test("el juez lee el token de quien inicia sesión y rechaza uno con otra firma"
   await expect(claimsOf(await tokenOf("foreign_signature", now, secretKey), now, secretKey)).rejects.toThrow();
 });
 
-describe("el juez acepta una respuesta sin cuerpo solo en un 204 o un 304", () => {
+describe("el juez acepta una respuesta sin cuerpo solo en un 204, un 304 o un 307", () => {
   test("acepta un 204 vacío", () => expect(readBody(204, "")).toBeNull());
   test("acepta un 304 vacío", () => expect(readBody(304, "")).toBeNull());
+  test("acepta un 307 vacío", () => expect(readBody(307, "")).toBeNull());
   test("rechaza un 200 vacío", () => expect(() => readBody(200, "")).toThrow());
   test("rechaza un 201 vacío", () => expect(() => readBody(201, "")).toThrow());
 });

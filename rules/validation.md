@@ -79,3 +79,21 @@ La ruta existe en el contrato, pero no con ese método: 405 `Esta ruta no acepta
 | validation-54 ★ | `GET` a `/matches/1/forfeit`, que acepta `POST` y `DELETE` | 405, acepta `DELETE, POST` |
 | validation-55 | `DELETE` a `/tournaments/1/start`, que solo acepta `POST` | 405, acepta `POST` |
 | validation-56 | `PUT` a `/categories/1/bracket`, que solo acepta `GET` | 405, acepta `GET` |
+
+## Una barra de más al final
+
+Una ruta del contrato con una o más barras de más al final responde 307, sin cuerpo. `Location` trae la misma dirección sin esas barras, con su consulta. Vale para cualquier método, también uno que la ruta no acepta, y no se mira el token ni se hace nada: el navegador repite solo el pedido en la dirección buena. Si sin las barras tampoco es una ruta, 404 `No existe esa ruta`. Antes solo se miran el tamaño del pedido y el `OPTIONS` del navegador (`rules/service.md`).
+
+Es lo que hace la API anterior. Pacha lo aprobó el 2026-12-30.
+
+| Caso | Situación | Resultado |
+|---|---|---|
+| validation-57 | `GET` a `/clubs/` | 307 a `/clubs` |
+| validation-58 | `GET` a `/clubs/1/` | 307 a `/clubs/1` |
+| validation-59 | `GET` a `/athletes/?q=%C3%B1&limit=5`, sin token | 307 a `/athletes?q=%C3%B1&limit=5` |
+| validation-60 | Un `ADMIN` crea un club en `/clubs/` | 307 a `/clubs`, y el club no se crea |
+| validation-61 | `GET` a `/clubs///` | 307 a `/clubs` |
+| validation-62 | `DELETE` a `/tournaments/1/start/`, que solo acepta `POST` | 307 a `/tournaments/1/start` |
+| validation-63 | `GET` a `/health/` | 307 a `/health` |
+| validation-64 | `GET` a `/nada/`, que no existe | 404 |
+| validation-65 | `GET` a `/clubs/1/nada/`: solo el comienzo es una ruta | 404 |
