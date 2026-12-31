@@ -85,6 +85,7 @@ Son errores de formato, como el id repetido de `reorder_area_queue`: un área re
 - Leer: `src/operations/assign_areas_to_categories.ts`
 - Leer: `src/operations/update_category_structure.ts`
 - Leer: `rules/areas.md`
+- Crear: `rules/area_order.md`
 
 ## Listo cuando
 
