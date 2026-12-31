@@ -14,6 +14,7 @@ Hoy funciona como dice la columna «Hoy», y eso vale mientras no se decida otra
 | M | Expulsan a un atleta por conducta con rounds ya cargados | es `disqualification`, igual que perder por faltas, y puede llevar medalla | un motivo «expulsión» que lo saque del podio |
 | M | Dos compañeros de club en la misma llave | el sorteo los separa solo en la primera ronda, y los pases directos van a los clubes con más gente | separarlos por mitades y cuartos, y dar los pases al azar |
 | M | Un round termina empatado y lo deciden los jueces | 422: la mesa tiene que cargar un punto de diferencia que no existió | aceptar el empate diciendo quién ganó por superioridad |
+| A | En Festival las llaves se van creando durante el torneo | no tiene llaves ni combates: el sistema solo guarda la lista de inscritos | que la mesa elija a los niños que están y arme un combate, como en exhibición. Falta que Abel diga si se anota quién ganó. Con eso, quien peleó asistió, y sirve para la primera fila |
 | M | Un atleta compite en poomsae y en combate | poomsae y Festival no ocupan tiempo de área: las horas estimadas salen adelantadas y lo pueden llamar a la vez en dos lugares | sin propuesta |
 | M | Un atleta está en dos torneos abiertos y cambia su peso para uno | el peso declarado es uno solo: también puede cambiar su categoría en el otro | sin propuesta |
 | B | Se edita a un atleta después de un torneo | sus torneos finalizados muestran los datos nuevos; el club lo arregla la tarea 112 | sin propuesta |
