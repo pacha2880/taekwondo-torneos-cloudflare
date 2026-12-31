@@ -71,7 +71,7 @@ Pacha dijo que sí el 2026-12-31:
 - **El mismo bloque puede estar en dos áreas.** Entonces sus categorías se reparten entre ellas, y cada categoría sigue entera en una.
 - **El orden sirve para organizarse al principio.** Después cada combate se mueve de lugar o de área, como los bloques. Eso ya existe y no cambia: `move_match_to_area` lo pasa al final de otra área y `reorder_area_queue` lo pone en su lugar.
 - **Poomsae es un solo bloque**, sin separar por edad, por ahora.
-- **Festival es un bloque**, por ahora solo con sus inscritos. Cómo se arman sus combates está sin decidir, en `BACKLOG.md`.
+- **Festival es un bloque**, por ahora solo con sus inscritos. Sus combates se crean durante el torneo y entran en ese lugar: es la tarea 127.
 - **El orden es público**, como las áreas: es el cronograma. Lo propuso la sesión, y no lo objetó.
 
 ## Cuidado
