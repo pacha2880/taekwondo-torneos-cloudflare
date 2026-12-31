@@ -1,6 +1,6 @@
 import { requireRole } from "../access";
 import type { Operation } from "../api";
-import { findRegistration, requireOpenRegistrations } from "../registrations";
+import { deleteRegistration, findRegistration, requireOpenRegistrations } from "../registrations";
 import { integer, validate } from "../validation";
 
 export const delete_registration: Operation = async (call) => {
@@ -11,7 +11,7 @@ export const delete_registration: Operation = async (call) => {
 
   storage.transactionSync(() => {
     requireOpenRegistrations(findRegistration(sql, registration_id));
-    sql.exec("DELETE FROM registrations WHERE id = ?", registration_id);
+    deleteRegistration(sql, registration_id);
   });
   return http.body(null, 204);
 };

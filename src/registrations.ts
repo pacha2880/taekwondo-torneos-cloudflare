@@ -38,9 +38,13 @@ export const STATUSES_THAT_ADMIT_CHANGES_OF_A_FAMILY = ["REGISTRATION_OPEN"];
 
 export const INITIAL_WEIGH_IN_STATUS_IN_SQL = `iif(discipline = 'POOMSAE' OR ${IS_FESTIVAL_IN_SQL}, 'NOT_REQUIRED', 'PENDING')`;
 
-export function requireOpenRegistrations(tournament: Pick<StoredTournament, "status" | "registration_deadline">) {
-  if (!STATUSES_THAT_ADMIT_CHANGES.includes(currentStatus(tournament))) throw new Problem(409, "Las inscripciones no están abiertas");
+export function requireOpenRegistrations(tournament: Pick<StoredTournament, "status" | "registration_deadline">, statusesThatAdmitChanges = STATUSES_THAT_ADMIT_CHANGES) {
+  if (!statusesThatAdmitChanges.includes(currentStatus(tournament))) throw new Problem(409, "Las inscripciones no están abiertas");
 }
+
+export const registrationNotFound = () => new Problem(404, "Inscripción no encontrada");
+
+export const deleteRegistration = (sql: SqlStorage, registrationId: number) => sql.exec("DELETE FROM registrations WHERE id = ?", registrationId);
 
 export function findRegistration(sql: SqlStorage, registrationId: number) {
   const registration = sql
@@ -53,7 +57,7 @@ export function findRegistration(sql: SqlStorage, registrationId: number) {
       registrationId,
     )
     .toArray()[0];
-  if (!registration) throw new Problem(404, "Inscripción no encontrada");
+  if (!registration) throw registrationNotFound();
   return registration;
 }
 
@@ -66,11 +70,12 @@ function markThoseWithBracket(sql: SqlStorage, categories: Omit<ListedCategory, 
 
 const jsonObjectOf = (table: string, columns: string[]) => `json_object(${columns.map((column) => `'${column}', ${table}.${column}`).join(", ")})`;
 
-export function showRegistrations(sql: SqlStorage, { id, category_id, tournament_id }: { id?: number; category_id?: number; tournament_id?: number }) {
+export function showRegistrations(sql: SqlStorage, { id, category_id, tournament_id, account_id }: { id?: number; category_id?: number; tournament_id?: number; account_id?: number }) {
   const { where, values } = whereAll([
     { condition: "registrations.id = ?", value: id },
     { condition: "categories.id = ?", value: category_id },
     { condition: "categories.tournament_id = ?", value: tournament_id },
+    { condition: "athletes.account_id = ?", value: account_id },
   ]);
   const registrations = sql
     .exec<StoredRegistration & { athlete: string; category: string }>(

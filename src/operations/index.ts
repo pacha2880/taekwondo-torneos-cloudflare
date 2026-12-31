@@ -10,6 +10,7 @@ import { create_athlete } from "./create_athlete";
 import { create_club } from "./create_club";
 import { create_exhibition_bracket } from "./create_exhibition_bracket";
 import { create_my_athlete } from "./create_my_athlete";
+import { create_my_registration } from "./create_my_registration";
 import { create_poomsae_score_correction } from "./create_poomsae_score_correction";
 import { create_registration } from "./create_registration";
 import { create_match_correction } from "./create_match_correction";
@@ -18,6 +19,7 @@ import { create_team_user } from "./create_team_user";
 import { create_tournament } from "./create_tournament";
 import { delete_area } from "./delete_area";
 import { delete_exhibition_bracket } from "./delete_exhibition_bracket";
+import { delete_my_registration } from "./delete_my_registration";
 import { delete_registration } from "./delete_registration";
 import { disqualify_for_weight } from "./disqualify_for_weight";
 import { finish_tournament } from "./finish_tournament";
@@ -36,6 +38,7 @@ import { get_scoresheet } from "./get_scoresheet";
 import { get_tournament } from "./get_tournament";
 import { get_tournament_ranking } from "./get_tournament_ranking";
 import { health_check } from "./health_check";
+import { link_athlete_to_account } from "./link_athlete_to_account";
 import { list_accounts } from "./list_accounts";
 import { list_areas } from "./list_areas";
 import { list_athlete_matches } from "./list_athlete_matches";
@@ -50,7 +53,9 @@ import { list_eligible_categories } from "./list_eligible_categories";
 import { list_exhibition_brackets } from "./list_exhibition_brackets";
 import { list_match_corrections } from "./list_match_corrections";
 import { list_exhibition_candidates } from "./list_exhibition_candidates";
+import { list_my_athlete_eligible_categories } from "./list_my_athlete_eligible_categories";
 import { list_my_athletes } from "./list_my_athletes";
+import { list_my_registrations } from "./list_my_registrations";
 import { list_outbox } from "./list_outbox";
 import { list_poomsae_score_corrections } from "./list_poomsae_score_corrections";
 import { list_registrations } from "./list_registrations";
@@ -75,7 +80,9 @@ import { start_tournament } from "./start_tournament";
 import { stream_live_board } from "./stream_live_board";
 import { undo_forfeit } from "./undo_forfeit";
 import { undo_match_call } from "./undo_match_call";
+import { unlink_athlete_from_account } from "./unlink_athlete_from_account";
 import { unmark_award_delivered } from "./unmark_award_delivered";
+import { update_account } from "./update_account";
 import { update_area } from "./update_area";
 import { update_athlete } from "./update_athlete";
 import { update_category_structure } from "./update_category_structure";
@@ -97,6 +104,7 @@ export const operations: Record<string, Operation | undefined> = {
   create_club,
   create_exhibition_bracket,
   create_my_athlete,
+  create_my_registration,
   create_poomsae_score_correction,
   create_registration,
   create_match_correction,
@@ -105,6 +113,7 @@ export const operations: Record<string, Operation | undefined> = {
   create_tournament,
   delete_area,
   delete_exhibition_bracket,
+  delete_my_registration,
   delete_registration,
   disqualify_for_weight,
   finish_tournament,
@@ -123,6 +132,7 @@ export const operations: Record<string, Operation | undefined> = {
   get_tournament,
   get_tournament_ranking,
   health_check,
+  link_athlete_to_account,
   list_accounts,
   list_areas,
   list_athlete_matches,
@@ -137,7 +147,9 @@ export const operations: Record<string, Operation | undefined> = {
   list_exhibition_brackets,
   list_match_corrections,
   list_exhibition_candidates,
+  list_my_athlete_eligible_categories,
   list_my_athletes,
+  list_my_registrations,
   list_outbox,
   list_poomsae_score_corrections,
   list_registrations,
@@ -162,7 +174,9 @@ export const operations: Record<string, Operation | undefined> = {
   stream_live_board,
   undo_forfeit,
   undo_match_call,
+  unlink_athlete_from_account,
   unmark_award_delivered,
+  update_account,
   update_area,
   update_athlete,
   update_category_structure,

@@ -183,7 +183,7 @@ Medido el 2026-12-30 al preparar el grupo 10, con el código de ensayo, que no s
 | `create_my_athlete` | 3.022 | 4 |
 | `update_my_athlete`, y 495 más para la pantalla en vivo | 3.011, y 3.277 si cambia de categoría | 2 a 5 |
 | `list_my_athlete_eligible_categories` | 262 | 0 |
-| `list_my_registrations`, con dos | 27 | 0 |
+| `list_my_registrations`, con dos de un mismo atleta | 22 | 0 |
 | `create_my_registration` | 294 | 4 |
 | `delete_my_registration` | 6 | 1 |
 | `list_accounts` | 1.501 | 0 |
@@ -204,7 +204,7 @@ Antes, `list_tournament_podiums` y `get_tournament_ranking` recorrían el torneo
 
 ## Qué no dice este resultado
 
-- Faltan 84 operaciones. Las que se usan el día del torneo, como pesaje, colas y poomsae, suman a estos números. La pantalla en vivo está medida en su sección.
+- La tabla del comienzo tiene solo las siete primeras operaciones. Las demás están medidas en sus secciones, y el día entero, sumado, en `CONTRACT.md`.
 - No se mide el tiempo de procesador por pedido.
 - Todo salió de la prueba local, con el mismo motor que usa Cloudflare; no se comparó con el panel de la cuenta.
 

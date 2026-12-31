@@ -1,6 +1,6 @@
 import { readIdentity, requireSentToken } from "./access";
 import type { Call } from "./api";
-import { athleteNotFound, findAthlete } from "./athletes";
+import { ATHLETE_COLUMNS, athleteNotFound, findAthlete, showAthletes, type StoredAthlete } from "./athletes";
 import { findGoogleKeyName, readFamilyToken } from "./family_token";
 import { Problem } from "./problems";
 import { storedNow } from "./stored_values";
@@ -16,6 +16,8 @@ const LONGEST_NAME = 120;
 export const CI_TAKEN_FOR_FAMILIES = "Ya existe un atleta con ese CI. Pídele al organizador que lo vincule a tu cuenta";
 
 export const showAccount = ({ is_active, ...account }: StoredAccount) => ({ ...account, is_active: is_active === 1 });
+
+const accountNotFound = () => new Problem(404, "Cuenta no encontrada");
 
 const readName = (name: unknown) => (typeof name === "string" && name !== "" ? [...name].slice(0, LONGEST_NAME).join("") : null);
 
@@ -54,4 +56,19 @@ export function findAthleteOfAccount(sql: SqlStorage, athleteId: number, account
   const athlete = findAthlete(sql, athleteId);
   if (athlete.account_id !== accountId) throw athleteNotFound();
   return athlete;
+}
+
+export function saveWhetherActive(sql: SqlStorage, accountId: number, isActive: boolean) {
+  const account = sql.exec<StoredAccount>(`UPDATE accounts SET is_active = ? WHERE id = ? RETURNING ${ACCOUNT_COLUMNS}`, Number(isActive), accountId).toArray()[0];
+  if (!account) throw accountNotFound();
+  return showAccount(account);
+}
+
+export function requireExistingAccount(sql: SqlStorage, accountId: number) {
+  if (!sql.exec("SELECT id FROM accounts WHERE id = ?", accountId).toArray().length) throw accountNotFound();
+}
+
+export function saveAccountOfAthlete(sql: SqlStorage, athleteId: number, accountId: number | null) {
+  const athletes = sql.exec<StoredAthlete>(`UPDATE athletes SET account_id = ? WHERE id = ? RETURNING ${ATHLETE_COLUMNS.join(", ")}`, accountId, athleteId).toArray();
+  return showAthletes(sql, athletes)[0];
 }
