@@ -10,7 +10,7 @@ Son cuatro tareas, en orden: esta guarda y muestra; la 123 arma las colas al ini
 
 ## Lograr
 
-Cada área tiene una lista ordenada de bloques. Un bloque es poomsae entero o una división de edad, con sus combates. Festival también es un bloque, aunque hoy no tiene combates. No lleva hora ni duración.
+Cada área tiene una lista ordenada de bloques. Un bloque es poomsae entero o una división de edad, con sus combates. Festival también es un bloque, aunque no tiene combates. No lleva hora ni duración.
 
 Dos operaciones nuevas. Son las primeras que la API anterior no tiene:
 
@@ -71,7 +71,7 @@ Pacha dijo que sí el 2026-12-31:
 - **El mismo bloque puede estar en dos áreas.** Entonces sus categorías se reparten entre ellas, y cada categoría sigue entera en una.
 - **El orden sirve para organizarse al principio.** Después cada combate se mueve de lugar o de área, como los bloques. Eso ya existe y no cambia: `move_match_to_area` lo pasa al final de otra área y `reorder_area_queue` lo pone en su lugar.
 - **Poomsae es un solo bloque**, sin separar por edad, por ahora.
-- **Festival es un bloque**, por ahora solo con sus inscritos. Cómo se arman sus combates está sin decidir, en `BACKLOG.md`.
+- **Festival es un bloque sin peleas:** todos reciben oro. Solo ocupa su lugar en el orden y muestra a sus participantes, que ya salen en `list_category_registrants` con cada `id` de `category_ids`. No hace falta otra operación.
 - **El orden es público**, como las áreas: es el cronograma. Lo propuso la sesión, y no lo objetó.
 
 ## Cuidado
