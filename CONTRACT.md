@@ -153,7 +153,7 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 ### Para Pacha
 
 1. **Tres secretos en GitHub.** El CI avisa que faltan `FIREBASE_PROJECT_ID`, sin el que ninguna familia puede entrar, y `BREVO_API_KEY` y `MAIL_FROM`, sin los que no salen los correos de cierre. `ORGANIZER_EMAIL`, para la copia al organizador, es optativo y el CI no avisa si falta. Los pasos están en `README.md`.
-2. **La dirección del frontend** en `CORS_ORIGINS`: hoy vale `*`.
+2. **Que el frontend pruebe esta API.** Llama a la API desde su servidor: alcanza con cambiar su variable `API_URL`. `CORS_ORIGINS` ya admite solo su dirección.
 3. **La página de documentación.** La anterior la muestra en `/docs` y `/redoc`, con el contrato en `/openapi.json`, y su guía manda ahí al frontend. La nueva responde 404 en las tres: el contrato está solo en `contract/openapi.json`, en este repo. Hay que decidir si se sirve.
 4. **Los vacíos** de `rules/gaps.md`: la API nueva copia lo que hacía la anterior. Ninguno impide el cambio.
 

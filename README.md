@@ -39,9 +39,10 @@ Al cerrar las inscripciones, cada cuenta recibe la lista de sus atletas y el org
 ## Las familias
 
 Entran con Firebase, no con usuario y contraseña de esta API. Para eso GitHub necesita el secreto `FIREBASE_PROJECT_ID`: el id del proyecto de Firebase que usa la aplicación, el mismo que tiene la API anterior. El CI lo pasa a Cloudflare al publicar. Sin él, ninguna familia puede entrar y todo lo demás funciona.
+
 ## Las páginas web que la usan
 
-Hoy puede usarla cualquier página, para que el frontend pruebe. Antes de un torneo de verdad, cambia `CORS_ORIGINS` en `wrangler.jsonc` por la dirección del frontend; si son varias, separadas por comas.
+Desde un navegador solo puede usarla el frontend, `https://taekwondo-tournament-web.vercel.app`. Para sumar otra, agrégala a `CORS_ORIGINS` en `wrangler.jsonc`, separada por una coma.
 
 ## Lo que decides tú
 
