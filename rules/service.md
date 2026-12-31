@@ -17,7 +17,7 @@ Pacha pidió el 2026-12-30 que la versión avance con la migración. La API ante
 
 Un navegador solo deja que una página de otra dirección use la API si la API la autoriza. Las autorizadas van en la variable `CORS_ORIGINS`, separadas por comas, o `*` para todas. No se mira el espacio de los costados ni una barra al final. Vacía, no se autoriza a ninguna.
 
-Hoy vale `*`, igual que el servicio de prueba de la API anterior, para que el frontend pruebe desde cualquier lado. No abre ningún dato: la sesión va en un token que la página tiene que mandar, nunca en una cookie. **Antes de usarla en un torneo de verdad hay que poner la lista**, en `wrangler.jsonc`: la API anterior tampoco admite `*` en producción.
+Hoy solo se autoriza al frontend, `https://taekwondo-tournament-web.vercel.app`: lo pidió Pacha el 2026-12-30. La lista está en `wrangler.jsonc`. Ese frontend llama a la API desde su servidor, no desde el navegador, así que esto no lo frena, tampoco al probarlo en una computadora. No es una defensa: `curl` o cualquier servidor la siguen pudiendo llamar, y los datos los cuida el token.
 
 | Situación | Resultado |
 |---|---|
