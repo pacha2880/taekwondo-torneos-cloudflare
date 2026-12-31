@@ -60,8 +60,22 @@ Con lo que `AGENTS.md` deja hacer sin preguntar, no pares: hazlo en otro PR, esp
 
 # Arreglar un bug
 
-1. Reproduce el error. Si no puedes, para y pregunta qué faltó.
-2. **Primer commit, solo la prueba.** Agrega la fila en `rules/`, su caso en `cases/` y los casos vecinos: el valor justo antes y justo después, el otro lado, el que está vacío. Corre `npm run cases` y mira fallar el del bug.
+La meta son 10 minutos. El CI corre la suite entera y nada se une sin pasarla, así que no la corras antes: en la computadora de Pacha tardó 8 minutos, y en el CI, 3 (2026-12-30).
+
+1. Aparta el bug en su rama, `claude/bug-<nombre>`, como dice «Más de una sesión a la vez». Corre `npm ci` y reproduce el error. Si no puedes, para y pregunta qué faltó.
+2. **Primer commit, solo la prueba**, con las vecinas: el valor justo antes y justo después, el otro lado, el que está vacío. Corre solo esas y mira fallar la del bug.
+   - **Si la regla ya está escrita**, van en `test/`: el PR no toca `rules/` ni `cases/` y no lleva etiqueta.
+   - **Si falta la regla**, agrega su fila en `rules/` y sus casos en `cases/`, y sigue lo que dice `AGENTS.md` sobre la etiqueta `cambia-reglas`. Se corren así: `npm run cases -- bracket-03 bracket-04`.
 3. **Segundo commit, el arreglo.** Solo `src/`. Si la misma causa puede estar en otra operación, revísala también.
 4. Agrega la fila en `BUGS.md`. La columna que importa es por qué las pruebas no lo vieron.
-5. `npm run check`, `revisor` y PR. Toca `rules/` y `cases/`: sigue lo que dice `AGENTS.md` sobre la etiqueta `cambia-reglas`.
+5. **Comprueba solo lo que tocaste**, todo a la vez: las pruebas del paso 2, las cercanas (`npx vitest run --dir test api.test`) y `npm run types`. No corras `npm run check` ni el juez, ni metas errores a propósito.
+6. **Lee tu diff una vez** con la lista de `.claude/agents/revisor.md`. Llama a `revisor` solo si el arreglo cambia algo de esto:
+   - quién puede hacer o ver algo: permisos, tokens, contraseñas, cuentas;
+   - qué sale en una respuesta sin token, en un error o en un registro;
+   - qué se guarda o cuándo: una transacción, una alarma, una tabla;
+   - `judge/`, `scripts/`, `.github/` o `wrangler.jsonc`;
+   - más de 40 líneas de `src/`.
+7. **Abre el PR listo para unirse.** Si lleva etiqueta, ponla al crearlo. Espera el CI del PR y la publicación en `main` con `gh run watch`, en segundo plano si puedes.
+8. **Si el CI falla**, mira `gh run view --log-failed` y repite solo lo que falló. Si falla por segunda vez, corre `npm run check` antes de volver a subir.
+
+Si ya conoces varios bugs chicos, van en un solo PR, cada uno con su fila en `BUGS.md`.
