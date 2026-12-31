@@ -17,7 +17,9 @@ El cronograma se atrasa, poomsae se alarga y un área se vacía. `replace_area_o
 
 Responde 200 con el orden, igual que antes de iniciar.
 
-## Decidido al preparar
+## Decidido
+
+Pacha dijo que sí el 2026-12-31:
 
 - **Un orden distinto reemplaza lo que la mesa ordenó a mano** entre los que se pueden mover. La pantalla tiene que avisarlo y pedir confirmación.
 - **Los llamados no se mueven:** esos atletas ya están yendo a esa área.
@@ -42,4 +44,4 @@ Responde 200 con el orden, igual que antes de iniciar.
 
 ## Necesita
 
-- La 123. Toca `rules/` y `cases/`: lleva la etiqueta `cambia-reglas`, con el sí que pide la 122.
+- La 123. Toca `rules/` y `cases/`: lleva la etiqueta `cambia-reglas`, con el sí de Pacha de arriba.

@@ -11,10 +11,11 @@ Si poomsae va primero en un área, los combates que siguen muestran hoy una hora
 
 Vale donde sale la hora estimada: `get_area_queue`, `reorder_area_queue`, la pantalla en vivo, `list_athlete_matches` y `list_club_matches`. El campo ya admite nulo: el contrato no cambia.
 
-## Decidido al preparar
+## Propuesto, sin el sí de Pacha todavía
 
 - **Nulo, y no una hora aproximada:** la página puede decir «después de poomsae».
 - **Una ausencia no guarda hora**, así que no cuenta para el punto 2. Si nadie tiene puntaje, vale lo de hoy.
+- **Festival no cambia ninguna hora:** no se carga nada que diga cuándo termina.
 
 ## Cuidado
 
@@ -39,4 +40,4 @@ De `rules/queues.md`, la parte «Ver la cola».
 
 ## Necesita
 
-- La 124. Toca `rules/` y `cases/`: lleva la etiqueta `cambia-reglas`, con el sí que pide la 122.
+- La 124, y el sí de Pacha a la regla nueva. Toca `rules/` y `cases/`: lleva la etiqueta `cambia-reglas`, con ese sí.

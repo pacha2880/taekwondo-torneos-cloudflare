@@ -10,7 +10,7 @@ Son cuatro tareas, en orden: esta guarda y muestra; la 123 arma las colas al ini
 
 ## Lograr
 
-Cada área tiene una lista ordenada de bloques. Un bloque es poomsae entero o una división de edad, con sus combates. No lleva hora ni duración.
+Cada área tiene una lista ordenada de bloques. Un bloque es poomsae entero o una división de edad, con sus combates. Festival también es un bloque, aunque hoy no tiene combates. No lleva hora ni duración.
 
 Dos operaciones nuevas. Son las primeras que la API anterior no tiene:
 
@@ -39,9 +39,9 @@ Reemplaza el orden entero: un área que no llega queda sin bloques, y `{"areas":
 | `blocks[].kind` | `poomsae` o `age_division` |
 | `blocks[].age_division_id`, `name` | la división y su nombre; en poomsae, nulo y `Poomsae` |
 | `blocks[].category_ids` | las categorías del bloque asignadas a esa área, por `id`. Sirve para unir el bloque con los combates de `get_area_queue` |
-| `blocks[].total`, `pending` | en una edad, los combates de esas categorías que están en la cola de esa área, y cuántos no terminaron; en poomsae, los inscritos, y cuántos no tienen puntaje ni ausencia |
+| `blocks[].total`, `pending` | en una edad, los combates de esas categorías que están en la cola de esa área, y cuántos no terminaron; en poomsae, los inscritos, y cuántos no tienen puntaje ni ausencia; en Festival, los inscritos, y `pending` nulo, porque no se carga ningún resultado |
 
-En poomsae, `total` y `pending` son nulos para quien todavía no puede ver los inscritos: sin token con las inscripciones abiertas, igual que `has_registrants` en `list_categories` (`categories-10`).
+En poomsae y en Festival, `total` y `pending` son nulos para quien todavía no puede ver los inscritos: sin token con las inscripciones abiertas, igual que `has_registrants` en `list_categories` (`categories-10`).
 
 Poomsae termina solo, cuando `pending` llega a 0. No hay un botón para marcarlo: sería algo más que olvidar.
 
@@ -54,7 +54,6 @@ Poomsae termina solo, cuando `pending` llega a 0. No hay un botón para marcarlo
 3. Está finalizado: 409 `El torneo ya terminó: el orden de las áreas no se puede cambiar`.
 4. Un área no existe o es de otro torneo: 422 `El área no existe en este torneo`.
 5. Una división no existe o es de otro torneo: 422 `La división de edad no existe en este torneo`.
-6. Una división es Festival: 422 `Festival no tiene combates: no va en el orden de las áreas`.
 
 Son errores de formato, como el id repetido de `reorder_area_queue`: un área repetida, `Un área no puede repetirse`, y un bloque repetido dentro de un área, `Un bloque no puede repetirse en la misma área`.
 
@@ -65,12 +64,15 @@ Son errores de formato, como el id repetido de `reorder_area_queue`: un área re
 - `create_area` empieza sin bloques.
 - `assign_areas_to_categories` sigue igual, y vale lo último que se hizo.
 
-## Decidido al preparar
+## Decidido
 
-- **El mismo bloque puede estar en dos áreas.** Entonces sus categorías se reparten entre ellas, y cada categoría sigue entera en una. No se sabe si pasa en los torneos de Abel; así funciona en los dos casos.
-- **Poomsae es un solo bloque**, sin separar por edad.
-- **Festival queda afuera:** no tiene llave ni resultado, así que no se sabría cuándo termina.
-- **El orden es público**, como las áreas: es el cronograma.
+Pacha dijo que sí el 2026-12-31:
+
+- **El mismo bloque puede estar en dos áreas.** Entonces sus categorías se reparten entre ellas, y cada categoría sigue entera en una.
+- **El orden sirve para organizarse al principio.** Después cada combate se mueve de lugar o de área, como los bloques. Eso ya existe y no cambia: `move_match_to_area` lo pasa al final de otra área y `reorder_area_queue` lo pone en su lugar.
+- **Poomsae es un solo bloque**, sin separar por edad, por ahora.
+- **Festival es un bloque**, por ahora solo con sus inscritos. Cómo se arman sus combates está sin decidir, en `BACKLOG.md`.
+- **El orden es público**, como las áreas: es el cronograma. Lo propuso la sesión, y no lo objetó.
 
 ## Cuidado
 
@@ -89,11 +91,11 @@ Son errores de formato, como el id repetido de `reorder_area_queue`: un área re
 
 ## Listo cuando
 
-- Las reglas están en `rules/area_order.md`, en tablas numeradas, con un caso por fila, primero en rojo. Hay casos para cada comprobación, el mismo bloque en dos áreas, un área que no llega, `{"areas": []}`, la categoría que pierde su área y la que la conserva, las cantidades de poomsae sin token antes y después del pesaje, y las tres operaciones que borran o crean.
+- Las reglas están en `rules/area_order.md`, en tablas numeradas, con un caso por fila, primero en rojo. Hay casos para cada comprobación, el mismo bloque en dos áreas, Festival con inscritos y sin ellos, un área que no llega, `{"areas": []}`, la categoría que pierde su área y la que la conserva, las cantidades de poomsae sin token antes y después del pesaje, y las tres operaciones que borran o crean.
 - Las dos operaciones están en `contract/`, `rules/access.md` y `CONTRACT.md`, que dice que son las que la API anterior no tiene.
 - `QUOTA.md` dice cuánto lee `get_area_order` con 300 inscritos, medido en `test/quota.test.ts`.
 - El juez entero sigue sin diferencias.
 
 ## Necesita
 
-- El sí de Pacha a «Decidido al preparar», de esta tarea y de las tres que siguen. Toca `contract/`, `rules/`, `cases/` y la base: lleva la etiqueta `cambia-reglas`, con ese sí.
+- Nada antes. Toca `contract/`, `rules/`, `cases/` y la base: lleva la etiqueta `cambia-reglas`, con el sí de Pacha de arriba.
