@@ -57,7 +57,7 @@ No corre a la vez que una publicación: usa el mismo `concurrency` que el CI de 
 - Pruebas de la ruta: sin `RESET_KEY`, con otra clave y sin `TEST_DATA` no borra nada; con la buena, la base queda como recién creada, sin alarma, y el próximo `id` es 1.
 - `npm run seed` contra `wrangler dev` termina bien dos veces seguidas.
 - Después de publicar, el botón se corrió dos veces en Cloudflare, una de cada opción, y se vio en la API publicada: cinco torneos, y después ninguno. Antes de la primera, mira qué hay: si aparece algo que no es de prueba, para y pregúntale a Pacha.
-- `README.md` tiene «Reiniciar los datos», con los pasos y los nombres exactos que se ven en GitHub, y dice cómo levantar la API en local, con qué usuario entrar. La clave local va en `.dev.vars`, que no se sube.
+- `OPERATIONS.md` tiene «Reiniciar los datos», con los pasos y los nombres exactos que se ven en GitHub, y dice cómo levantar la API en local, con qué usuario entrar. La clave local va en `.dev.vars`, que no se sube.
 
 ## Necesita
 

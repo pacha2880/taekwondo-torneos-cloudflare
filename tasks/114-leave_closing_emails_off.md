@@ -9,7 +9,7 @@ El código de los correos se queda, apagado. No hace daño: sin `BREVO_API_KEY` 
 Lo que falta es que el repo lo diga y deje de pedirlos:
 
 1. **El aviso en la página.** Lo hace el frontend, que es otro repo, y la API ya da los datos: `list_my_registrations`, con `tournament_id`, trae las inscripciones de los atletas de la cuenta. En `CONTRACT.md` queda anotado como pendiente del frontend, con esa operación. Comprueba que la respuesta alcanza para mostrar el atleta, el torneo y la categoría; si falta algo, pregúntale a Pacha antes de cambiar el contrato.
-2. **La decisión** va a `MEMORY.md`, con su porqué. `README.md` dice que los correos están apagados a propósito y cómo se activarían. En `CONTRACT.md`, los secretos de Brevo salen de lo que falta configurar.
+2. **La decisión** va a `MEMORY.md`, con su porqué. `OPERATIONS.md` dice que los correos están apagados a propósito y cómo se activarían. En `CONTRACT.md`, los secretos de Brevo salen de lo que falta configurar.
 3. **El aviso del CI.** `scripts/deploy.mjs` avisa en cada publicación que no salen correos. Deja de avisar si faltan los dos secretos, y avisa si está uno solo, que es un error de configuración.
 4. **gap-ax** dice que no aplica mientras los correos estén apagados, y apunta a lo de abajo.
 
@@ -27,7 +27,7 @@ No se hace en esta tarea. Pasa a `MEMORY.md`, resumido, para no volver a buscarl
 - Leer: `src/operations/list_my_registrations.ts`
 - Leer: `scripts/deploy.mjs`
 
-De `README.md`, la parte «Los correos de cierre».
+De `OPERATIONS.md`, la parte «Los correos de cierre».
 
 ## Listo cuando
 

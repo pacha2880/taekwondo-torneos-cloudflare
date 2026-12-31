@@ -13,7 +13,7 @@ const hasAlerts = Boolean(ALERTS_URL && ALERTS_KEY);
 const hasEmails = Boolean(BREVO_API_KEY && MAIL_FROM);
 
 if (!CLOUDFLARE_API_TOKEN || !CLOUDFLARE_ACCOUNT_ID) {
-  console.log("::warning::No se publicó: faltan los secretos CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID. Los pasos están en README.md.");
+  console.log("::warning::No se publicó: faltan los secretos CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID. Los pasos están en OPERATIONS.md.");
   process.exit(0);
 }
 
