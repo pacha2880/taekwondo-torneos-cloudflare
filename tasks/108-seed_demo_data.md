@@ -61,4 +61,5 @@ No corre a la vez que una publicación: usa el mismo `concurrency` que el CI de 
 
 ## Necesita
 
+- Las tareas 109 y 121: cambian qué pesos, clubes y atletas sin CI se aceptan, y la carga nace ya con esas reglas.
 - El repo `taekwondo-tournament-manager`, solo para leer. Toca `scripts/` y `.github/`: lleva la etiqueta `cambia-reglas`, con el pedido de Pacha de arriba como su sí.
