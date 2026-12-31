@@ -8,7 +8,7 @@ export async function sentBy(who: string | null, now: string, idToken?: IdToken)
   return who && `Bearer ${await tokenOf(who, now, (env as Bindings).SECRET_KEY, idToken)}`;
 }
 
-const WITHOUT_BODY = [204, 304];
+const WITHOUT_BODY = [204, 304, 307];
 
 export const readBody = (status: number, text: string): unknown => (WITHOUT_BODY.includes(status) && text === "" ? null : JSON.parse(text));
 
