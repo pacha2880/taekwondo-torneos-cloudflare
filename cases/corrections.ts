@@ -1,7 +1,7 @@
 import { CALLED, READY } from "./areas.ts";
 import { above, badPathId, below, BROKEN_JSON, FORBIDDEN, inBody, missing, MISSING_TOKEN, problems, tooMany } from "./errors.ts";
-import { correctMatch, seeCorrections, seeLive } from "./requests.ts";
-import { automatic, bracket, type Case, category, detail, fourFighters, NOW_SHOWN, NOW_STORED, podiums, points, type Row, round, type Scene, twoFighters, withdrawal, withTournament } from "./scene.ts";
+import { correctMatch, seeCorrections, seeLive, watchLive } from "./requests.ts";
+import { athlete, automatic, bracket, type Case, category, detail, fourFighters, match, NOW_SHOWN, NOW_STORED, podiums, points, ranking, registration, type Row, round, scene, type Scene, twoFighters, withdrawal, withTournament } from "./scene.ts";
 
 const scored = (...rounds: [red: number, blue: number][]) => rounds.map(([red_points, blue_points]) => ({ red_points, blue_points }));
 const RED_WINS = scored([5, 3], [5, 3]);
@@ -11,6 +11,28 @@ const RED_ROUNDS = { round_scores: [round(1, 1, 1, 5, 3, 1), round(2, 1, 2, 5, 3
 const NO_CONTEST: Row = { status: "NO_CONTEST", winner_id: null };
 const semifinals = (final: Row = {}, more: Scene = {}) => fourFighters(points(1), points(3), final, { ...RED_ROUNDS, ...more });
 const single = (values: Row = {}, more: Scene = {}) => twoFighters({ ...FINISHED_BY_RED, ...values }, { ...RED_ROUNDS, ...more });
+const finalWonByRed = () => fourFighters(points(1), NO_CONTEST, automatic(1), RED_ROUNDS);
+const semifinalWonByBlue = (final: Row, rival: number | null = null, more: Row[] = []) =>
+  scene({
+    athletes: [1, 2, 3, 4, 5, 6].map((id) => athlete(id, (id % 3) + 1)),
+    registrations: [1, 2, 3, 4, 5, 6].map((id) => registration(id)),
+    brackets: [bracket(8)],
+    matches: [
+      match(1, 1, 0, 1, 2, { next_match_id: 5, ...(rival ? points(1) : NO_CONTEST) }),
+      match(2, 1, 1, 3, 4, { next_match_id: 5, ...(rival ? points(3) : NO_CONTEST) }),
+      match(3, 1, 2, 5, 6, { next_match_id: 6, ...points(5) }),
+      match(4, 1, 3, null, null, { next_match_id: 6, ...NO_CONTEST }),
+      match(5, 2, 0, rival && 1, rival && 3, { next_match_id: 7, ...(rival ? points(rival) : NO_CONTEST) }),
+      match(6, 2, 1, 5, null, { next_match_id: 7, ...automatic(5) }),
+      match(7, 3, 0, rival, 5, final),
+    ],
+    round_scores: [round(1, 3, 1, 5, 3, 5), round(2, 3, 2, 5, 3, 5), ...more],
+  });
+const correctQuarterfinal = correctMatch({ round_scores: BLUE_WINS }, 3);
+const pathWasFought = (id: string, final: Row, more: Row[] = []): Case => ({
+  id, scene: semifinalWonByBlue(final, 1, more), request: correctQuarterfinal, status: 409, body: NEXT_WAS_FOUGHT,
+  after: { matches: { 3: { winner_id: 5 }, 6: { athlete_red_id: 5, winner_id: 5, status: "WALKOVER" }, 7: { athlete_red_id: 1, athlete_blue_id: 5 } }, round_scores: { 1: { red_points: 5, blue_points: 3, recorded_by: "table" } } }, count: { match_corrections: 0 },
+});
 const untouched = { matches: { 1: { status: "FINISHED", winner_id: 1, win_method: "POINTS" }, 3: { athlete_red_id: 1, athlete_blue_id: 3 } }, round_scores: { 1: { red_points: 5, blue_points: 3, recorded_by: "table" } } };
 const refused = (id: string, scene: Scene, body: unknown, status: number, answer: object, after: Case["after"] = { round_scores: untouched.round_scores }): Case => ({ id, scene, request: correctMatch(body), status, body: answer, after });
 const corrected = (id: string, scene: Scene, body: unknown, answer: object, after: Case["after"] = {}, request = correctMatch(body)): Case => ({ id, scene, request, status: 200, body: answer, after });
@@ -63,7 +85,7 @@ const correcting: Case[] = [
   corrected("correct-27", twoFighters(withdrawal(1, 2)), { round_scores: RED_WINS }, { status: "finished", winner_id: 1, forfeited_athlete_id: null, win_method: "points" }, { matches: { 1: { result_recorded_by: null } } }),
   refused("correct-28", semifinals({}, { round_scores: [...RED_ROUNDS.round_scores, round(3, 3, 1, 5, 3, 1)] }), { round_scores: BLUE_WINS }, 409, NEXT_WAS_FOUGHT, untouched),
   refused("correct-29", semifinals(points(3)), { round_scores: BLUE_WINS }, 409, NEXT_WAS_FOUGHT, untouched),
-  refused("correct-30", fourFighters(points(1), NO_CONTEST, automatic(1), RED_ROUNDS), { round_scores: BLUE_WINS }, 409, NEXT_WAS_FOUGHT, { matches: { 1: { winner_id: 1 }, 3: { athlete_red_id: 1, winner_id: 1 } } }),
+  corrected("correct-30", finalWonByRed(), { round_scores: BLUE_WINS }, { winner_id: 2 }, { matches: { 3: { athlete_red_id: 2, athlete_blue_id: null, winner_id: 2, status: "WALKOVER", phase: "PENDING", win_method: null, forfeited_athlete_id: null, finished_at: null, result_recorded_by: null } }, match_corrections: { 1: { match_id: 1 } } }),
   { id: "correct-31", scene: semifinals(READY, { round_scores: [round(1, 2, 1, 5, 3, 3), round(2, 2, 2, 5, 3, 3)] }), request: correctMatch({ round_scores: BLUE_WINS }, 2), status: 200, body: { id: 2, winner_id: 4 }, after: { matches: { 3: { athlete_red_id: 1, athlete_blue_id: 4, phase: "CALLED", red_inspected: 1, blue_inspected: 0 } } } },
   corrected("correct-32", semifinals({ ...CALLED, red_inspected: 0, blue_inspected: 1 }), { round_scores: BLUE_WINS }, { winner_id: 2 }, { matches: { 3: { athlete_red_id: 2, phase: "CALLED", red_inspected: 0, blue_inspected: 1 } } }),
   corrected("correct-33", semifinals(), { round_scores: BLUE_WINS }, { winner_id: 2 }, { matches: { 3: { athlete_red_id: 2, phase: "PENDING", red_inspected: 0, blue_inspected: 0 } } }),
@@ -93,6 +115,27 @@ const correcting: Case[] = [
   refused("correct-51", withTournament({ correction_window_minutes: 29 }, twoFighters(automatic(1))), { round_scores: scored([4, 4]) }, 409, NOT_CORRECTABLE, {}),
   refused("correct-52", semifinals(points(3), {}), { round_scores: scored([3, 5]) }, 422, nobodyReaches(2), untouched),
   corrected("correct-53", semifinals(CALLED), { round_scores: BLUE_WINS }, { winner_id: 2 }, { matches: { 3: { athlete_red_id: 2, phase: "CALLED", red_inspected: 0, blue_inspected: 0 } } }),
+  corrected("correct-54", finalWonByRed(), { round_scores: [], win_method: "withdrawal", winner_id: 2 }, { status: "walkover", winner_id: 2, forfeited_athlete_id: 1 }, { matches: { 3: { athlete_red_id: 2, winner_id: 2, status: "WALKOVER", forfeited_athlete_id: null, win_method: null } } }),
+  {
+    id: "correct-55", scene: fourFighters(NO_CONTEST, points(3), automatic(3), { round_scores: [round(1, 2, 1, 5, 3, 3), round(2, 2, 2, 5, 3, 3)] }), request: correctMatch({ round_scores: BLUE_WINS }, 2), status: 200, body: { id: 2, winner_id: 4 },
+    after: { matches: { 3: { athlete_red_id: null, athlete_blue_id: 4, winner_id: 4, status: "WALKOVER" } } },
+  },
+  { id: "correct-56", scene: semifinalWonByBlue(automatic(5)), request: correctQuarterfinal, status: 200, body: { id: 3, winner_id: 6 }, after: { matches: { 6: { athlete_red_id: 6, athlete_blue_id: null, winner_id: 6, status: "WALKOVER" }, 7: { athlete_red_id: null, athlete_blue_id: 6, winner_id: 6, status: "WALKOVER" } } } },
+  { id: "correct-57", scene: semifinalWonByBlue(READY, 1), request: correctQuarterfinal, status: 200, body: { id: 3, winner_id: 6 }, after: { matches: { 6: { athlete_red_id: 6, winner_id: 6, status: "WALKOVER" }, 7: { athlete_red_id: 1, athlete_blue_id: 6, winner_id: null, status: "PENDING", phase: "CALLED", red_inspected: 1, blue_inspected: 0 } } } },
+  pathWasFought("correct-58", points(5)),
+  pathWasFought("correct-59", {}, [round(3, 7, 1, 5, 3, 1)]),
+  pathWasFought("correct-60", withdrawal(5, 1)),
+  refused("correct-61", semifinals(withdrawal(1, 3)), { round_scores: BLUE_WINS }, 409, NEXT_WAS_FOUGHT, untouched),
+  corrected("correct-62", finalWonByRed(), { round_scores: scored([9, 1], [9, 1]) }, { winner_id: 1, round_scores: [{ red_points: 9 }, { red_points: 9 }] }, { matches: { 3: { athlete_red_id: 1, winner_id: 1, status: "WALKOVER" } }, match_corrections: { 1: { match_id: 1 } } }),
+  { id: "correct-63", scene: finalWonByRed(), before: [podiums(), correctMatch({ round_scores: BLUE_WINS })], request: podiums(), status: 200, body: [{ gold: { id: 2 }, silver: { id: 1 } }] },
+  { id: "correct-64", scene: finalWonByRed(), before: [ranking(), correctMatch({ round_scores: BLUE_WINS })], request: ranking(), status: 200, body: [{ club_name: "Águila", gold: 1 }, { club_name: "Zorros", gold: 0 }] },
+  {
+    id: "correct-65", scene: semifinalWonByBlue({}, 1), request: watchLive(), status: 200,
+    watched: [
+      { receives: ["retry: 3000", { event: "snapshot", data: { areas: [{ id: 1, next_matches: [{ id: 7, athlete_blue_id: 5 }] }, { id: 2 }] } }] },
+      { after: correctQuarterfinal, receives: [{ event: "area", data: { id: 1, next_matches: [{ id: 7, athlete_red_id: 1, athlete_blue_id: 6, athlete_blue_name: "Atleta 6" }] } }] },
+    ],
+  },
 ];
 
 const LOGGED = (id: number, corrected_at: string, previous: object, matchId = 1): Row => ({ id, match_id: matchId, corrected_by: "admin", corrected_at, previous: JSON.stringify(previous) });
