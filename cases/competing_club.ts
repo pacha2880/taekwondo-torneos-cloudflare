@@ -45,7 +45,7 @@ const enrolling: Case[] = [
   { id: "competingclub-23", scene: ofAna(["IN_PROGRESS", "REGISTRATION_OPEN"], [IN_LIGHT]), before: [toAguila.family()], request: enrollMine({ athlete_id: 1, category_id: IN_SECOND + LIGHT }), status: 201, body: { athlete: { club_id: AGUILA } }, after: { registrations: competeFor(ZORROS, AGUILA) } },
   { id: "competingclub-24", scene: ofAna(["REGISTRATION_OPEN"], [{ ...IN_LIGHT, club_id: OTHER }]), request: enrollMine({ athlete_id: 1, category_id: POOMSAE }), status: 201, after: { registrations: competeFor(OTHER, OTHER) } },
   { id: "competingclub-25", scene: ofAna(["REGISTRATION_OPEN"], [enrolled(1, LIGHT, { athlete_id: 2, club_id: OTHER })]), request: enroll(), status: 201, after: { registrations: competeFor(OTHER, ZORROS) } },
-  { id: "competingclub-26", scene: ofAna(["WEIGH_IN"], [{ ...IN_LIGHT, club_id: OTHER }], STAFF), before: [editAthlete({ weight_kg: 40.1 }, CONFIRMED), editAthlete({ weight_kg: 40 }, CONFIRMED)], request: changeCategory({ category_id: LIGHT }), status: 200, after: { registrations: competeFor(OTHER) } },
+  { id: "competingclub-26", scene: ofAna(["WEIGH_IN"], [enrolled(1, HEAVY, { club_id: OTHER })], STAFF), request: changeCategory({ category_id: LIGHT }), status: 200, after: { registrations: { 1: { category_id: LIGHT, club_id: OTHER } } } },
 ];
 
 const decidedIn = (status: string, more: Scene = {}) => ({ ...twoFighters({ ...points(1), area_id: null, queue_position: null }, more), tournaments: [tournament(1, status)], ...more });

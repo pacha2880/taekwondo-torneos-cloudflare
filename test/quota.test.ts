@@ -7,6 +7,7 @@ import { standInForGoogle } from "../judge/google_keys";
 import { athlete, bracket, category, forfeit, loadRound, podiums, ranking, registration, type Request as Sent, type Row, scene, seeBracket, start, tournament, undo, withClubInEachRegistration } from "../cases/scene";
 import { createApi } from "../src/api";
 import { scheduleIfForgotten } from "../src/closing_rounds";
+import { createMissingTables } from "../src/database";
 import { DATABASE_NAME } from "../src/index";
 
 standInForGoogle();
@@ -114,11 +115,10 @@ async function measureDay(storage: DurableObjectStorage) {
   const bytes = sql.databaseSize;
   const correctedScore = sql.exec("UPDATE poomsae_scores SET score = 5 WHERE registration_id = ?", poomsaeEntries[0]!.id);
 
-  const waking = sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'calculated_results'");
-  waking.toArray();
   cursors.length = 0;
+  createMissingTables(recordingCursors(storage, cursors));
   await scheduleIfForgotten(Object.assign(recordingCursors(storage, cursors), { getAlarm: async () => null, setAlarm: async () => {} }));
-  const readOnWaking = cursors.reduce((total, { rowsRead }) => total + rowsRead, waking.rowsRead);
+  const readOnWaking = cursors.reduce((total, { rowsRead }) => total + rowsRead, 0);
   return { usage, calculated, resolved, writtenBeforeTheDay, writtenByCorrectedScore: correctedScore.rowsWritten, readOnWaking, bytes };
 }
 

@@ -1,8 +1,6 @@
 import type { StoredAthlete } from "./athletes";
 import { currentStatus, type StoredTournament } from "./tournament";
 
-export const STATUSES_WHERE_A_FAMILY_CHANGES_THE_CLUB = ["REGISTRATION_OPEN"];
-
 export const STATUSES_WHERE_AN_ADMIN_CHANGES_THE_CLUB = ["REGISTRATION_OPEN", "WEIGH_IN", "IN_PROGRESS"];
 
 export const competingClubInSql = (athleteId: string, tournamentId: string) =>

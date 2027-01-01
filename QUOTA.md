@@ -209,4 +209,4 @@ Antes, `list_tournament_podiums` y `get_tournament_ranking` recorrían el torneo
 - No se mide el tiempo de procesador por pedido.
 - Todo salió de la prueba local, con el mismo motor que usa Cloudflare; no se comparó con el panel de la cuenta.
 
-La prueba está en `test/quota.test.ts` y falla si cambia lo que gasta una operación. Entonces hay que corregir también este archivo. El despertar se mide con una copia de la consulta de `src/database.ts`, y si esa consulta cambia, hay que cambiar la copia; más lo que lee `scheduleIfForgotten`.
+La prueba está en `test/quota.test.ts` y falla si cambia lo que gasta una operación. Entonces hay que corregir también este archivo. El despertar se mide con `createMissingTables` de `src/database.ts` y con `scheduleIfForgotten`.

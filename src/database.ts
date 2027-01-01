@@ -53,15 +53,17 @@ export class Database extends DurableObject<Env> {
   }
 }
 
-function createMissingTables(storage: DurableObjectStorage) {
+export function createMissingTables(storage: DurableObjectStorage) {
   const { sql } = storage;
-  const isCreated = (table: string) => sql.exec("SELECT 1 FROM sqlite_master WHERE name = ?", table).toArray().length > 0;
-  const registrationsHaveClub = () => sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'registrations' AND sql LIKE '%club_id%'").toArray().length > 0;
-  if (registrationsHaveClub() && isCreated("calculated_results")) return;
+  const created = sql.exec<{ name: string; sql: string }>("SELECT name, sql FROM sqlite_master WHERE name IN ('registrations', 'calculated_results')").toArray();
+  const registrations = created.find(({ name }) => name === "registrations");
+  const lacksClub = registrations !== undefined && !registrations.sql.includes("club_id");
+  const lacksResults = !created.some(({ name }) => name === "calculated_results");
+  if (registrations && !lacksClub && !lacksResults) return;
   storage.transactionSync(() => {
-    if (!isCreated("tournaments")) sql.exec(SCHEMA);
-    if (!registrationsHaveClub()) addClubToRegistrations(sql);
-    if (!isCreated("calculated_results")) sql.exec(CALCULATED_RESULTS);
+    if (!registrations) sql.exec(SCHEMA);
+    if (lacksClub) addClubToRegistrations(sql);
+    if (lacksClub || lacksResults) sql.exec(CALCULATED_RESULTS);
   });
 }
 
