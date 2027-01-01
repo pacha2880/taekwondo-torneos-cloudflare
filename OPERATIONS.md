@@ -20,6 +20,37 @@ Solo te pregunta lo que no puede decidir sola, como cambiar una regla del torneo
 
 La sesión primero prueba el error y después lo corrige.
 
+## Reiniciar los datos
+
+Mientras se hacen pruebas, la API publicada se puede dejar vacía o con cinco torneos inventados, uno en cada etapa. **Borra todo lo publicado y no se puede deshacer:** torneos, clubes, atletas, equipo y cuentas de las familias.
+
+1. Abre https://github.com/pacha2880/taekwondo-torneos-cloudflare/actions/workflows/reset_data.yml, que en *Actions* se llama «Reiniciar los datos».
+2. Toca *Run workflow* y deja *Branch: main*.
+3. En «Cómo dejar la base publicada», elige `con datos de prueba` o `vacía`. Con `solo mirar` no se borra nada: dice cuántas filas hay de cada cosa.
+4. En «Escribe BORRAR para borrar todo lo publicado. No se puede deshacer», escribe `BORRAR`.
+5. Toca el botón verde *Run workflow*.
+
+Tarda unos minutos. Al terminar, la página de esa corrida dice qué había y cuántos torneos quedaron. Si falla, se puede volver a correr. Espera a que no haya un CI de `main` esperando su turno: GitHub guarda un solo lugar en la fila, y el último que llega saca al otro.
+
+Después no hace falta cerrar nada: la clave que abre la ruta se inventa en cada corrida y se borra al final. Si falla el paso «Cerrar la ruta», vuelve a correrlo con `solo mirar`.
+
+**Antes del primer torneo de verdad**, quita `TEST_DATA` de `wrangler.jsonc`: el botón deja de funcionar y la API también se niega.
+
+### En tu computadora
+
+1. Crea el archivo `.dev.vars`, que git no sube, con dos valores inventados:
+
+   ```sh
+   SECRET_KEY=una-clave-larga-inventada-para-esta-computadora
+   ADMIN_PASSWORD=una-clave-local
+   ```
+
+2. Levanta la API: `npm run dev`. Queda en http://localhost:8787/docs.
+3. En otra terminal, `npm run seed`: borra la base local y carga los cinco torneos.
+4. Entra con el usuario `admin` y la clave que pusiste en `ADMIN_PASSWORD`.
+
+Antes de correr las pruebas, borra `.dev.vars`: su clave pisa la de las pruebas.
+
 ## La cuenta de Cloudflare
 
 Ya está lista: GitHub guarda `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`. Solo si el token deja de servir:

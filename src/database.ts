@@ -45,7 +45,6 @@ export class Database extends DurableObject<Env> {
     const { storage } = this.ctx;
     await this.ctx.blockConcurrencyWhile(async () => {
       this.#services.liveStreams.close();
-      await storage.deleteAlarm();
       await storage.deleteAll();
       createMissingTables(storage);
       this.#services = this.#createServices();

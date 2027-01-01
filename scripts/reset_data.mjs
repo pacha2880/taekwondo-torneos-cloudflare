@@ -2,11 +2,10 @@ import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseEnv } from "node:util";
 import { seedDemoData } from "./seed_demo.mjs";
 
 const LOCAL_ADDRESS = "http://localhost:8787";
-const LOCAL_SETTINGS = ".dev.vars";
+const LOCAL_KEY = "solo-en-esta-computadora";
 const PUBLISHED_ADDRESS = "https://taekwondo-torneos.pacha2881.workers.dev";
 const RESET_PATH = "/reset-data";
 const SECRET_NAME = "RESET_KEY";
@@ -70,9 +69,7 @@ async function resetData(address, key, hasDemoData) {
 }
 
 async function resetLocal() {
-  const settings = existsSync(LOCAL_SETTINGS) ? parseEnv(readFileSync(LOCAL_SETTINGS, "utf8")) : {};
-  if (!settings[SECRET_NAME]) throw new Error(`Falta ${SECRET_NAME} en ${LOCAL_SETTINGS}. Los pasos están en OPERATIONS.md, en «Reiniciar los datos».`);
-  console.log(await resetData(LOCAL_ADDRESS, settings[SECRET_NAME], true));
+  console.log(await resetData(LOCAL_ADDRESS, LOCAL_KEY, true));
 }
 
 function requirePermission(choice, confirmation) {

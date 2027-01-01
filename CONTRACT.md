@@ -154,7 +154,8 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 
 1. **Tres secretos en GitHub.** El CI avisa que faltan `FIREBASE_PROJECT_ID`, sin el que ninguna familia puede entrar, y `BREVO_API_KEY` y `MAIL_FROM`, sin los que no salen los correos de cierre. `ORGANIZER_EMAIL`, para la copia al organizador, es optativo y el CI no avisa si falta. Los pasos están en `OPERATIONS.md`.
 2. **Que el frontend pruebe esta API.** Llama a la API desde su servidor: alcanza con cambiar su variable `API_URL`. `CORS_ORIGINS` ya admite solo su dirección.
-3. **Los vacíos** de `rules/gaps.md`: la API nueva copia lo que hacía la anterior. Ninguno impide el cambio.
+3. **Quitar `TEST_DATA` de `wrangler.jsonc` antes del primer torneo real.** Mientras esté, el botón «Reiniciar los datos» puede borrar todo lo publicado.
+4. **Los vacíos** de `rules/gaps.md`: la API nueva copia lo que hacía la anterior. Ninguno impide el cambio.
 
 ### Lo que va a notar quien usa la API
 
