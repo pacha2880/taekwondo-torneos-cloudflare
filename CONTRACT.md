@@ -1,6 +1,6 @@
 # El contrato entero
 
-Las 92 operaciones del contrato están escritas y publicadas, y juntas hacen lo mismo que la API anterior: **1.600 torneos grabados, 105.052 pasos comparados, cero diferencias**. Medido el 2026-12-30 sobre el commit `dfe5260`, y otra vez el 2027-01-01 al grabar de nuevo las clases `people`, `account` y `registration` con las reglas del peso, los clubes y el CI, y ese mismo día `people` y `account` con el club de cada inscripción. La API anterior es la rama `dev` de `taekwondo-tournament-manager`, en el commit `230c3c5`.
+Las 92 operaciones del contrato están escritas y publicadas, y juntas hacen lo mismo que la API anterior: **1.600 torneos grabados, 105.052 pasos comparados, cero diferencias**. Medido el 2026-12-30 sobre el commit `dfe5260`, y otra vez el 2027-01-01 al grabar de nuevo las clases `people`, `account` y `registration` con las reglas del peso, los clubes y el CI, y ese mismo día `people` y `account` con el club de cada inscripción, y `award` con el único inscrito de poomsae que no llega al mínimo. La API anterior es la rama `dev` de `taekwondo-tournament-manager`, en el commit `1ea5f20`.
 
 Todavía no se puede cambiar una por otra: falta lo que dice «Qué falta para reemplazar la API anterior».
 
