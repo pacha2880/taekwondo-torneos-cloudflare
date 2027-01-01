@@ -7,7 +7,8 @@
     "node": ">=22.19"
   },
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --var RESET_KEY:solo-en-esta-computadora",
+    "seed": "node scripts/reset_data.mjs local",
     "types": "wrangler types && tsc --noEmit",
     "docs": "node scripts/docs.mjs",
     "test": "node scripts/public_contract.mjs && vitest run --dir test",

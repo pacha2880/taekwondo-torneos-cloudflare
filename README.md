@@ -83,6 +83,7 @@ La API queda en `http://localhost:8787`, con su documentación en `/docs`. Se en
 
 | Comando | Qué hace |
 |---|---|
+| `npm run seed` | borra la base local y carga cinco torneos inventados, con `npm run dev` abierto |
 | `npm run smoke` | lo mismo que el CI |
 | `npm run cases -- get_bracket` | los casos de una operación |
 | `npm run judge -- get_bracket` | compara una operación con 100 torneos grabados |

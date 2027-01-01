@@ -1,14 +1,12 @@
 import type { Context } from "hono";
-import { sign } from "hono/jwt";
-import { findActiveTeamUser, readTeamRoles, type Role } from "../access";
+import { findActiveTeamUser, readTeamRoles } from "../access";
 import type { Call, Operation } from "../api";
 import { isSamePassword, PASSWORD_OF_NOBODY } from "../passwords";
 import { Problem } from "../problems";
 import { readBytes } from "../request_body";
-import { shownRoles } from "../stored_values";
+import { ADMINISTRATOR, type Identity, openSession } from "../session";
 import { decodeKeepingFirstMark, MISSING_FIELD, NOT_A_TEXT, Refusal } from "../validation";
 
-const TOKEN_SECONDS = 8 * 3600;
 const IPV6_GROUPS = 8;
 const IPV6_GROUPS_OF_ONE_CONNECTION = 4;
 const URL_ENCODED_CONTENT = /^application\/x-www-form-urlencoded\s*(;|$)/i;
@@ -99,9 +97,9 @@ async function readCredentials(http: Context) {
   return { username, password };
 }
 
-function findRoles({ storage: { sql }, env }: Call, username: string, password: string): { roles: Role[]; team?: true } | null {
+function findRoles({ storage: { sql }, env }: Call, username: string, password: string): Identity | null {
   const isAdministrator = username === env.ADMIN_USERNAME;
-  if (isAdministrator && password === env.ADMIN_PASSWORD) return { roles: ["ADMIN"] };
+  if (isAdministrator && password === env.ADMIN_PASSWORD) return ADMINISTRATOR;
   const user = isAdministrator ? undefined : findActiveTeamUser(sql, username);
   const isRight = isSamePassword(password, user?.password_hash ?? PASSWORD_OF_NOBODY);
   return user && isRight ? { roles: readTeamRoles(sql, user.id), team: true } : null;
@@ -113,9 +111,5 @@ export const login: Operation = async (call) => {
   const { username, password } = await readCredentials(http);
   const found = findRoles(call, username, password);
   if (!found) throw new Problem(401, "Usuario o contraseña incorrectos");
-
-  const roles = shownRoles(found.roles);
-  const issuedAt = Math.floor(Date.now() / 1000);
-  const claims = { ...found, sub: username, roles, iat: issuedAt, exp: issuedAt + TOKEN_SECONDS };
-  return http.json({ access_token: await sign(claims, env.SECRET_KEY, "HS256"), token_type: "bearer", expires_in: TOKEN_SECONDS, roles });
+  return http.json(await openSession(username, found, env));
 };
