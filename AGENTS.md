@@ -15,6 +15,7 @@ API de torneos en un Worker de Cloudflare, con todos los datos en un solo Durabl
 | Carpeta | Qué tiene | Quién la cambia |
 |---|---|---|
 | `src/` | lo que comparten dos o más operaciones; en `src/operations/`, un archivo por operación | quien implementa |
+| `public/` | las páginas de la documentación, `/docs` y `/redoc`; su `openapi.json` se genera al publicar | quien implementa |
 | `test/` | pruebas propias de quien implementa | quien implementa |
 | `tasks/` | qué falta, en orden; lo hecho pasa a `tasks/done/` | quien implementa |
 | `rules/` | qué tiene que pasar, en tablas numeradas | con etiqueta |

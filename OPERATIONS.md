@@ -42,6 +42,12 @@ Al cerrar las inscripciones, cada cuenta recibe la lista de sus atletas y el org
 
 Entran con Firebase, no con usuario y contraseña de esta API. Para eso GitHub necesita el secreto `FIREBASE_PROJECT_ID`: el id del proyecto de Firebase que usa la aplicación, el mismo que tiene la API anterior. El CI lo pasa a Cloudflare al publicar. Sin él, ninguna familia puede entrar y todo lo demás funciona.
 
+## La documentación de la API
+
+Está en https://taekwondo-torneos.pacha2881.workers.dev/docs, y para leerla sin probar nada, en `/redoc`. Para probar lo que pide token: *Authorize*, usuario y contraseña, y *Try it out* en la operación. Lo que se prueba ahí se guarda en la API publicada.
+
+El contrato sale de `contract/openapi.json` al publicar. Para subir de versión Swagger UI o ReDoc, cambia en `public/` la versión y su `integrity`: `curl -s <dirección> | openssl dgst -sha384 -binary | base64 -w0`.
+
 ## Las páginas web que la usan
 
 Desde un navegador solo puede usarla el frontend, `https://taekwondo-tournament-web.vercel.app`. Para sumar otra, agrégala a `CORS_ORIGINS` en `wrangler.jsonc`, separada por una coma.

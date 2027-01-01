@@ -13,6 +13,21 @@ Pacha pidió el 2026-12-30 que la versión avance con la migración. La API ante
 | health-01 ★ | Sin token | 200 con `status` `ok` y la versión |
 | health-02 ★ | Con un token inválido | 200: no se mira |
 
+## La documentación
+
+Cuatro direcciones públicas, sin token, para leer y probar la API desde el navegador, como en la anterior. Pacha las pidió el 2026-12-30.
+
+| Dirección | Resultado |
+|---|---|
+| `GET /docs` | 200 con Swagger UI: las 92 operaciones y el botón *Authorize*, que inicia sesión con `login` |
+| `GET /redoc` | 200 con el mismo contrato en ReDoc, para leer |
+| `GET /openapi.json` | 200 con `contract/openapi.json`; su `info.version` es la misma versión que da `/health` |
+| `GET /` | 307 a `/docs` |
+
+Swagger UI y ReDoc se cargan de jsDelivr con la versión exacta y su `integrity`: si el archivo cambia, el navegador no lo ejecuta.
+
+Son archivos fijos de `public/`, que Cloudflare sirve sin llamar al Worker ni al Durable Object, así que no gastan cupo. Por eso no llevan las cabeceras de CORS ni el `Vary` de la sección siguiente. Se prueba en `test/docs_pages.test.ts`, y `scripts/published.mjs` las pide en producción.
+
 ## Desde una página web (CORS)
 
 Un navegador solo deja que una página de otra dirección use la API si la API la autoriza. Las autorizadas van en la variable `CORS_ORIGINS`, separadas por comas, o `*` para todas. No se mira el espacio de los costados ni una barra al final. Vacía, no se autoriza a ninguna.
