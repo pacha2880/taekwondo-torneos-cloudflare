@@ -47,7 +47,9 @@ Mientras calcula, el objeto no atiende otra cosa: unos 5 inicios de sesión por 
 
 - El hub está en la misma cuenta. La [documentación](https://developers.cloudflare.com/workers/runtime-apis/fetch/) pide `global_fetch_strictly_public` para llamar así a otro Worker.
 - Medido el 2026-12-30 con dos Workers de prueba en la cuenta pacha2881, ya borrados: el objeto llegó al hub en 5 de 5 pedidos con ese ajuste y en 5 de 5 sin él. Se pone igual, porque es lo que está documentado.
-- En la misma prueba, lo que quedó en marcha con `ctx.waitUntil` terminó 3 segundos después de responder, y un `console.error` del objeto apareció en `wrangler tail`. No se miró si queda guardado los 7 días.
+- En la misma prueba, lo que quedó en marcha con `ctx.waitUntil` terminó 3 segundos después de responder, y un `console.error` del objeto apareció en `wrangler tail`.
+- Queda guardado. Medido el 2027-01-01 con un Worker de prueba en la cuenta pacha2881, ya borrado, con el mismo `observability` y sin `wrangler tail` ni «Live» abiertos: el texto de un `console.error` del objeto se vio en el panel, en «Observability» de ese Worker, antes de 30 segundos y como `error`, y el buscador lo encuentra. Los 7 días son lo que dice Cloudflare; no se esperaron.
+- En la misma prueba, de un `console.error(error)` con un `TypeError` se guardó solo la traza (en la prueba, una línea), sin el tipo ni el mensaje. Sus líneas son las del archivo publicado, no las de `src/`. Así registra la API un error 500: si el hub está caído, queda dónde falló, no qué falló.
 
 **Grupo 6, pantalla en vivo: el Durable Object guarda en memoria las conexiones abiertas y les escribe cuando una operación cambia algo.** Quien usa la API no nota nada: mismos eventos, `: ping` cada 15 s y cierre a los 30 minutos.
 
