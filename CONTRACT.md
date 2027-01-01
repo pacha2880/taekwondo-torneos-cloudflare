@@ -1,6 +1,6 @@
 # El contrato entero
 
-Las 92 operaciones del contrato están escritas y publicadas, y juntas hacen lo mismo que la API anterior: **1.600 torneos grabados, 105.094 pasos comparados, cero diferencias**. Medido el 2026-12-30 sobre el commit `dfe5260`. La API anterior es la rama `dev` de `taekwondo-tournament-manager`, en el commit `169ba59`.
+Las 92 operaciones del contrato están escritas y publicadas, y juntas hacen lo mismo que la API anterior: **1.600 torneos grabados, 105.052 pasos comparados, cero diferencias**. Medido el 2026-12-30 sobre el commit `dfe5260`, y otra vez el 2027-01-01 al grabar de nuevo las clases `people`, `account` y `registration` con las reglas del peso, los clubes y el CI. La API anterior es la rama `dev` de `taekwondo-tournament-manager`, en el commit `eff6b6c`.
 
 Todavía no se puede cambiar una por otra: falta lo que dice «Qué falta para reemplazar la API anterior».
 
@@ -8,7 +8,7 @@ Todavía no se puede cambiar una por otra: falta lo que dice «Qué falta para r
 
 | Comando | Resultado | Tiempo |
 |---|---|---:|
-| `npm run cases` | 2.229 casos pasan | 42 s |
+| `npm run cases` | 2.293 casos pasan | 42 s |
 | `npm run judge -- --all`, en cuatro partes a la vez | 1.600 partidas pasan | 2 min 12 s |
 
 En cada paso el juez compara la respuesta y lo que quedó guardado. Los pasos se contaron aparte, leyendo los archivos, y coinciden con los que contó el juez en cada operación.
@@ -124,7 +124,7 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 | `list_poomsae_score_corrections` | 53 | 140 | 121 | 19 |
 | `get_poomsae_ranking` | 60 | 321 | 232 | 89 |
 | Vueltas de los correos de cierre | 60 | 1.175 | | |
-| **Total** | **1.600** | **105.094** | **58.496** | **45.423** |
+| **Total** | **1.600** | **105.052** | **58.263** | **45.614** |
 
 `health_check` y `send_test_alert` no están en las grabaciones. Las prueban sus casos, y la primera también el CI en producción.
 

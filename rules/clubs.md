@@ -60,7 +60,7 @@ No puede ser igual al de otro club: 409 `Ya existe un club con ese nombre`. Se c
 
 ## Editar un club: `update_club`
 
-Cambia `name`, con las mismas reglas que al crear; con su propio nombre no choca. Si falta o llega `null`, no cambia nada. Un campo de más se ignora. Responde 200 con el club.
+Cambia `name`, con las mismas reglas que al crear; con su propio nombre no choca, salvo que de antes ya hubiera otro igual. Si falta o llega `null`, no cambia nada. Un campo de más se ignora. Responde 200 con el club.
 
 | Caso | Situación | Resultado |
 |---|---|---|
