@@ -46,7 +46,7 @@ Entran con Firebase, no con usuario y contraseña de esta API. Para eso GitHub n
 
 Está en https://taekwondo-torneos.pacha2881.workers.dev/docs, y para leerla sin probar nada, en `/redoc`. Para probar lo que pide token: *Authorize*, usuario y contraseña, y *Try it out* en la operación. Lo que se prueba ahí se guarda en la API publicada.
 
-El contrato sale de `contract/openapi.json` al publicar. Para subir de versión Swagger UI o ReDoc, cambia en `public/` la versión y su `integrity`: `curl -s <dirección> | openssl dgst -sha384 -binary | base64 -w0`.
+El contrato sale de `contract/openapi.json` al publicar. Para subir de versión Swagger UI o ReDoc, cambia en `public/` la versión y su `integrity`: `curl -s <dirección> | openssl dgst -sha384 -binary | base64 -w0`. Después ábrelas en un navegador: responden 200 aunque salgan en blanco. ReDoc se queda en la línea 2, la que usaba la anterior: la 3 no carga como script común y manda datos de uso a Redocly (2027-01-01).
 
 ## Las páginas web que la usan
 

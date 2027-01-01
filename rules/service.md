@@ -26,7 +26,7 @@ Cuatro direcciones públicas, sin token, para leer y probar la API desde el nave
 
 Swagger UI y ReDoc se cargan de jsDelivr con la versión exacta y su `integrity`: si el archivo cambia, el navegador no lo ejecuta.
 
-Son archivos fijos de `public/`, que Cloudflare sirve sin llamar al Worker ni al Durable Object, así que no gastan cupo. Por eso no llevan las cabeceras de CORS ni el `Vary` de la sección siguiente. Se prueba en `test/docs_pages.test.ts`, y `scripts/published.mjs` las pide en producción.
+Son archivos fijos de `public/`, que Cloudflare sirve sin llamar al Worker ni al Durable Object, así que no gastan cupo. Por eso no llevan las cabeceras de CORS ni el `Vary` de la sección siguiente. Se prueba en `test/docs_pages.test.ts`, que pide los archivos por el binding `ASSETS` de `vitest.config.ts`, porque en Vitest el Worker va antes que ellos; `scripts/published.mjs` las pide en producción.
 
 ## Desde una página web (CORS)
 
