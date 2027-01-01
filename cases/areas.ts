@@ -2,7 +2,7 @@ import { HALF_EMOJI } from "./athletes.ts";
 import { NEXT_WEEK } from "./athlete_update.ts";
 import { BROKEN_JSON, badPathId, empty, EXPIRED, FORBIDDEN, inBody, missing, MISSING_TOKEN, NO_AREA, NO_TOURNAMENT, notText, problems, tooLong } from "./errors.ts";
 import { createArea, deleteArea, editArea, listAreas } from "./requests.ts";
-import { athlete, bracket, type Case, category, detail, match, points, type Request, round, type Row, type Scene, scene, tournament } from "./scene.ts";
+import { athlete, bracket, type Case, category, detail, match, points, registration, type Request, round, type Row, type Scene, scene, tournament } from "./scene.ts";
 
 const NAME_TAKEN = detail("Ya hay un área con ese nombre en el torneo");
 export const area = (id: number, values: Row = {}): Row => ({ id, tournament_id: 1, name: `Área ${id}`, color: "#1E88E5", ...values });
@@ -15,8 +15,20 @@ export const EXHIBITION = 4;
 export const READY: Row = { phase: "READY", red_inspected: 1, blue_inspected: 1 };
 export const CALLED: Row = { phase: "CALLED", red_inspected: 1, blue_inspected: 0 };
 
+function withFightersRegistered(from: Scene): Scene {
+  const { matches, brackets, categories, registrations = [] } = from;
+  const all = [...registrations];
+  for (const { bracket_id, athlete_red_id, athlete_blue_id } of matches!) {
+    const { category_id, tournament_id } = brackets!.find(({ id }) => id === bracket_id)!;
+    const registeredIn = category_id ?? categories!.find((category) => category.tournament_id === tournament_id)!.id!;
+    for (const athlete_id of [athlete_red_id, athlete_blue_id])
+      if (athlete_id != null && !all.some((row) => row.athlete_id === athlete_id && row.category_id === registeredIn)) all.push(registration(Math.max(0, ...all.map(({ id }) => Number(id))) + 1, { athlete_id, category_id: registeredIn }));
+  }
+  return { ...from, registrations: all };
+}
+
 export const hall = (matches: Row[], more: Scene = {}, status = "IN_PROGRESS"): Scene =>
-  scene({
+  withFightersRegistered(scene({
     tournaments: [tournament(1, status), tournament(OTHER_TOURNAMENT, "IN_PROGRESS")],
     age_divisions: [{ id: 1, tournament_id: 1, position: 0, name: "Festival", from_age: 0 }, { id: 2, tournament_id: 1, position: 1, name: "Cadete", from_age: 10 }, { id: FOREIGN_DIVISION, tournament_id: OTHER_TOURNAMENT, position: 1, name: "Cadete", from_age: 10 }],
     areas: [area(1), area(2), area(EMPTY_AREA), area(FOREIGN_AREA, { tournament_id: OTHER_TOURNAMENT })],
@@ -25,7 +37,7 @@ export const hall = (matches: Row[], more: Scene = {}, status = "IN_PROGRESS"): 
     brackets: [1, 2, 3].map((id) => bracket(8, { id, category_id: id })).concat(bracket(2, { id: EXHIBITION, category_id: null, name: "Exhibición 1" })),
     matches,
     ...more,
-  });
+  }));
 export const queued = (id: number, bracket_id: number, area_id: number | null, queue_position: number | null, values: Row = {}): Row => match(id, 1, id, 1, 2, { bracket_id, area_id, queue_position, ...values });
 export const pending = (area_id: number, ...idsWithBracket: [id: number, bracket: number][]) => idsWithBracket.map(([id, bracket_id], index) => queued(id, bracket_id, area_id, index + 1));
 export const inCombat = (...matchIds: number[]) => matchIds.map((id) => round(id, id, 1, 5, 3, 1));

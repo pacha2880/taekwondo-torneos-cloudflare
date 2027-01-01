@@ -123,7 +123,7 @@ function checkQueues(areaBefore: Map<number, number | null>, categories: Values[
 
 export function checkExhibitionDraw(sql: SqlStorage, bracketId: number, athleteIds: number[]) {
   const label = `llave de exhibición ${bracketId}`;
-  const people = sql.exec<{ athlete: number; club: number }>("SELECT id AS athlete, club_id AS club FROM athletes WHERE id IN (SELECT value FROM json_each(?))", JSON.stringify(athleteIds)).toArray();
+  const people = sql.exec<{ athlete: number; club: number }>("SELECT DISTINCT r.athlete_id AS athlete, r.club_id AS club FROM registrations r JOIN categories c ON c.id = r.category_id WHERE c.tournament_id = (SELECT tournament_id FROM brackets WHERE id = ?) AND r.athlete_id IN (SELECT value FROM json_each(?))", bracketId, JSON.stringify(athleteIds)).toArray();
   const matches = sql.exec<Match>("SELECT * FROM matches WHERE bracket_id = ? ORDER BY round_number, slot", bracketId).toArray();
   checkShape(label, 2 ** Math.ceil(Math.log2(athleteIds.length)), matches);
   checkFirstRound(label, people.map((person) => ({ ...person, disqualified: false })), matches.filter(({ round_number }) => round_number === 1));
@@ -136,7 +136,7 @@ export function checkStart(game: Game, areaBefore: Map<number, number | null>, s
   const matchesByCategory = new Map<number, Match[]>();
   for (const category of categories) {
     const label = `categoría ${category.id}`;
-    const participants = all("SELECT r.athlete_id, a.club_id, r.weigh_in_status FROM registrations r JOIN athletes a ON a.id = r.athlete_id WHERE r.category_id = ?", category.id!).map(
+    const participants = all("SELECT r.athlete_id, r.club_id, r.weigh_in_status FROM registrations r WHERE r.category_id = ?", category.id!).map(
       (row): Participant => ({ athlete: row.athlete_id as number, club: row.club_id as number, disqualified: DISQUALIFIED.includes(row.weigh_in_status as string) }),
     );
     const brackets = all("SELECT * FROM brackets WHERE category_id = ?", category.id!);

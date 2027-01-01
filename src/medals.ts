@@ -18,6 +18,7 @@ export type Entry = {
   category_id: number;
   registration_id: number;
   athlete_id: number;
+  club_id: number;
   is_disqualified: number;
   score: number | null;
   award_delivered_at: string | null;
@@ -82,13 +83,16 @@ function medalsOfPoomsae(category: AwardedCategory, entries: Entry[]): Medals {
   return NO_MEDALS;
 }
 
-export function findMedalists(sql: SqlStorage, athleteIds: number[]) {
+export const entriesWithMedal = ({ entries, gold, silver, bronze }: Medals & { entries: Entry[] }) => entries.filter(({ athlete_id }) => [gold, silver, bronze].includes(athlete_id));
+
+export function findMedalists(sql: SqlStorage, entries: Entry[]) {
   const medalists = sql
     .exec<Medalist>(
-      `SELECT athletes.id, athletes.name, club_id, clubs.name AS club_name
-      FROM athletes JOIN clubs ON clubs.id = club_id
-      WHERE athletes.id IN (SELECT value FROM json_each(?))`,
-      JSON.stringify(athleteIds),
+      `SELECT athletes.id, athletes.name, clubs.id AS club_id, clubs.name AS club_name
+      FROM json_each(?)
+      JOIN athletes ON athletes.id = value ->> 'athlete_id'
+      JOIN clubs ON clubs.id = value ->> 'club_id'`,
+      JSON.stringify(entries.map(({ athlete_id, club_id }) => ({ athlete_id, club_id }))),
     )
     .toArray();
   return new Map(medalists.map((medalist) => [medalist.id, medalist]));
@@ -109,7 +113,7 @@ export function findResults(sql: SqlStorage, column: "id" | "tournament_id", val
     .toArray();
   const entries = sql
     .exec<Entry>(
-      `SELECT category_id, registrations.id AS registration_id, athlete_id, ${isDisqualifiedInSql("weigh_in_status")} AS is_disqualified, score, award_delivered_at, award_delivered_by
+      `SELECT category_id, registrations.id AS registration_id, athlete_id, club_id, ${isDisqualifiedInSql("weigh_in_status")} AS is_disqualified, score, award_delivered_at, award_delivered_by
       FROM categories
       JOIN registrations ON category_id = categories.id
       LEFT JOIN poomsae_scores ON registration_id = registrations.id
@@ -146,4 +150,4 @@ export function findResults(sql: SqlStorage, column: "id" | "tournament_id", val
 export const findMedals = (sql: SqlStorage, tournamentId: number) =>
   findResults(sql, "tournament_id", tournamentId)
     .filter(({ isFestival }) => !isFestival)
-    .map(({ category_id, category_name, matches, medals }) => ({ category_id, category_name, has_bracket: matches.length > 0, ...medals }));
+    .map(({ category_id, category_name, entries, matches, medals }) => ({ category_id, category_name, has_bracket: matches.length > 0, entries, ...medals }));

@@ -6,6 +6,7 @@ type Tables = Map<string, Map<string, Row>>;
 
 const PLACES_OF_THE_DRAW = ["athlete_red_id", "athlete_blue_id", "winner_id"];
 const COLUMN_WITH_JSON = "previous";
+const COMPETING_CLUB = "club_id";
 
 const isSameJson = (expected: SqlStorageValue, received: SqlStorageValue) => typeof expected === "string" && typeof received === "string" && differenceBetween(JSON.parse(expected), JSON.parse(received)) === null;
 
@@ -14,10 +15,15 @@ const quoted = (values: readonly unknown[]) => values.map(() => "?").join(", ");
 export class ExpectedTables {
   readonly columns: Record<string, string[]>;
   readonly rows: Tables = new Map();
+  readonly #completesCompetingClub: boolean;
 
   constructor(game: Game) {
-    this.columns = Object.fromEntries(Object.entries(game.tables).map(([name, { columns }]) => [name, columns]));
-    for (const [name, { rows }] of Object.entries(game.tables)) this.rows.set(name, new Map(rows.map((row) => [this.#key(name, row), row])));
+    this.columns = Object.fromEntries(Object.entries(game.tables).map(([name, { columns }]) => [name, [...columns]]));
+    const { registrations } = this.columns;
+    this.#completesCompetingClub = registrations !== undefined && !registrations.includes(COMPETING_CLUB);
+    if (this.#completesCompetingClub) registrations!.push(COMPETING_CLUB);
+    for (const name of Object.keys(game.tables)) this.rows.set(name, new Map());
+    this.apply({ saved: Object.fromEntries(Object.entries(game.tables).map(([name, { rows }]) => [name, rows])) });
   }
 
   #key(table: string, row: Row) {
@@ -27,6 +33,12 @@ export class ExpectedTables {
   apply({ saved = {}, deleted = {} }: TableChanges) {
     for (const [name, ids] of Object.entries(deleted)) for (const id of ids) this.rows.get(name)!.delete(Array.isArray(id) ? id.join("/") : String(id));
     for (const [name, rows] of Object.entries(saved)) for (const row of rows) this.rows.get(name)!.set(this.#key(name, row), row);
+    if (this.#completesCompetingClub) for (const row of saved.registrations ?? []) this.rows.get("registrations")!.set(this.#key("registrations", row), [...row, this.#clubOfAthlete(row)]);
+  }
+
+  #clubOfAthlete(registration: Row) {
+    const athlete = this.rows.get("athletes")!.get(String(registration[this.columns.registrations!.indexOf("athlete_id")]))!;
+    return athlete[this.columns.athletes!.indexOf("club_id")]!;
   }
 
   #isExpected(table: string, column: string, expected: SqlStorageValue, received: SqlStorageValue, isDrawn: boolean) {
@@ -57,7 +69,10 @@ export class ExpectedTables {
     for (const [name, rows] of Object.entries(saved)) {
       const columns = this.columns[name]!;
       const target = columns[0] === "id" ? `ON CONFLICT (id) DO UPDATE SET ${columns.slice(1).map((column) => `${column} = excluded.${column}`).join(", ")}` : "";
-      for (const row of rows) sql.exec(`INSERT INTO ${name} (${columns.join(", ")}) VALUES (${quoted(row)}) ${target}`, ...row.map(storedValue));
+      for (const received of rows) {
+        const row = this.rows.get(name)!.get(this.#key(name, received))!;
+        sql.exec(`INSERT INTO ${name} (${columns.join(", ")}) VALUES (${quoted(row)}) ${target}`, ...row.map(storedValue));
+      }
     }
   }
 

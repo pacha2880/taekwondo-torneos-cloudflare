@@ -168,9 +168,11 @@ CREATE TABLE registrations (
   award_delivered_at TEXT CHECK (award_delivered_at glob '????-??-?? ??:??:??.??????'),
   award_delivered_by TEXT CHECK (length(award_delivered_by) <= 60),
   registered_by_account_id INTEGER,
+  club_id INTEGER,
   UNIQUE (athlete_id, category_id),
   FOREIGN KEY (athlete_id) REFERENCES athletes (id),
   FOREIGN KEY (category_id) REFERENCES categories (id),
+  FOREIGN KEY (club_id) REFERENCES clubs (id),
   FOREIGN KEY (registered_by_account_id) REFERENCES accounts (id)
 ) STRICT;
 

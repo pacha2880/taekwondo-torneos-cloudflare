@@ -98,6 +98,11 @@ export function scene(changes: Scene = {}, status = "IN_PROGRESS"): Scene {
   };
 }
 
+export function withClubInEachRegistration({ registrations, ...others }: Scene): Scene {
+  const clubOf = new Map(others.athletes?.map(({ id, club_id }) => [id, club_id]));
+  return registrations ? { ...others, registrations: registrations.map((row) => ({ club_id: clubOf.get(row.athlete_id!)!, ...row })) } : others;
+}
+
 export const tableWithEveryRoleButAdmin: Scene = { team_user_roles: ["CONTROL_TABLE", "INSPECTOR", "WEIGH_IN", "AWARDS"].map((role) => ({ user_id: 1, role })) };
 
 export const withTournament = (values: Row, base: Scene): Scene => ({ ...base, tournaments: [{ ...base.tournaments![0]!, ...values }] });

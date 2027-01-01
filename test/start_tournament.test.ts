@@ -2,7 +2,7 @@ import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { expect, test } from "vitest";
 import { sentBy } from "../judge/bindings";
-import { athlete, category, registration, type Scene, scene, start } from "../cases/scene";
+import { athlete, category, registration, type Scene, scene, start, withClubInEachRegistration } from "../cases/scene";
 import { createApi } from "../src/api";
 
 const twoTournamentsInWeighIn = () => {
@@ -22,7 +22,7 @@ const twoTournamentsInWeighIn = () => {
 };
 
 const startWith = async (storage: DurableObjectStorage, tables: Scene) => {
-  for (const [table, rows] of Object.entries(tables))
+  for (const [table, rows] of Object.entries(withClubInEachRegistration(tables)))
     for (const row of rows) storage.sql.exec(`INSERT INTO ${table} (${Object.keys(row).join(", ")}) VALUES (${Object.keys(row).map(() => "?").join(", ")})`, ...Object.values(row));
   const { method, path, who } = start();
   const response = await createApi(storage, env).request(path, { method, headers: { Authorization: (await sentBy(who, new Date().toISOString()))! } });
