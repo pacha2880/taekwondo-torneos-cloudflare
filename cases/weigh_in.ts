@@ -1,6 +1,6 @@
 import { enrolled, FESTIVAL, HEAVY, LIGHT, POOMSAE, running } from "./athlete_update.ts";
 import { badWeight, SECRET_SHOWN } from "./athletes.ts";
-import { badPathId, BROKEN_JSON, inBody, missing, NO_REGISTRATION, problems } from "./errors.ts";
+import { badPathId, BROKEN_JSON, inBody, missing, NO_REGISTRATION, notPositiveWeight, problems, tooHeavyForAPerson } from "./errors.ts";
 import { AWARDS, NO_WEIGHTS, refused, SECRET_ATHLETE, STAFF } from "./registrations.ts";
 import { allowSecondWeighIn, clearWeighIn, disqualify, weigh } from "./requests.ts";
 import { type Case, category, detail, type Request, type Row, type Scene, tournament } from "./scene.ts";
@@ -50,7 +50,6 @@ const cleared = (first_weight_kg: number) => ({ weigh_in_status: "CLEARED", firs
 const failed = (first_weight_kg: number) => ({ weigh_in_status: "FAILED_FIRST", first_weight_kg, second_weight_kg: null });
 const weighs = (weight_kg: unknown) => weigh({ weight_kg });
 const badBody = (id: string, body: unknown, ...found: object[]): Case => ({ id, scene: weighing(PENDING), request: weigh(body), status: 422, body: problems(...found), after: saved(PENDING) });
-const notPositive = (input: number | string) => inBody("greater_than", "weight_kg", "Tiene que ser mayor que 0", input, { gt: 0 });
 const ONE_MILLISECOND_LEFT = "2026-11-15 14:00:00.001000";
 const stillOpen = { status: "REGISTRATION_OPEN", more: { tournaments: [tournament(1, "REGISTRATION_OPEN", { registration_deadline: ONE_MILLISECOND_LEFT })] } };
 
@@ -73,9 +72,9 @@ const recording: Case[] = [
   conflict("weigh-21", weighing(CLEARED, { status: "IN_PROGRESS" }), weighs(39), NOT_WEIGHING, CLEARED),
   conflict("weigh-22", weighing(NOT_REQUIRED, { status: "IN_PROGRESS", category_id: FESTIVAL }), weighs(39), NOT_WEIGHING, NOT_REQUIRED, FESTIVAL),
   { id: "weigh-23", scene: weighing(PENDING), request: weigh({ weight_kg: 39 }, "weigher", 99), status: 404, body: NO_REGISTRATION, after: saved(PENDING) },
-  badBody("weigh-24", { weight_kg: 0 }, notPositive(0)),
-  badBody("weigh-25", { weight_kg: -1 }, notPositive(-1)),
-  badBody("weigh-26", { weight_kg: -0.05 }, notPositive(-0.05)),
+  badBody("weigh-24", { weight_kg: 0 }, notPositiveWeight(0)),
+  badBody("weigh-25", { weight_kg: -1 }, notPositiveWeight(-1)),
+  badBody("weigh-26", { weight_kg: -0.05 }, notPositiveWeight(-0.05)),
   badBody("weigh-27", { weight_kg: 40.05 }, badWeight(40.05)),
   becomes("weigh-28", weighing(PENDING), weighs(" 39.5 "), cleared(39.5)),
   badBody("weigh-29", {}, missing("weight_kg", {})),
@@ -92,8 +91,12 @@ const recording: Case[] = [
   besideAnother("weigh-39", PENDING, weigh({ weight_kg: 39 }, "weigher", 2), cleared(39)),
   becomes("weigh-40", weighing(SECOND_ALLOWED), weighs(36.1), { ...CLEARED, second_weight_kg: 36.1 }),
   becomes("weigh-41", weighing(SECOND_ALLOWED), weighs(36), { ...DISQUALIFIED, second_weight_kg: 36 }),
-  badBody("weigh-42", { weight_kg: "nan" }, notPositive("nan")),
-  badBody("weigh-43", { weight_kg: "inf" }, badWeight("inf")),
+  badBody("weigh-42", { weight_kg: "nan" }, tooHeavyForAPerson("nan")),
+  badBody("weigh-43", { weight_kg: "inf" }, tooHeavyForAPerson("inf")),
+  becomes("weigh-44", weighing(PENDING), weighs(0.1), failed(0.1)),
+  becomes("weigh-45", weighing(PENDING), weighs(300), failed(300)),
+  badBody("weigh-46", { weight_kg: 300.1 }, tooHeavyForAPerson(300.1)),
+  badBody("weigh-47", { weight_kg: 300.15 }, tooHeavyForAPerson(300.15)),
 ];
 
 const clearing: Case[] = [

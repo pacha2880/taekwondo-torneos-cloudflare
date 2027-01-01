@@ -23,7 +23,7 @@ Para buscar y para avisar de un atleta parecido, los textos se comparan sin may√
 | `birth_date` | una fecha |
 | `gender` | `male` o `female` |
 | `grade` | uno de los once grados de `rules/structure.md` |
-| `weight_kg` | un peso: hasta un decimal |
+| `weight_kg` | el peso de una persona (`rules/dates_and_numbers.md`) |
 | `height_cm` | opcional; entero de 50 a 250 o `null` |
 | `club_id` | entero desde 1 |
 
@@ -66,6 +66,11 @@ Responde 201 con sus datos y tres listas: `similar_athlete_ids`, `moved_registra
 | newathlete-21 | Estatura 49 | 422 `Tiene que ser 50 o m√°s` |
 | newathlete-22 | Estatura 251 | 422 `Tiene que ser 250 o menos` |
 | newathlete-23 | Peso `40.05` | 422 `value_error` |
+| newathlete-41 | Peso 0 | 422 `greater_than`, `Tiene que ser mayor que 0` |
+| newathlete-42 | Peso 0,1 | 201 |
+| newathlete-43 | Peso 300 | 201 |
+| newathlete-44 | Peso 300,1 | 422 `less_than_equal`, `Tiene que ser 300 o menos` |
+| newathlete-45 | Peso 300,15 | 422, solo `less_than_equal` |
 | newathlete-24 | Falta todo: `{}` | 422 con los seis obligatorios, en orden |
 | newathlete-25 | Los ocho campos mal | 422 con los ocho, en orden |
 | newathlete-26 | Todos en `null` | 422 por los seis obligatorios |

@@ -145,7 +145,7 @@
      "Clubes"
     ],
     "summary": "Crear un club",
-    "description": "Crea un club. El nombre debe ser único. Requiere token.",
+    "description": "Crea un club. El nombre debe ser único: `Tigres`, `tigres` y `TÍGRES` son el mismo. Requiere token.",
     "operationId": "create_club",
     "requestBody": {
      "content": {
@@ -265,7 +265,7 @@
      "Clubes"
     ],
     "summary": "Actualizar un club",
-    "description": "Modifica el nombre del club, que debe seguir siendo único. Requiere token.",
+    "description": "Modifica el nombre del club, que debe seguir siendo único (ver la creación). Puede cambiar las mayúsculas o las tildes del suyo. Requiere token.",
     "operationId": "update_club",
     "security": [
      {
@@ -7544,8 +7544,10 @@
      },
      "weight_kg": {
       "type": "number",
+      "maximum": 300.0,
+      "exclusiveMinimum": 0.0,
       "title": "Weight Kg",
-      "description": "Peso en kilogramos, con un decimal como máximo.",
+      "description": "Peso en kilogramos, mayor que 0 y hasta 300, con un decimal como máximo.",
       "examples": [
        38.5
       ]
@@ -7910,14 +7912,16 @@
      "weight_kg": {
       "anyOf": [
        {
-        "type": "number"
+        "type": "number",
+        "maximum": 300.0,
+        "exclusiveMinimum": 0.0
        },
        {
         "type": "null"
        }
       ],
       "title": "Weight Kg",
-      "description": "Nuevo peso en kilogramos, con un decimal como máximo. Si no se envía, no cambia. Ver las reglas con inscripciones en la operación."
+      "description": "Nuevo peso en kilogramos, mayor que 0 y hasta 300, con un decimal como máximo. Si no se envía, no cambia. Ver las reglas con inscripciones en la operación."
      },
      "height_cm": {
       "anyOf": [
@@ -8617,7 +8621,7 @@
       "maxLength": 120,
       "minLength": 1,
       "title": "Name",
-      "description": "Nombre del club. No puede repetirse.",
+      "description": "Nombre del club. No puede repetirse, aunque cambien las mayúsculas, las tildes o los espacios.",
       "examples": [
        "Dojang Central"
       ]
@@ -8694,7 +8698,7 @@
       "type": "string",
       "maxLength": 120,
       "title": "Name",
-      "description": "Nombre del club. No puede repetirse.",
+      "description": "Nombre del club. No puede repetirse, aunque cambien las mayúsculas, las tildes o los espacios.",
       "examples": [
        "Dojang Central"
       ]
@@ -8726,7 +8730,7 @@
        }
       ],
       "title": "Name",
-      "description": "Nuevo nombre. No puede repetirse. Si no se envía, no cambia."
+      "description": "Nuevo nombre. No puede repetirse, aunque cambien las mayúsculas, las tildes o los espacios. Si no se envía, no cambia."
      }
     },
     "type": "object",
@@ -11526,9 +11530,10 @@
     "properties": {
      "weight_kg": {
       "type": "number",
+      "maximum": 300.0,
       "exclusiveMinimum": 0.0,
       "title": "Weight Kg",
-      "description": "Peso medido en la balanza, en kilogramos, con un decimal como máximo.",
+      "description": "Peso medido en la balanza, en kilogramos, mayor que 0 y hasta 300, con un decimal como máximo.",
       "examples": [
        48.3
       ]

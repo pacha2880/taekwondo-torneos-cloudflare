@@ -1,4 +1,5 @@
 import { Problem } from "./problems";
+import { comparableName } from "./text_search";
 import { text } from "./validation";
 
 type Club = { id: number; name: string };
@@ -12,5 +13,6 @@ export function findClub(sql: SqlStorage, clubId: number) {
 }
 
 export function requireFreeClubName(sql: SqlStorage, name: string, ownId: number | null = null) {
-  if (sql.exec("SELECT id FROM clubs WHERE name = ? AND id IS NOT ?", name, ownId).toArray().length) throw new Problem(409, "Ya existe un club con ese nombre");
+  const others = sql.exec<Club>("SELECT id, name FROM clubs WHERE id IS NOT ?", ownId).toArray();
+  if (others.some((other) => comparableName(other.name) === comparableName(name))) throw new Problem(409, "Ya existe un club con ese nombre");
 }

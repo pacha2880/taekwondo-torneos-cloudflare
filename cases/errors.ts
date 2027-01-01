@@ -20,6 +20,8 @@ export const inBody = (type: string, field: string | (string | number)[], msg: s
 });
 export const below = (field: string | (string | number)[], minimum: number, input: unknown) => inBody("greater_than_equal", field, `Tiene que ser ${minimum} o más`, input, { ge: minimum });
 export const above = (field: string | (string | number)[], maximum: number, input: unknown) => inBody("less_than_equal", field, `Tiene que ser ${maximum} o menos`, input, { le: maximum });
+export const notPositiveWeight = (input: number | string) => inBody("greater_than", "weight_kg", "Tiene que ser mayor que 0", input, { gt: 0 });
+export const tooHeavyForAPerson = (input: number | string) => above("weight_kg", 300, input);
 export const badPathId = (field: string, input: string) => ({ type: "int_parsing", loc: ["path", field], msg: "Tiene que ser un número entero", input });
 export const missing = (field: string | (string | number)[], input: unknown) => inBody("missing", field, "Falta este campo", input);
 export const empty = (field: string, input: string) => inBody("string_too_short", field, "No puede quedar vacío", input, { min_length: 1 });

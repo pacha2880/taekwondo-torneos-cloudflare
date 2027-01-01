@@ -1,5 +1,5 @@
 import { badGender, FAMILY, HALF_EMOJI, PRIVATE, SECRET_SHOWN, secretScene, weigherScene } from "./athletes.ts";
-import { BROKEN_JSON, badCi, CI_TAKEN, empty, FORBIDDEN, MISSING_TOKEN, NO_ATHLETE, NO_CLUB, notText, problems } from "./errors.ts";
+import { BROKEN_JSON, badCi, CI_TAKEN, empty, FORBIDDEN, MISSING_TOKEN, NO_ATHLETE, NO_CLUB, notPositiveWeight, notText, problems, tooHeavyForAPerson } from "./errors.ts";
 import { editAthlete, listCategories } from "./requests.ts";
 import { athlete, type Case, category, detail, NOW_STORED, points, ranking, registration, type Row, type Scene, scene, tournament, twoFighters } from "./scene.ts";
 
@@ -20,6 +20,12 @@ const editing: Case[] = [
   edited("editathlete-04", { ...ALL_CHANGED, gender: "female", grade: "dan" }, { ...ALL_CHANGED, gender: "FEMALE", grade: "DAN" }, { ...ALL_CHANGED, gender: "female", grade: "dan", club: { id: 2, name: "Águila" } }),
   edited("editathlete-05", { name: "  Mateo  Rojas " }, { name: "Mateo  Rojas" }),
   edited("editathlete-06", { ci: "7654321-1a" }, {}),
+  { id: "editathlete-23", scene: secretScene, request: editAthlete({ name: "Otro", weight_kg: 0 }), status: 422, body: problems(notPositiveWeight(0)), after: secretUnchanged },
+  edited("editathlete-24", { weight_kg: 0.1 }, { weight_kg: 0.1 }),
+  edited("editathlete-25", { weight_kg: 300 }, { weight_kg: 300 }),
+  { id: "editathlete-26", scene: secretScene, request: editAthlete({ name: "Otro", weight_kg: 300.1 }), status: 422, body: problems(tooHeavyForAPerson(300.1)), after: secretUnchanged },
+  { id: "editathlete-27", scene: secretScene, request: editAthlete({ weight_kg: 300.15 }), status: 422, body: problems(tooHeavyForAPerson(300.15)), after: secretUnchanged },
+  { id: "editathlete-28", scene: { ...secretScene, athletes: [{ ...secretScene.athletes![0]!, weight_kg: 400 }] }, request: editAthlete({ name: "Otro" }), status: 200, body: { name: "Otro", weight_kg: 400 }, after: { athletes: { 1: { name: "Otro", weight_kg: 400 } } } },
   { id: "editathlete-07", scene: withAnother({ ci: "1234567-1B" }), request: editAthlete({ name: "Otro", ci: "1234567-1b" }), status: 409, body: CI_TAKEN, after: secretUnchanged },
   { id: "editathlete-08", scene: secretScene, request: editAthlete({ name: "Otro", club_id: 99 }), status: 404, body: NO_CLUB, after: secretUnchanged },
   { id: "editathlete-09", scene: withAnother({ ci: "1234567" }), request: editAthlete({ club_id: 99, ci: "1234567" }), status: 404, body: NO_CLUB },

@@ -36,7 +36,7 @@ Las cuatro responden 200 con los datos de la inscripción.
 
 ## Cargar un peso: `record_weigh_in`
 
-Llega `weight_kg`. Un campo de más se ignora. Tiene que ser un número mayor que 0; si no, `greater_than`, `Tiene que ser mayor que 0`, con `ctx` `{"gt": 0}`. Después se mira que tenga un decimal como máximo.
+Llega `weight_kg`. Un campo de más se ignora. Es el peso de una persona (`rules/dates_and_numbers.md`): mayor que 0 y hasta 300 kg.
 
 Admite `PENDING`, que guarda `first_weight_kg`, y `SECOND_ALLOWED`, que guarda `second_weight_kg` y conserva el primero. No entrar no es un error: responde 200 y lo dice el estado.
 
@@ -85,8 +85,12 @@ En los casos, la categoría va de 36,1 a 40 kg.
 | weigh-39 | Hay otro inscrito en la categoría | su inscripción no cambia |
 | weigh-40 | El segundo peso es el mínimo exacto | `cleared` |
 | weigh-41 | El segundo peso es 0,1 kg menos que el mínimo | `disqualified` |
-| weigh-42 | Peso `"nan"` | 422 `greater_than` |
-| weigh-43 | Peso `"inf"` | 422 `value_error` |
+| weigh-42 | Peso `"nan"` | 422 `less_than_equal` |
+| weigh-43 | Peso `"inf"` | 422 `less_than_equal` |
+| weigh-44 | Peso 0,1 | vale: `failed_first` |
+| weigh-45 | Peso 300 | vale: `failed_first` |
+| weigh-46 | Peso 300,1 | 422 `less_than_equal`, `Tiene que ser 300 o menos` |
+| weigh-47 | Peso 300,15 | 422, solo `less_than_equal` |
 
 ## Borrar el pesaje: `clear_weigh_in`
 
