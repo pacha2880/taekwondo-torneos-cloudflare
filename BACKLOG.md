@@ -35,3 +35,4 @@ Sin pedido:
 - Categoría, inscritos y llave en una sola respuesta, si el frontend lo necesita.
 - Cabezas de serie por ranking, protestas, registro de llegada, quién pesó y cuándo, duplicar un torneo, y exportar todo a CSV por si se corta internet.
 - Que algo externo avise si la API deja de responder: hoy las alertas salen de la misma API.
+- Que el registro de un error 500 diga también su tipo: hoy en Cloudflare queda solo la traza (`GROUPS.md`, «Alertas»). El mensaje no, porque puede llevar datos de un menor.
