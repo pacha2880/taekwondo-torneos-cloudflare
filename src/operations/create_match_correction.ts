@@ -1,6 +1,6 @@
 import { requireRole } from "../access";
 import type { Operation } from "../api";
-import { findMatch, findMatchesReachedByWinner, findRoundWinner, replaceWinnerInReachedMatches, resultByForfeit, resultByPoints, saveResult, saveRound, wasFought, wasWonAutomatically, winMethod } from "../match_progress";
+import { findMatch, findMatchesReachedByWinner, findRoundWinner, replaceWinnerInReachedMatches, resultByForfeit, resultByPoints, saveResult, saveRound, isResolvedOrHasRounds, wasWonAutomatically, winMethod } from "../match_progress";
 import { showMatches } from "../match_view";
 import { Problem } from "../problems";
 import { havePassedMinutesSince, storedNow, storedOption } from "../stored_values";
@@ -75,7 +75,7 @@ export const create_match_correction: Operation = async (call) => {
     const result = readResult(match, { rounds, win_method, winner_id }, username);
 
     const reached = result.winnerId === match.winner_id ? [] : findMatchesReachedByWinner(sql, match);
-    if (reached.some((next) => wasFought(next) && !wasWonAutomatically(next))) throw new Problem(409, "El combate siguiente ya se peleó: no se puede cambiar el ganador");
+    if (reached.some((next) => isResolvedOrHasRounds(next) && !wasWonAutomatically(next))) throw new Problem(409, "El combate siguiente ya se peleó: no se puede cambiar el ganador");
 
     saveCorrection(sql, match_id, username);
     sql.exec("DELETE FROM round_scores WHERE match_id = ?", match_id);

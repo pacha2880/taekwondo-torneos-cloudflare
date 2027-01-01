@@ -58,7 +58,7 @@ export function findMatch(sql: SqlStorage, matchId: number) {
 
 export const winMethod = oneOf(["points", "withdrawal", "disqualification"]);
 
-export const wasFought = ({ status, last_round_number }: { status: string; last_round_number: number }) => status !== "PENDING" || last_round_number > 0;
+export const isResolvedOrHasRounds = ({ status, last_round_number }: { status: string; last_round_number: number }) => status !== "PENDING" || last_round_number > 0;
 
 type Outcome = { status: string; forfeited_athlete_id: number | null };
 
