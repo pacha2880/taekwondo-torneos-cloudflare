@@ -53,6 +53,12 @@ En el mensaje y en las dos listas van por el `id` de la categoría que tenían, 
 | editathlete-13 | Fallan la ruta, la consulta y dos campos | los cuatro errores, en ese orden |
 | editathlete-14 | La mesa | 403 `No tienes permiso para esta acción`, sin ningún dato |
 | editathlete-22 | El pesaje | 403, sin ningún dato |
+| editathlete-23 | Un nombre, y peso 0 | 422 `greater_than`, y no cambia nada |
+| editathlete-24 | Peso 0,1 | 200 |
+| editathlete-25 | Peso 300 | 200 |
+| editathlete-26 | Un nombre, y peso 300,1 | 422 `less_than_equal`, y no cambia nada |
+| editathlete-27 | Peso 300,15 | 422, solo `less_than_equal` |
+| editathlete-28 | Estaba guardado con 400 kg, y llega solo el nombre | 200: el peso guardado no se mira |
 | editathlete-15 | Sin token | 401 `No autenticado: falta el token de acceso`, sin ningún dato |
 | editathlete-16 | Un usuario del equipo con rol `ADMIN` | 200 |
 | editathlete-17 | El nombre nuevo es el de otro que nació el mismo día | sale en `similar_athlete_ids`, y él mismo no |

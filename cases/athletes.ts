@@ -1,5 +1,5 @@
 import { FESTIVAL, POOMSAE, weigherOnly } from "./categories.ts";
-import { above, BROKEN_JSON, badCi, below, CI_TAKEN, empty, FORBIDDEN, inBody, missing, MISSING_TOKEN, NO_ATHLETE, NO_CLUB, NO_TOURNAMENT, notText, problems } from "./errors.ts";
+import { above, BROKEN_JSON, badCi, below, CI_TAKEN, empty, FORBIDDEN, inBody, missing, MISSING_TOKEN, NO_ATHLETE, NO_CLUB, NO_TOURNAMENT, notPositiveWeight, notText, problems, tooHeavyForAPerson } from "./errors.ts";
 import { createAthlete, listAthletes, seeAthlete, seeWhereFits } from "./requests.ts";
 import { athlete, bracket, type Case, category, registration, type Request, type Row, type Scene, scene, tournament } from "./scene.ts";
 
@@ -55,6 +55,11 @@ const creating: Case[] = [
   rejected("newathlete-21", { height_cm: 49 }, below("height_cm", 50, 49)),
   rejected("newathlete-22", { height_cm: 251 }, above("height_cm", 250, 251)),
   rejected("newathlete-23", { weight_kg: 40.05 }, badWeight(40.05)),
+  rejected("newathlete-41", { weight_kg: 0 }, notPositiveWeight(0)),
+  created("newathlete-42", { weight_kg: 0.1 }, { weight_kg: 0.1 }),
+  created("newathlete-43", { weight_kg: 300 }, { weight_kg: 300 }),
+  rejected("newathlete-44", { weight_kg: 300.1 }, tooHeavyForAPerson(300.1)),
+  rejected("newathlete-45", { weight_kg: 300.15 }, tooHeavyForAPerson(300.15)),
   { id: "newathlete-24", scene: existing(), request: createAthlete({}), status: 422, body: problems(...REQUIRED.map((field) => missing(field, {}))) },
   rejected(
     "newathlete-25", ODD,

@@ -1,12 +1,11 @@
 import { GENDERS, SHOWN_GRADES } from "./category_structure";
 import { date } from "./dates";
-import { withSingleSpaces } from "./outer_spaces";
 import { Problem } from "./problems";
 import { shownOption, storedOption } from "./stored_values";
 import { compareByLetterCode } from "./text_order";
-import { withoutCaseOrAccents } from "./text_search";
+import { comparableName } from "./text_search";
 import { type Accepted, integer, oneOf, optional, orNull, Refusal, text } from "./validation";
-import { weight } from "./weight";
+import { weightOfAPerson } from "./weight";
 
 export type StoredAthlete = {
   id: number;
@@ -40,7 +39,7 @@ export const ATHLETE_FIELDS = {
   birth_date: date,
   gender: oneOf(GENDERS),
   grade: oneOf(SHOWN_GRADES),
-  weight_kg: weight,
+  weight_kg: weightOfAPerson,
   height_cm: orNull(integer(50, 250)),
   club_id: integer(1),
 };
@@ -72,8 +71,6 @@ export function requireFreeCi(sql: SqlStorage, ci: string | null, ownerId: numbe
   const owners = sql.exec<{ id: number }>("SELECT id FROM athletes WHERE ci = ?", ci).toArray();
   if (owners.some(({ id }) => id !== ownerId)) throw new Problem(409, refusal);
 }
-
-const comparableName = (name: string) => withSingleSpaces(withoutCaseOrAccents(name));
 
 const findSimilarIds = (sql: SqlStorage, { id, name, ci, birth_date }: StoredAthlete) =>
   sql

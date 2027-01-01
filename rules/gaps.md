@@ -12,11 +12,9 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 
 | Vacío | Situación | Hoy | Propuesta |
 |---|---|---|---|
-| gap-f | Se crea «tigres x» y ya existe «Tigres X» | se aceptan los dos | rechazar el segundo |
 | gap-k | Un error inesperado del servidor (500) | texto en inglés: `Internal Server Error` | un `detail` en español, como los demás errores |
 | gap-o | Dos grupos o dos divisiones cuyo nombre solo cambia en una mayúscula o una tilde: `Novatos` y `novatos` | se aceptan los dos | rechazar el segundo |
-| gap-q | Un peso de 0 o negativo, o una fecha de nacimiento futura o de hace siglos | se aceptan, y puede encajar: un peso de 0 entra en la categoría más liviana y quien nació hace siglos, en la última división; solo quien nace después del año del torneo no encaja en ninguna | rechazar un peso de 0 o menos y una fecha futura |
-| gap-x | Un peso imposible en la balanza, como 400 kg | se acepta; en una categoría sin máximo queda habilitado | rechazar más de 300 kg |
+| gap-q | Una fecha de nacimiento futura o de hace siglos | se acepta, y puede encajar: quien nació hace siglos, en la última división; solo quien nace después del año del torneo no encaja en ninguna | rechazar una fecha futura |
 | gap-z | Se crea «área 1» y ya existe «Área 1» en el torneo | se aceptan las dos | rechazar la segunda |
 | gap-aa | Se borra un área con un combate suelto de una categoría que tiene otra área | la categoría pasa al área que recibe ese combate, aunque el resto de sus combates siga donde estaba | que la categoría conserve la suya |
 | gap-ae | Se registra un retiro, se borra el área de ese combate y se deshace el retiro | el combate vuelve a estar pendiente pero sin área: no sale en ninguna cola, no se puede mover y asignar el área a su categoría no lo toma. Se puede pelear igual | que al deshacer vuelva al final de la cola del área de su categoría |

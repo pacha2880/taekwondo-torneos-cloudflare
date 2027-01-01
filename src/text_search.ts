@@ -1,3 +1,4 @@
+import { withSingleSpaces } from "./outer_spaces";
 import { optional, text } from "./validation";
 
 const MARKS = /\p{M}/gu;
@@ -9,6 +10,8 @@ export const withoutUppercase = (text: string) => text.toLowerCase().replaceAll(
 const withSameLettersInAnyCase = (text: string) => text.toLowerCase().replace(BETWEEN_DOTLESS_I, (letters) => letters.toUpperCase());
 
 export const withoutCaseOrAccents = (text: string) => withoutUppercase(withSameLettersInAnyCase(text.normalize("NFD").replace(MARKS, "")));
+
+export const comparableName = (name: string) => withSingleSpaces(withoutCaseOrAccents(name));
 
 export const SEARCH_FILTERS = { q: optional(text({ minimum: 0, maximum: Infinity, trimmed: true }), "") };
 

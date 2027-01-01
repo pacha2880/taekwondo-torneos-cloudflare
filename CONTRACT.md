@@ -163,6 +163,8 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 - **`login` tiene un tope** de 30 intentos por minuto y conexión: 429. La anterior no lo tenía.
 - **Un pedido de más de 1 MB** se rechaza con 413.
 - **Un formulario de `login` mal armado** responde 400, o 422 si los datos llegan como archivos.
+- **El peso de una persona**, declarado o de la balanza, va de más de 0 a 300 kg: 422. En la anterior, solo si es la rama `dev` desde el 2027-01-01.
+- **Dos clubes no pueden diferir solo en mayúsculas, tildes o espacios**: 409, también en `dev` desde ese día.
 - **Los nombres del equipo se guardan sin espacios alrededor.**
 - **`/health` da otra versión**, `1.0.0-beta.<número>`.
 - **La pantalla en vivo** pasa a `weigh_in` al vencer la fecha límite; antes podía quedar el estado viejo. El `: ping` sale cada 15 segundos aunque haya cambios que no se ven.

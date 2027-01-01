@@ -66,6 +66,9 @@ Los campos y la respuesta son los de `create_athlete`, y el atleta nace en la cu
 | mynewathlete-20 | La mesa | 403, y no se crea |
 | mynewathlete-21 | Sin token | 401, y no se crea |
 | mynewathlete-22 | Un JSON roto, sin token | 422 `json_invalid` |
+| mynewathlete-23 | Peso 0 | 422 `greater_than`, y no se crea |
+| mynewathlete-24 | Peso 300 | 201 |
+| mynewathlete-25 | Peso 300,1 | 422 `less_than_equal`, y no se crea |
 
 ## Editar: `update_my_athlete`
 
@@ -96,6 +99,9 @@ Todo es como en `update_athlete`, con tres diferencias:
 | myeditathlete-17 | Sin token | 401, y no cambia |
 | myeditathlete-18 | Un JSON roto, sin token | 422 `json_invalid` |
 | myeditathlete-19 | Es de otra cuenta y el nombre está vacío | 422: el formato va primero, y no dice si existe |
+| myeditathlete-20 | Un nombre, y peso 0 | 422 `greater_than`, y no cambia nada |
+| myeditathlete-21 | Peso 300 | 200 |
+| myeditathlete-22 | Un nombre, y peso 300,1 | 422 `less_than_equal`, y no cambia nada |
 
 Con inscripciones. Los pesos van de «Hasta 40 kg» a «Más de 40 kg»:
 

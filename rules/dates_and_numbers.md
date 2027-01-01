@@ -129,7 +129,11 @@ Vale un número, `true` (1), `false` (0) y un texto con espacios alrededor o sin
 | number-03 | `"abc"`, `""`, `"1,5"` y `"0x10"` | `float_parsing`, `Tiene que ser un número` |
 | number-04 | `null`, una lista o un objeto, donde es obligatorio | `float_type`, el mismo texto |
 
-Un peso tiene hasta un decimal; si no, `value_error` con `El peso tiene que ser un número finito con un decimal como máximo` y `ctx` `{"error": {}}`. Un puntaje va de 0 a 10 con hasta cuatro decimales. Primero se miran los límites, y si fallan no se miran los decimales: `value_error` con `El puntaje tiene que ser un número finito con 4 decimales como máximo`.
+Un peso tiene hasta un decimal; si no, `value_error` con `El peso tiene que ser un número finito con un decimal como máximo` y `ctx` `{"error": {}}`.
+
+**El peso de una persona**, declarado o de la balanza, además es mayor que 0 y no pasa de 300 kg, con 300 incluido (Pacha, 2026-12-30). Si no: `less_than_equal`, `Tiene que ser 300 o menos`, con `{"le": 300}`, o `greater_than`, `Tiene que ser mayor que 0`, con `{"gt": 0}`. Si falla uno, no se miran los decimales. `"nan"` e `"inf"` son `less_than_equal`. Lo que ya estaba guardado no se mira, y los límites de las categorías no tienen este tope.
+
+Un puntaje va de 0 a 10 con hasta cuatro decimales. Primero se miran los límites, y si fallan no se miran los decimales: `value_error` con `El puntaje tiene que ser un número finito con 4 decimales como máximo`.
 
 | Caso | Llega | Resultado |
 |---|---|---|
