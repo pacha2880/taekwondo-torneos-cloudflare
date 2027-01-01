@@ -28,7 +28,8 @@ function findPlace({ athlete_id, is_disqualified }: Entry, results: Results) {
   if (results.isFestival || is_disqualified === 1) return NO_PLACE;
   const medal = [gold, silver, bronze].indexOf(athlete_id);
   if (medal >= 0) return only(medal + 1);
-  if (results.discipline === "POOMSAE") return placeByScore(athlete_id, results.entries);
+  const isOnlyEntry = results.entries.length === 1;
+  if (results.discipline === "POOMSAE") return isOnlyEntry ? NO_PLACE : placeByScore(athlete_id, results.entries);
   const lost = results.matches.find(lostBy(athlete_id));
   return lost ? placeOfLoser(lost, results) : NO_PLACE;
 }

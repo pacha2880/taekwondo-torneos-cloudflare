@@ -3,7 +3,7 @@ import { NEXT_WEEK } from "./athlete_update.ts";
 import { PRIVATE } from "./athletes.ts";
 import { SECRET_ATHLETE } from "./calls.ts";
 import { badPathId, NO_CATEGORY, NO_REGISTRATION, NO_TOURNAMENT, problems } from "./errors.ts";
-import { scores } from "./medals.ts";
+import { scores, withoutMinimums } from "./medals.ts";
 import { AWARDS, STAFF } from "./registrations.ts";
 import { deliverAward, listAwards, seeScoresheet, undeliverAward } from "./requests.ts";
 import { athlete, automatic, bracket, type Case, category, detail, fourFighters, loadRound, match, NOW_SHOWN, NOW_STORED, points, registration, type Request, round, type Row, type Scene, scene, twoFighters, withdrawal, withTournament } from "./scene.ts";
@@ -24,6 +24,7 @@ const alone = (values: Row = {}) => staffed(scene({ athletes: [athlete(1, 1)], r
 const FESTIVAL_CATEGORY = category(1, { age_division_id: 1, grade_group_id: null });
 const festival = () => staffed(scene({ categories: [FESTIVAL_CATEGORY], athletes: [athlete(1, 1), athlete(2, 2)], registrations: [1, 2].map((id) => registration(id, { weigh_in_status: "NOT_REQUIRED" })) }));
 const scored = (...values: (number | null)[]) => staffed(scores(values));
+const belowMinimumDelivered = () => staffed(scores([5.99], { registrations: [registration(1, { weigh_in_status: "NOT_REQUIRED", ...DELIVERED })] }));
 const absentInPoomsae = () => staffed(scores([null, 8], { registrations: [registration(1, { poomsae_absence: "NO_SHOW" }), registration(2)] }));
 const allFought = (more: Scene = {}) => four(points(1), points(3), points(3), more);
 const place = (registration_id: number, from: number | null, to = from) => ({ registration_id, place_min: from, place_max: to });
@@ -73,7 +74,7 @@ const listing: Case[] = [
   placed("awards-20", scored(8), place(1, 1)),
   placed("awards-21", scored(7.99), place(1, 2)),
   placed("awards-22", scored(6), place(1, 3)),
-  placed("awards-23", scored(5.99), place(1, 1)),
+  placed("awards-23", scored(5.99), place(1, null)),
   placed("awards-24", absentInPoomsae(), place(2, 1), place(1, null)),
   placed(
     "awards-25",
@@ -104,6 +105,8 @@ const listing: Case[] = [
     }),
     place(2, 3, 4), place(4, 3, 4), place(1, null), place(3, null),
   ),
+  placed("awards-38", staffed(scores([1], withoutMinimums)), place(1, 1)),
+  placed("awards-39", scored(5.99, null), place(1, 1), place(2, null)),
 ];
 
 const undelivered = (id = 1) => ({ registrations: { [id]: { award_delivered_at: null, award_delivered_by: null } } });
@@ -136,6 +139,9 @@ const delivering: Case[] = [
   { id: "deliver-18", scene: alone(DELIVERED), before: [undeliverAward()], request: deliverAward(1, "chief"), status: 200, body: { award_delivered_at: NOW_SHOWN, award_delivered_by: "chief" } },
   { id: "deliver-19", scene: staffed(twoFighters({}, { round_scores: [round(1, 1, 1, 5, 3, 1)] })), before: [loadRound(1, 2, 5, 3)], request: deliverAward(2), status: 200, body: { ...place(2, 2), award_delivered: true } },
   refuses("deliver-20", at("DRAFT", alone()), deliverAward(), 409, NOT_STARTED),
+  refuses("deliver-21", scored(5.99), deliverAward(), 409, detail("No llegó al puntaje mínimo: no tiene lugar")),
+  { id: "deliver-22", scene: belowMinimumDelivered(), request: deliverAward(1, "chief"), status: 200, body: { ...place(1, null), ...DELIVERED_SHOWN }, after: keptAsDelivered },
+  refuses("deliver-23", scored(null), deliverAward(), 409, WITHOUT_PLACE),
 ];
 
 const undelivers = (id: string, base: Scene, body: object, request = undeliverAward()): Case => ({ id, scene: base, request, status: 200, body: { registration_id: 1, ...body, ...NOTHING_DELIVERED }, after: undelivered() });
@@ -152,6 +158,7 @@ const undelivering: Case[] = [
   refusedTo("undeliver-09", alone(DELIVERED), undeliverAward(1, null), keptAsDelivered),
   undelivers("undeliver-10", alone(DELIVERED), place(1, 1), undeliverAward(1, "chief")),
   refuses("undeliver-11", at("DRAFT", alone()), undeliverAward(), 409, NOT_STARTED),
+  undelivers("undeliver-12", belowMinimumDelivered(), place(1, null)),
 ];
 
 const printed = (id: string, base: Scene, body: object, more: Partial<Case> = {}): Case => ({ id, scene: base, request: seeScoresheet(), status: 200, body, ...more });
