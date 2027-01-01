@@ -88,17 +88,17 @@ En los casos, los pesos van de «Hasta 40 kg» a «Más de 40 kg», que empieza 
 
 ## El club con el que compite
 
-Cada inscripción guarda un club, y todo lo del torneo usa ese. Al inscribir es el que tiene el atleta o, si ya tiene otra inscripción en el torneo, el de esa.
+Cada inscripción guarda un club, y todo lo del torneo usa ese. Al inscribir es el del atleta o, si ya tiene otra inscripción en el torneo, el de esa.
 
-Si el atleta cambia de club, cada inscripción depende del estado de su torneo y de quién lo cambia:
+Si el atleta cambia de club, decide el estado de su torneo y quién lo cambia:
 
-| Estado | La familia | Un administrador |
+| Estado | Familia | Administrador |
 |---|---|---|
 | `REGISTRATION_OPEN` | cambia | cambia |
-| `WEIGH_IN` o `IN_PROGRESS` | conserva el anterior | cambia |
-| `DRAFT` o `FINISHED` | conserva el anterior | conserva el anterior |
+| `WEIGH_IN` o `IN_PROGRESS` | conserva | cambia |
+| `DRAFT` o `FINISHED` | conserva | conserva |
 
-Los detalles y los casos: `rules/competing_club.md`.
+Detalles y casos: `rules/competing_club.md`.
 
 ## Ver las inscripciones: `list_registrations`
 

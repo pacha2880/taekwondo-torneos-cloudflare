@@ -6,7 +6,7 @@ Cambian solo los campos que llegan. `null` borra `height_cm`; en los demás, sal
 
 Responde 200 con los datos del atleta ya cambiado y las tres listas: `similar_athlete_ids`, sin contarse a sí mismo, `moved_registrations` y `withdrawn_category_ids`.
 
-Qué pasa con un club nuevo: `rules/competing_club.md`.
+Con un club nuevo: `rules/competing_club.md`.
 
 ## Orden de las comprobaciones
 
