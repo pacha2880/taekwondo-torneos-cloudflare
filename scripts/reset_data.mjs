@@ -14,6 +14,7 @@ const EMPTY = "vacía";
 const ONLY_LOOK = "solo mirar";
 const CONFIRMATION = "BORRAR";
 const ATTEMPTS = 60;
+const ATTEMPTS_TO_DELETE_THE_KEY = 5;
 const EQUAL_ANSWERS_IN_A_ROW = 3;
 const MILLISECONDS_BETWEEN_ATTEMPTS = 2000;
 const LONGEST_ANSWER_MILLISECONDS = 30_000;
@@ -39,6 +40,8 @@ function runWrangler(options, input) {
   return stdout;
 }
 
+const waitBetweenAttempts = () => new Promise((resolve) => setTimeout(resolve, MILLISECONDS_BETWEEN_ATTEMPTS));
+
 const readDoor = (key) =>
   fetch(PUBLISHED_ADDRESS + RESET_PATH, { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(LONGEST_ANSWER_MILLISECONDS) }).then(
     ({ status }) => status,
@@ -50,7 +53,7 @@ async function waitForDoor(key, expected) {
   for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
     inARow = (await readDoor(key)) === expected ? inARow + 1 : 0;
     if (inARow === EQUAL_ANSWERS_IN_A_ROW) return;
-    await new Promise((resolve) => setTimeout(resolve, MILLISECONDS_BETWEEN_ATTEMPTS));
+    await waitBetweenAttempts();
   }
   throw new Error(`La ruta para reiniciar no llegó a responder ${expected}`);
 }
@@ -89,10 +92,26 @@ async function resetPublished({ CHOICE, CONFIRMATION: confirmation }) {
   if (CHOICE !== ONLY_LOOK) console.log(`::notice::${await resetData(PUBLISHED_ADDRESS, key, CHOICE === WITH_DEMO_DATA)}`);
 }
 
+function deleteKey() {
+  const isStored = JSON.parse(runWrangler(["secret", "list", "--format", "json"])).some(({ name }) => name === SECRET_NAME);
+  if (isStored) runWrangler(["secret", "delete", SECRET_NAME]);
+}
+
+async function deleteKeyInsisting(attemptsLeft = ATTEMPTS_TO_DELETE_THE_KEY) {
+  try {
+    deleteKey();
+  } catch (error) {
+    if (attemptsLeft === 1) throw error;
+    console.log(`No se pudo borrar la clave, se intenta de nuevo: ${error.message}`);
+    await waitBetweenAttempts();
+    await deleteKeyInsisting(attemptsLeft - 1);
+  }
+}
+
 async function closePublished() {
-  const isOpen = JSON.parse(runWrangler(["secret", "list", "--format", "json"])).some(({ name }) => name === SECRET_NAME);
-  if (isOpen) runWrangler(["secret", "delete", SECRET_NAME]);
-  if (existsSync(keyFile())) await waitForDoor(readFileSync(keyFile(), "utf8"), CLOSED);
+  await deleteKeyInsisting();
+  if (!existsSync(keyFile())) return console.log("::notice::La ruta para reiniciar está cerrada: no hay ninguna clave.");
+  await waitForDoor(readFileSync(keyFile(), "utf8"), CLOSED);
   console.log("::notice::La ruta para reiniciar está cerrada: responde 404.");
 }
 
