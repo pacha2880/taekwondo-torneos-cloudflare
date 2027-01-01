@@ -2,6 +2,8 @@
 
 Quién puede llamar cada operación está en `rules/access.md`; la forma de los 422, en `rules/validation.md` y `rules/fields.md`; cómo se muestra un combate, en `rules/match_view.md`.
 
+Los casos con ★ no coinciden con la API anterior a propósito, y las partidas grabadas no los muestran: si el combate siguiente se había ganado sin pelear, respondía el 409 de que ya se peleó. Pacha decidió el 2026-12-30 que se puede corregir.
+
 ## Corregir: `create_match_correction`
 
 Reemplaza el resultado entero de un combate: rounds, motivo y ganador. Responde 200 con el combate.
@@ -23,7 +25,9 @@ Se responde el primer problema de esta lista:
 7. Según el motivo:
    - **`points`.** El ganador sale de los rounds. Nadie llega a los rounds para ganar: 422 `Ningún lado llega a 2 rounds ganados`, con el número del combate. Alguien llegó antes del último: 422 `El combate ya estaba decidido antes del último round`. `winner_id` es el otro: 422 `El ganador enviado no es el que sale de los rounds`.
    - **`withdrawal` o `disqualification`.** Falta `winner_id`: 422 ``` Falta el ganador (`winner_id`) ```. El otro lado ya tiene los rounds para ganar: 422 `Los rounds ya le dan la victoria por puntos al otro lado`.
-8. Cambia el ganador, y el combate siguiente no está `PENDING` o tiene rounds: 409 `El combate siguiente ya se peleó: no se puede cambiar el ganador`.
+8. Cambia el ganador, y un combate de su camino se peleó: tiene rounds, está `FINISHED`, o está `WALKOVER` con `forfeited_athlete_id`: 409 `El combate siguiente ya se peleó: no se puede cambiar el ganador`.
+
+**El camino** es el combate siguiente y, si ese se ganó sin pelear, automático (`WALKOVER` sin `forfeited_athlete_id`), también el que le sigue, y así hasta uno que no sea automático o hasta la final.
 
 Los rounds para ganar son los de `rules/match.md`. Todos los 422 de esta lista llevan `detail` de texto.
 
@@ -37,7 +41,7 @@ Los rounds para ganar son los de `rules/match.md`. Todos los 422 de esta lista l
 
 `finished_at`, el área y el lugar en la cola no cambian: corregir no alarga el plazo.
 
-**El combate siguiente**, solo si cambia el ganador: el nuevo ocupa el lugar del anterior y ese lado queda sin inspeccionar. Si la fase era `READY` pasa a `CALLED`; si no, no cambia. El otro lado queda igual.
+**Los combates del camino**, solo si cambia el ganador: en cada uno, el nuevo ocupa el lugar del anterior y ese lado queda sin inspeccionar. Los automáticos también los gana el nuevo, y siguen `WALKOVER`. Si la fase era `READY` pasa a `CALLED`; si no, no cambia. El otro lado queda igual.
 
 **La bitácora.** Cada corrección, también la que no cambia nada, guarda en `match_corrections` quién, cuándo y en `previous` el resultado de justo antes: un JSON con `status`, `winner_id`, `win_method`, `forfeited_athlete_id` y `round_scores`, y en cada round `round_number`, `red_points` y `blue_points`. Las listas cerradas van ahí en minúsculas, como en una respuesta.
 
@@ -72,7 +76,7 @@ Los rounds para ganar son los de `rules/match.md`. Todos los 422 de esta lista l
 | correct-27 | Era un retiro y pasa a puntos | 200, y se borra quién se había retirado |
 | correct-28 | Cambia el ganador, y la final tiene un round | 409, y no cambia nada |
 | correct-29 | Cambia el ganador, y la final terminó | 409, igual |
-| correct-30 | Cambia el ganador, y la final se había ganado sin pelear | 409, el mismo texto |
+| correct-30 ★ | Cambia el ganador, y la final se había ganado sin pelear | 200: el nuevo gana la final, que sigue `WALKOVER` |
 | correct-31 | Se corrige la otra semifinal | el nuevo pasa al azul, y el rojo sigue inspeccionado |
 | correct-32 | La final está llamada, con solo el azul inspeccionado | sigue llamada, y el azul inspeccionado |
 | correct-33 | La final no fue llamada | sigue sin llamar |
@@ -96,6 +100,18 @@ Los rounds para ganar son los de `rules/match.md`. Todos los 422 de esta lista l
 | correct-51 | Ganado sin pelear, fuera de plazo y con un empate | 409, no se corrige: se mira primero |
 | correct-52 | La final terminó, y no alcanzan los rounds | 422: se mira antes que la final |
 | correct-53 | La final está llamada, con solo el rojo inspeccionado | sigue llamada, sin nadie inspeccionado |
+| correct-54 ★ | Lo mismo que correct-30, y se corrige a retiro | 200: el nuevo gana la final, que sigue sin retirado |
+| correct-55 ★ | Se corrige la otra semifinal, y su ganador había ganado la final sin pelear | el nuevo pasa al azul y gana la final |
+| correct-56 ★ | Cambia el ganador de cuartos, y la semifinal y la final se habían ganado sin pelear | el nuevo gana las dos |
+| correct-57 ★ | La semifinal se había ganado sin pelear, y la final estaba lista | el nuevo gana la semifinal y pasa al azul de la final, que vuelve a llamada con solo el rojo inspeccionado |
+| correct-58 | La semifinal se había ganado sin pelear, y la final terminó | 409 `El combate siguiente ya se peleó: no se puede cambiar el ganador`, y no cambia nada |
+| correct-59 | Lo mismo, y la final tiene un round | 409, igual |
+| correct-60 | Lo mismo, y la final terminó por un retiro sin rounds | 409, igual |
+| correct-61 | Cambia el ganador, y la final terminó por un retiro sin rounds | 409, igual |
+| correct-62 | Gana el mismo con otros puntos, y la final se había ganado sin pelear | 200, y la final no cambia |
+| correct-63 ★ | Se vieron los podios, y después se corrigió como en correct-30 | el oro es del nuevo |
+| correct-64 ★ | Se vio el ranking, y después se corrigió como en correct-30 | el oro suma al club del nuevo |
+| correct-65 ★ | Con la pantalla en vivo abierta, se corrige como en correct-57 | avisa el área de la final, con el nuevo |
 
 ## Ver la bitácora: `list_match_corrections`
 

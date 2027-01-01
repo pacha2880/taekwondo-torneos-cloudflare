@@ -58,7 +58,11 @@ export function findMatch(sql: SqlStorage, matchId: number) {
 
 export const winMethod = oneOf(["points", "withdrawal", "disqualification"]);
 
-export const wasFought = ({ status, last_round_number }: { status: string; last_round_number: number }) => status !== "PENDING" || last_round_number > 0;
+export const isResolvedOrHasRounds = ({ status, last_round_number }: { status: string; last_round_number: number }) => status !== "PENDING" || last_round_number > 0;
+
+type Outcome = { status: string; forfeited_athlete_id: number | null };
+
+export const wasWonAutomatically = ({ status, forfeited_athlete_id }: Outcome) => status === "WALKOVER" && forfeited_athlete_id === null;
 
 type RoundPoints = { red_points: number; blue_points: number };
 
@@ -88,10 +92,25 @@ export function advanceWinner(sql: SqlStorage, { slot, next_match_id }: Place, w
   if (next_match_id !== null) sql.exec(`UPDATE matches SET ${sideInNextMatch(slot)} = ? WHERE id = ?`, winnerId, next_match_id);
 }
 
-export function replaceWinnerInNextMatch(sql: SqlStorage, place: Place, winnerId: number) {
+export function findMatchesReachedByWinner(sql: SqlStorage, { next_match_id }: Place): FoughtMatch[] {
+  if (next_match_id === null) return [];
+  const next = findMatch(sql, next_match_id);
+  return wasWonAutomatically(next) ? [next, ...findMatchesReachedByWinner(sql, next)] : [next];
+}
+
+function replaceWinnerInNextMatch(sql: SqlStorage, place: Place, winnerId: number) {
   advanceWinner(sql, place, winnerId);
   const inspected = sideInNextMatch(place.slot) === "athlete_red_id" ? "red_inspected" : "blue_inspected";
   sql.exec(`UPDATE matches SET ${inspected} = 0, phase = CASE phase WHEN 'READY' THEN 'CALLED' ELSE phase END WHERE id = ?`, place.next_match_id);
+}
+
+export function replaceWinnerInReachedMatches(sql: SqlStorage, corrected: Place, reached: FoughtMatch[], winnerId: number) {
+  let place = corrected;
+  for (const match of reached) {
+    replaceWinnerInNextMatch(sql, place, winnerId);
+    if (wasWonAutomatically(match)) sql.exec("UPDATE matches SET winner_id = ? WHERE id = ?", winnerId, match.id);
+    place = match;
+  }
 }
 
 export function resolveAutomaticWins(sql: SqlStorage, bracketId: number) {
