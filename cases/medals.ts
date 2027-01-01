@@ -15,7 +15,7 @@ export const scores = (values: (number | null)[], more: Record<string, Row[]> = 
 const alone = (weigh_in_status: string) => scene({ athletes: [athlete(1, 1)], registrations: [registration(1, { weigh_in_status })] });
 const noContest = { status: "NO_CONTEST", winner_id: null };
 const bye = { status: "BYE", winner_id: 1, athlete_blue_id: null };
-const withoutMinimums = { grade_groups: [{ id: 1, tournament_id: 1, position: 0, name: "Única", from_grade: "KUP_10", poomsae_min_gold: null, poomsae_min_silver: null, poomsae_min_bronze: null }] };
+export const withoutMinimums = { grade_groups: [{ id: 1, tournament_id: 1, position: 0, name: "Única", from_grade: "KUP_10", poomsae_min_gold: null, poomsae_min_silver: null, poomsae_min_bronze: null }] };
 const club = (club_id: number, club_name: string, total: number, counts: object) => ({ club_id, club_name, points: total, gold: 0, silver: 0, bronze: 0, without_fight: 0, festival: 0, ...counts });
 const allFought = fourFighters(points(1), points(3), points(3));
 const festival = scene({ categories: [category(1, { age_division_id: 1, grade_group_id: null })], athletes: [athlete(1, 1), athlete(2, 2), athlete(3, 3), athlete(4, 1)], registrations: [1, 2, 3, 4].map((id) => registration(id, { weigh_in_status: "NOT_REQUIRED" })) });
