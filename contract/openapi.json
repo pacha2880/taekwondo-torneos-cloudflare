@@ -7532,7 +7532,7 @@
        }
       ],
       "title": "Has No Ci",
-      "description": "Declara que el atleta no tiene CI. Sin CI es obligatorio enviarlo en `true`; con un CI no puede ir en `true`. Si se omite o es `null`, es `false`. No se guarda ni vuelve en la respuesta: un atleta sin CI devuelve `ci` en `null`."
+      "description": "Declara que el atleta no tiene CI. Guardar a un atleta sin CI lo exige en `true`; con un CI no puede ir en `true`. Si se omite o es `null`, es `false`. No se guarda ni vuelve en la respuesta: un atleta sin CI devuelve `ci` en `null`."
      },
      "birth_date": {
       "type": "string",
@@ -7896,7 +7896,7 @@
        }
       ],
       "title": "Has No Ci",
-      "description": "Declara que el atleta no tiene CI. Sin CI es obligatorio enviarlo en `true`; con un CI no puede ir en `true`. Si se omite o es `null`, es `false`. No se guarda ni vuelve en la respuesta: un atleta sin CI devuelve `ci` en `null`."
+      "description": "Declara que el atleta no tiene CI. Guardar a un atleta sin CI lo exige en `true`; con un CI no puede ir en `true`. Si se omite o es `null`, es `false`. No se guarda ni vuelve en la respuesta: un atleta sin CI devuelve `ci` en `null`."
      },
      "birth_date": {
       "anyOf": [
