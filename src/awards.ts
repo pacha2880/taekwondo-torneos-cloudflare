@@ -35,7 +35,7 @@ function findPlace({ athlete_id, is_disqualified }: Entry, results: Results) {
 
 export function showAwards(sql: SqlStorage, column: "id" | "tournament_id", value: number) {
   const categories = findResults(sql, column, value);
-  const athletes = findMedalists(sql, categories.flatMap(({ entries }) => entries.map(({ athlete_id }) => athlete_id)));
+  const athletes = findMedalists(sql, categories.flatMap(({ entries }) => entries));
 
   const show = (entry: Entry, results: Results) => {
     const { registration_id, athlete_id, award_delivered_at, award_delivered_by } = entry;

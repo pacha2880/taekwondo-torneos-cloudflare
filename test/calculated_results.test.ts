@@ -1,10 +1,11 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { beforeEach, expect, test } from "vitest";
-import { athlete, automatic, bracket, category, fourFighters, match, points, podiums, ranking, registration, type Row, scene, type Scene, twoFighters } from "../cases/scene";
+import { athlete, automatic, bracket, category, fourFighters, match, points, podiums, ranking, registration, type Row, scene, type Scene, tournament, twoFighters, withClubInEachRegistration } from "../cases/scene";
 import { createApi } from "../src/api";
 import { Database } from "../src/database";
 import { DATABASE_NAME } from "../src/index";
+import TABLES_BEFORE_COMPETING_CLUB from "./tables_before_competing_club.sql";
 
 const inStorage = <Result>(work: (storage: DurableObjectStorage, state: DurableObjectState) => Result) =>
   runInDurableObject(env.DATABASE.getByName(DATABASE_NAME), (_, state) => work(state.storage, state));
@@ -15,7 +16,7 @@ const insert = (sql: SqlStorage, table: string, row: Row) =>
 const fill = (storage: DurableObjectStorage, rows: Scene) =>
   storage.transactionSync(() => {
     storage.sql.exec("PRAGMA defer_foreign_keys = ON");
-    for (const [table, content] of Object.entries(rows)) for (const row of content) insert(storage.sql, table, row);
+    for (const [table, content] of Object.entries(withClubInEachRegistration(rows))) for (const row of content) insert(storage.sql, table, row);
   });
 
 const empty = (storage: DurableObjectStorage) =>
@@ -55,7 +56,7 @@ const changes: [name: string, before: Scene, change: string][] = [
   ["mínimo de bronce", { ...aloneInPoomsae, poomsae_scores: [poomsaeScore(1, 6.5)] }, "UPDATE grade_groups SET poomsae_min_bronze = 6.8"],
   ["nombre del club", decided, "UPDATE clubs SET name = 'Otro' WHERE id = 1"],
   ["nombre del atleta", decided, "UPDATE athletes SET name = 'Otro' WHERE id = 1"],
-  ["club del atleta", decided, "UPDATE athletes SET club_id = 3 WHERE id = 1"],
+  ["club de la inscripción", decided, "UPDATE registrations SET club_id = 3 WHERE id = 1"],
   ["categoría nueva", decided, "INSERT INTO categories SELECT 2, tournament_id, discipline, gender, age_label, min_age, max_age, weight_label, min_weight, max_weight, rounds_to_win, grade_group_id, age_division_id, weight_position, area_id FROM categories"],
   ["categoría borrada", scene({ categories: [category(1), category(2)] }), "DELETE FROM categories WHERE id = 2"],
   ["torneo de la categoría", { ...alone, tournaments: [...alone.tournaments!, { ...alone.tournaments![0]!, id: 2 }] }, "UPDATE categories SET tournament_id = 2"],
@@ -100,6 +101,15 @@ for (const [name, before, change] of changes)
       expect(seen, "el cambio elegido no cambia nada: no prueba nada").not.toEqual(old);
     }));
 
+test("el club del atleta no borra lo guardado: cuenta el de su inscripción", () =>
+  inStorage(async (storage) => {
+    fill(storage, decided);
+    const calculated = await see(storage);
+    storage.sql.exec("UPDATE athletes SET club_id = 3 WHERE id = 1");
+    expect(storage.sql.exec("SELECT name FROM calculated_results ORDER BY name").toArray()).toEqual([{ name: "podiums" }, { name: "ranking" }]);
+    expect(await see(storage)).toEqual(calculated);
+  }));
+
 test("cada torneo tiene lo suyo", () =>
   inStorage(async (storage) => {
     fill(storage, { ...decided, tournaments: [...decided.tournaments!, { ...decided.tournaments![0]!, id: 2 }] });
@@ -129,4 +139,37 @@ test("una base creada antes recibe la tabla y sus disparadores sin perder datos"
     expect(objects()).toEqual(current);
     expect(storage.sql.exec("SELECT count(*) AS athletes FROM athletes").one()).toEqual({ athletes: 2 });
     expect((await see(storage)).podiums).toHaveLength(1);
+  }));
+
+test("una base con las tablas de antes recibe el club de cada inscripción, una sola vez y sin perder datos", () =>
+  runInDurableObject(env.DATABASE.getByName("tablas de antes"), async (_, state) => {
+    const { storage } = state;
+    const { sql } = storage;
+    const triggers = () => sql.exec("SELECT name, sql FROM sqlite_master WHERE type = 'trigger' ORDER BY name").toArray();
+    const columns = () => sql.exec("SELECT name, type, \"notnull\" FROM pragma_table_info('registrations') ORDER BY cid").toArray();
+    const references = () => sql.exec("SELECT \"from\", \"table\", \"to\" FROM pragma_foreign_key_list('registrations') ORDER BY \"from\"").toArray();
+    const shape = () => ({ triggers: triggers(), columns: columns(), references: references() });
+    const current = shape();
+    await storage.deleteAll();
+    sql.exec(TABLES_BEFORE_COMPETING_CLUB);
+    expect(shape()).not.toEqual(current);
+
+    const tournaments = [tournament(1, "FINISHED"), tournament(2, "IN_PROGRESS")];
+    const before = { ...decided, tournaments, registrations: [...decided.registrations!, registration(3, { athlete_id: 1, category_id: 2 })], categories: [category(1), category(2, { tournament_id: 2, age_division_id: 3, grade_group_id: null })], age_divisions: [...decided.age_divisions!, { id: 3, tournament_id: 2, position: 1, name: "Cadete", from_age: 10 }] };
+    storage.transactionSync(() => {
+      sql.exec("PRAGMA defer_foreign_keys = ON");
+      for (const [table, rows] of Object.entries(before)) for (const row of rows) insert(sql, table, row);
+      sql.exec("INSERT INTO calculated_results VALUES (1, 'podiums', '[]')");
+    });
+    const clubs = () => sql.exec<{ club_id: number }>("SELECT club_id FROM registrations ORDER BY id").toArray().map(({ club_id }) => club_id);
+
+    new Database(state, env);
+    expect(shape()).toEqual(current);
+    expect(clubs()).toEqual([1, 2, 1]);
+    expect((await see(storage)).podiums).toMatchObject([{ gold: { club_id: 1 }, silver: { club_id: 2 } }]);
+
+    sql.exec("UPDATE athletes SET club_id = 3 WHERE id = 1");
+    new Database(state, env);
+    expect(clubs()).toEqual([1, 2, 1]);
+    expect((await see(storage)).ranking).toMatchObject([{ club_id: 1 }, { club_id: 2 }]);
   }));

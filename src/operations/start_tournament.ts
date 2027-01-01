@@ -38,7 +38,7 @@ function findNotWeighedIn(sql: SqlStorage, tournamentId: number) {
       FROM categories
       JOIN registrations ON category_id = categories.id
       JOIN athletes ON athletes.id = athlete_id
-      JOIN clubs ON clubs.id = club_id
+      JOIN clubs ON clubs.id = registrations.club_id
       LEFT JOIN grade_groups ON grade_groups.id = grade_group_id
       WHERE categories.tournament_id = ? AND weigh_in_status = 'PENDING'
       ORDER BY athletes.name, registrations.id`,
@@ -64,7 +64,6 @@ function drawBrackets(sql: SqlStorage, tournamentId: number) {
       FROM categories
       JOIN age_divisions ON age_divisions.id = age_division_id
       JOIN registrations ON category_id = categories.id
-      JOIN athletes ON athletes.id = athlete_id
       WHERE categories.tournament_id = ? AND discipline = 'SPARRING' AND NOT (${IS_FESTIVAL_IN_SQL})
       ORDER BY category_id`,
       tournamentId,

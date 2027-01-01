@@ -1,6 +1,6 @@
 # El contrato entero
 
-Las 92 operaciones del contrato están escritas y publicadas, y juntas hacen lo mismo que la API anterior: **1.600 torneos grabados, 105.052 pasos comparados, cero diferencias**. Medido el 2026-12-30 sobre el commit `dfe5260`, y otra vez el 2027-01-01 al grabar de nuevo las clases `people`, `account` y `registration` con las reglas del peso, los clubes y el CI. La API anterior es la rama `dev` de `taekwondo-tournament-manager`, en el commit `eff6b6c`.
+Las 92 operaciones del contrato están escritas y publicadas, y juntas hacen lo mismo que la API anterior: **1.600 torneos grabados, 105.052 pasos comparados, cero diferencias**. Medido el 2026-12-30 sobre el commit `dfe5260`, y otra vez el 2027-01-01 al grabar de nuevo las clases `people`, `account` y `registration` con las reglas del peso, los clubes y el CI, y ese mismo día `people` y `account` con el club de cada inscripción. La API anterior es la rama `dev` de `taekwondo-tournament-manager`, en el commit `230c3c5`.
 
 Todavía no se puede cambiar una por otra: falta lo que dice «Qué falta para reemplazar la API anterior».
 
@@ -130,19 +130,19 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 
 ## El cupo de un día de torneo con todo
 
-**Filas leídas: 45,7 % del cupo gratis.** Es el más usado. Nada se midió de nuevo: son las cifras de `QUOTA.md`, sumadas. Las cantidades son supuestos.
+**Filas leídas: 44,1 % del cupo gratis.** Es el más usado. Nada se midió de nuevo: son las cifras de `QUOTA.md`, sumadas. Las cantidades son supuestos.
 
 | Qué | Cuánto | Filas leídas |
 |---|---|---:|
-| La tabla de `QUOTA.md`: llaves, podios, ranking, rounds y despertar. Son sus 1.969.209 filas y 3.600 más, una por despertar, con un solo torneo guardado | 600 teléfonos | 1.972.809 |
+| La tabla de `QUOTA.md`: llaves, podios, ranking, rounds y despertar. Son sus 1.898.969 filas y 3.600 más, una por despertar, con un solo torneo guardado | 600 teléfonos | 1.902.569 |
 | Pantalla en vivo, con llamado e inspección | 200 combates | 127.236 |
 | Cambios que obligan a leer toda la pantalla de nuevo | 20 | 81.440 |
-| Entregar premios, y ver la lista | 300 y 10 veces | 75.200 |
+| Entregar premios, y ver la lista | 300 y 10 veces | 65.000 |
 | Corregir combates, y armar exhibiciones | 20 y 5 | 23.685 |
 | Pesar, y cargar puntajes de poomsae | 300 y 30 | 6.930 |
-| **Total** | | **2.287.300** |
+| **Total** | | **2.206.860** |
 
-- **No incluye lo público que nadie sabe cuánto se va a pedir.** Si cada uno de los 600 teléfonos pide una vez las categorías y una vez la cola de un área, son 358.800 filas más: 52,9 %. Pasa la meta del 50 %, no el cupo. Depende de cuántas veces las pida el frontend.
+- **No incluye lo público que nadie sabe cuánto se va a pedir.** Si cada uno de los 600 teléfonos pide una vez las categorías y una vez la cola de un área, son 358.800 filas más: 51,3 %. Pasa la meta del 50 %, no el cupo. Depende de cuántas veces las pida el frontend.
 - **Pedidos:** unos 24.000, 24 % del cupo: los 10.761 de la tabla, 12.000 de la pantalla en vivo y algo más de 1.000 de los demás.
 - **Duración:** 35,4 %, igual que antes: cuenta el objeto despierto las 10 horas.
 - **Filas escritas:** 5,3 % medido, sin el llamado, los premios ni el pesaje, que escriben pocas filas cada uno.

@@ -86,6 +86,20 @@ En los casos, los pesos van de «Hasta 40 kg» a «Más de 40 kg», que empieza 
 | enroll-42 | Lo descalificaron por peso, lo retiran y lo inscriben de nuevo | 201, `pending` y sin pesos |
 | enroll-43 | Pesa el máximo exacto | 201 |
 
+## El club con el que compite
+
+Cada inscripción guarda un club, y todo lo del torneo usa ese. Al inscribir es el del atleta o, si ya tiene otra inscripción en el torneo, el de esa.
+
+Si el atleta cambia de club, decide el estado de su torneo y quién lo cambia:
+
+| Estado | Familia | Administrador |
+|---|---|---|
+| `REGISTRATION_OPEN` | cambia | cambia |
+| `WEIGH_IN` o `IN_PROGRESS` | conserva | cambia |
+| `DRAFT` o `FINISHED` | conserva | conserva |
+
+Detalles y casos: `rules/competing_club.md`.
+
 ## Ver las inscripciones: `list_registrations`
 
 Una lista por `id`. Los filtros `category_id` y `tournament_id` son opcionales y se suman; en un 422 van en ese orden. No importa el estado del torneo.

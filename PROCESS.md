@@ -21,7 +21,7 @@ Medido el 2026-12-30. El detalle está en [CONTRACT.md](CONTRACT.md).
 | Casos escritos al medirlo | 2.229 |
 | PR unidos | 163, hasta el 164 |
 | Bugs encontrados después de escribir, todos con su causa | 28, en [BUGS.md](BUGS.md) |
-| Cupo gratis más usado en un día de torneo | 45,7 % de las filas leídas, calculado |
+| Cupo gratis más usado en un día de torneo | 44,1 % de las filas leídas, calculado |
 
 No está probado con el frontend real, ni con una familia que entre con Google, ni con un correo de verdad.
 

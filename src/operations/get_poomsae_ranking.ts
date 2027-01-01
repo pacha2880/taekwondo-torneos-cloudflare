@@ -22,7 +22,7 @@ export const get_poomsae_ranking: Operation = async (call) => {
       `SELECT registrations.id AS registration_id, athlete_id, athletes.name, clubs.name AS club_name, score, poomsae_absence AS absence
       FROM registrations
       JOIN athletes ON athletes.id = athlete_id
-      JOIN clubs ON clubs.id = club_id
+      JOIN clubs ON clubs.id = registrations.club_id
       LEFT JOIN poomsae_scores ON registration_id = registrations.id
       WHERE category_id = ?
       ORDER BY score DESC NULLS LAST, absence IS NOT NULL, athletes.name, athlete_id`,

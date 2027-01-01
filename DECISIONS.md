@@ -24,6 +24,7 @@ Los porqués que venían de la API anterior y siguen valiendo aquí. **Qué** pa
 - **Un reintento no cuenta dos veces:** la mesa carga desde el celular, con mala señal. Por eso `round_number` tiene que ser el que sigue, y repetir el mismo puntaje de poomsae responde 200.
 - **Corregir no alarga el plazo:** cuenta desde el resultado original. Si no, cada corrección abriría un plazo nuevo.
 - **Quien se retira en la final conserva la plata:** llegó peleando.
+- **Cada inscripción guarda el club con el que compite:** si el atleta cambia de club después, un torneo finalizado no cambia su ranking. Desde el pesaje solo un administrador lo mueve (Pacha, 2026-12-30).
 - **Una llave de exhibición no suma:** su campeón ya tiene su oro.
 - **Los puntos se fijan con el torneo en preparación**, para que el ranking no cambie de reglas en marcha.
 - **Poomsae recibe un solo puntaje, sin empates:** los pulsadores del club ya promedian jueces, formas y desempate.

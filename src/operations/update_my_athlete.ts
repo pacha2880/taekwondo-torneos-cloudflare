@@ -15,6 +15,7 @@ export const update_my_athlete: Operation = async (call) => {
     updateAthlete(sql, findAthleteOfAccount(sql, athlete_id, id), changes, {
       isConfirmed: confirm_withdrawal,
       statusesThatAdmitChanges: STATUSES_THAT_ADMIT_CHANGES_OF_A_FAMILY,
+      statusesThatChangeTheClub: STATUSES_THAT_ADMIT_CHANGES_OF_A_FAMILY,
       refusalOfTakenCi: CI_TAKEN_FOR_FAMILIES,
     }),
   );

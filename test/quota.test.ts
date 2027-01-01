@@ -4,9 +4,10 @@ import { expect, test } from "vitest";
 import { callMatch, correctMatch, deliverAward, inspectMatch, listAwards, recordScore, seeAthleteMatches, seeClubMatches, seeLive, watchLive } from "../cases/requests";
 import { sentBy } from "../judge/bindings";
 import { standInForGoogle } from "../judge/google_keys";
-import { athlete, bracket, category, forfeit, loadRound, podiums, ranking, registration, type Request as Sent, type Row, scene, seeBracket, start, tournament, undo } from "../cases/scene";
+import { athlete, bracket, category, forfeit, loadRound, podiums, ranking, registration, type Request as Sent, type Row, scene, seeBracket, start, tournament, undo, withClubInEachRegistration } from "../cases/scene";
 import { createApi } from "../src/api";
 import { scheduleIfForgotten } from "../src/closing_rounds";
+import { createMissingTables } from "../src/database";
 import { DATABASE_NAME } from "../src/index";
 
 standInForGoogle();
@@ -78,7 +79,7 @@ async function measureDay(storage: DurableObjectStorage) {
 
   let writtenBeforeTheDay = 0;
   storage.transactionSync(() => {
-    for (const [table, rows] of Object.entries(tournamentOfThreeHundred())) for (const row of rows) writtenBeforeTheDay += insert(sql, table, row);
+    for (const [table, rows] of Object.entries(withClubInEachRegistration(tournamentOfThreeHundred()))) for (const row of rows) writtenBeforeTheDay += insert(sql, table, row);
   });
 
   await send(start());
@@ -114,11 +115,10 @@ async function measureDay(storage: DurableObjectStorage) {
   const bytes = sql.databaseSize;
   const correctedScore = sql.exec("UPDATE poomsae_scores SET score = 5 WHERE registration_id = ?", poomsaeEntries[0]!.id);
 
-  const waking = sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'calculated_results'");
-  waking.toArray();
   cursors.length = 0;
+  createMissingTables(recordingCursors(storage, cursors));
   await scheduleIfForgotten(Object.assign(recordingCursors(storage, cursors), { getAlarm: async () => null, setAlarm: async () => {} }));
-  const readOnWaking = cursors.reduce((total, { rowsRead }) => total + rowsRead, waking.rowsRead);
+  const readOnWaking = cursors.reduce((total, { rowsRead }) => total + rowsRead, 0);
   return { usage, calculated, resolved, writtenBeforeTheDay, writtenByCorrectedScore: correctedScore.rowsWritten, readOnWaking, bytes };
 }
 
@@ -127,7 +127,7 @@ test("un torneo de 300 inscritos gasta lo que dice QUOTA.md", async () => {
 
   expect(day, "si el gasto cambió, actualiza también QUOTA.md").toEqual({
     usage: {
-      start_tournament: { requests: 1, read: 9686, written: 2249 },
+      start_tournament: { requests: 1, read: 9446, written: 2249 },
       create_round_score: { requests: 540, read: 17164, written: 1943 },
       forfeit_match: { requests: 30, read: 1077, written: 55 },
       undo_forfeit: { requests: 10, read: 240, written: 18 },
@@ -136,14 +136,14 @@ test("un torneo de 300 inscritos gasta lo que dice QUOTA.md", async () => {
       get_tournament_ranking: { requests: 1, read: 2, written: 0 },
     },
     calculated: {
-      list_tournament_podiums: { requests: 1, read: 1730, written: 1 },
-      get_tournament_ranking: { requests: 1, read: 1973, written: 1 },
+      list_tournament_podiums: { requests: 1, read: 1609, written: 1 },
+      get_tournament_ranking: { requests: 1, read: 1814, written: 1 },
     },
     resolved: 200,
     writtenBeforeTheDay: 2644,
     writtenByCorrectedScore: 3,
     readOnWaking: 58,
-    bytes: 274432,
+    bytes: 278528,
   });
 });
 
@@ -277,7 +277,7 @@ function registrationsOfNineTournaments() {
 test("ver las inscripciones lee lo que dice QUOTA.md", async () => {
   const seen = await runInDurableObject(env.DATABASE.getByName("ver las inscripciones"), async (_, { storage }) => {
     storage.transactionSync(() => {
-      for (const [table, rows] of Object.entries(registrationsOfNineTournaments())) for (const row of rows) insert(storage.sql, table, row);
+      for (const [table, rows] of Object.entries(withClubInEachRegistration(registrationsOfNineTournaments()))) for (const row of rows) insert(storage.sql, table, row);
     });
     const cursors: Cursor[] = [];
     const api = createApi(recordingCursors(storage, cursors), env);
@@ -296,7 +296,7 @@ test("ver las inscripciones lee lo que dice QUOTA.md", async () => {
 test("ver la cola de un área sin empezar lee lo que dice QUOTA.md", async () => {
   const seen = await runInDurableObject(env.DATABASE.getByName("ver la cola"), async (_, { storage }) => {
     storage.transactionSync(() => {
-      for (const [table, rows] of Object.entries(tournamentOfThreeHundred())) for (const row of rows) insert(storage.sql, table, row);
+      for (const [table, rows] of Object.entries(withClubInEachRegistration(tournamentOfThreeHundred()))) for (const row of rows) insert(storage.sql, table, row);
     });
     const cursors: Cursor[] = [];
     const api = createApi(recordingCursors(storage, cursors), env);
@@ -329,7 +329,7 @@ type Ask = (request: Sent) => Promise<{ response: Response; read: number }>;
 async function withTenStartedTournaments<Result>(name: string, work: (ask: Ask, storage: DurableObjectStorage) => Promise<Result>) {
   return runInDurableObject(env.DATABASE.getByName(name), async (_, { storage }) => {
     storage.transactionSync(() => {
-      for (const [table, rows] of Object.entries(tournamentOfThreeHundred())) for (const row of rows) insert(storage.sql, table, row);
+      for (const [table, rows] of Object.entries(withClubInEachRegistration(tournamentOfThreeHundred()))) for (const row of rows) insert(storage.sql, table, row);
     });
     const cursors: Cursor[] = [];
     const api = createApi(recordingCursors(storage, cursors), env);
@@ -455,7 +455,7 @@ test("ver la premiación de un torneo lee lo que dice QUOTA.md", async () => {
     return { shown: (await response.json<unknown[]>()).length, read };
   });
 
-  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ shown: 300, read: 2420 });
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ shown: 300, read: 2120 });
 });
 
 test("con alguien mirando, entregar un premio en una llave de 12 lee lo que dice QUOTA.md, y la pantalla nada", async () => {
@@ -478,13 +478,13 @@ test("con alguien mirando, entregar un premio en una llave de 12 lee lo que dice
     return { delivery, board };
   });
 
-  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ delivery: 170, board: 0 });
+  expect(seen, "si el gasto cambió, actualiza también QUOTA.md").toEqual({ delivery: 146, board: 0 });
 });
 
 test("una familia con dos inscripciones lee lo que dice QUOTA.md, con el torneo o sin él", async () => {
   const seen = await runInDurableObject(env.DATABASE.getByName("las inscripciones de una familia"), async (_, { storage }) => {
     storage.transactionSync(() => {
-      for (const [table, rows] of Object.entries(registrationsOfNineTournaments())) for (const row of rows) insert(storage.sql, table, row);
+      for (const [table, rows] of Object.entries(withClubInEachRegistration(registrationsOfNineTournaments()))) for (const row of rows) insert(storage.sql, table, row);
       storage.sql.exec("DELETE FROM registrations WHERE athlete_id = 1 AND id > ?", 2 * SAVED_ATHLETES);
     });
     const cursors: Cursor[] = [];

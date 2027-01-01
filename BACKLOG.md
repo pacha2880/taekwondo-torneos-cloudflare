@@ -16,7 +16,7 @@ Hoy funciona como dice la columna «Hoy», y eso vale mientras no se decida otra
 | M | Un round termina empatado y lo deciden los jueces | 422: la mesa tiene que cargar un punto de diferencia que no existió | aceptar el empate diciendo quién ganó por superioridad |
 | M | Un atleta compite en poomsae y en combate | poomsae y Festival no ocupan tiempo de área: las horas estimadas salen adelantadas y lo pueden llamar a la vez en dos lugares | sin propuesta |
 | M | Un atleta está en dos torneos abiertos y cambia su peso para uno | el peso declarado es uno solo: también puede cambiar su categoría en el otro | sin propuesta |
-| B | Se edita a un atleta después de un torneo | sus torneos finalizados muestran los datos nuevos; el club lo arregla la tarea 112 | sin propuesta |
+| B | Se edita a un atleta después de un torneo | sus torneos finalizados muestran los datos nuevos, menos el club | sin propuesta |
 | B | El torneo dura más de un día, o tiene más de un pesaje | no se puede cargar así | sin propuesta |
 | B | Poomsae con varias rondas | hay un solo puntaje, sin rondas de corte ni orden de salida | sin propuesta |
 | B | Nombre, club y «descalificado» de un menor | se ven sin token | revisarlo con la ley boliviana |

@@ -20,7 +20,7 @@ La comparación es del 30 de diciembre de 2026; el detalle, operación por opera
 
 Un torneo dura un día y no espera. La mesa carga resultados mientras el público sigue las llaves desde el teléfono, y un error se nota enseguida. Pasarla a Cloudflare traía dos preguntas:
 
-1. **¿Entra en el plan gratis?** Con 600 teléfonos supuestos en un día, el cupo más usado llega al 45,7 %, según el cálculo. Las cuentas están en [QUOTA.md](QUOTA.md).
+1. **¿Entra en el plan gratis?** Con 600 teléfonos supuestos en un día, el cupo más usado llega al 44,1 %, según el cálculo. Las cuentas están en [QUOTA.md](QUOTA.md).
 2. **¿Cómo se sabe que hace lo mismo?** No alcanza con leer el código viejo. Se graba lo que hace y se compara.
 
 ## Arquitectura
