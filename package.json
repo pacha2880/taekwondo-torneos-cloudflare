@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "wrangler dev",
+    "seed": "node scripts/reset_data.mjs local",
     "types": "wrangler types && tsc --noEmit",
     "docs": "node scripts/docs.mjs",
     "test": "node scripts/public_contract.mjs && vitest run --dir test",
