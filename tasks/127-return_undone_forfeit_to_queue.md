@@ -17,7 +17,7 @@ Se registra un retiro, se borra el área de ese combate y se deshace el retiro. 
 ## Ya se sabe
 
 - `moveToEndOfQueue` y `findLeastLoadedArea`, en `src/area_queues.ts`, ya hacen los puntos 2 y 3. `addBracketToQueue` no sirve: mueve también los demás pendientes de la llave.
-- Con el punto 1 cambian de número combates de otras llaves. `liveBoards.saveMatch` avisa solo de la llave tocada: se probó, y la pantalla en vivo mostró dos combates con el número 2. Con `storage.transactionSync` sale bien. Ninguna prueba que ya existe lo nota: hace falta el caso.
+- Con el punto 1 cambian de número combates de otras llaves. `liveBoards.saveMatch` avisa solo de la llave tocada: se probó, y la pantalla en vivo mostró dos combates con el número 2. Con `storage.transactionSync` sale bien, pero hace releer el torneo entero si alguien mira: úsalo solo cuando el combate vuelve a una cola, y deja `saveMatch` para los demás. Ninguna prueba que ya existe lo nota: hace falta el caso.
 - En la prueba fueron 17 líneas nuevas, y pasaron todos los casos y las pruebas, también la de cuota.
 
 ## El juez va a fallar, y es a propósito
@@ -41,7 +41,7 @@ De `rules/match.md`, la parte «Deshacer un retiro».
   - una final, con área en su categoría y sin ella;
   - una exhibición;
   - dos áreas con igual carga;
-  - un retiro con un round cargado: queda en combate y sale como el actual;
+  - un retiro con un round cargado: queda en combate y sale como el actual, salvo que haya otro en combate antes en esa cola: ahí vale `live-02`;
   - semifinal y final por retiro, deshechas en ese orden inverso: quedan en la misma cola, la semifinal primero;
   - el área no se borró: conserva su número.
 - gap-ae ya no está en `rules/gaps.md`.
