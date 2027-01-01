@@ -30,6 +30,9 @@ export const tooLong = (field: string, maximum: number, input: string) => inBody
 export const tooMany = (field: string, maximum: number, input: unknown[]) =>
   inBody("too_long", field, `Puede tener hasta ${maximum} elementos`, input, { field_type: "List", max_length: maximum, actual_length: input.length });
 export const badCi = (input: string) => inBody("value_error", "ci", "El CI debe tener de 5 a 9 dígitos y, si corresponde, un complemento (ej. 1234567-1A)", input, { error: {} });
+export const neitherCiNorDeclaration = (input: unknown = null) => inBody("value_error", "ci", "Escribe el CI o marca que no tiene", input, { error: {} });
+export const ciAndDeclaration = (input: string) => inBody("value_error", "ci", "Si no tiene CI, deja el CI vacío", input, { error: {} });
+export const notYesOrNo = (input: unknown, type = "bool_parsing") => inBody(type, "has_no_ci", "Tiene que ser true o false", input);
 export const BROKEN_JSON = problems({ type: "json_invalid", msg: "El cuerpo no es un JSON válido", input: {} });
 export const INVALID_TOKEN = detail("Token inválido");
 export const ONLY_ACCOUNTS = detail("Esta acción es solo para cuentas");

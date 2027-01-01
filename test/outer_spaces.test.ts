@@ -45,14 +45,14 @@ test("un CI con la marca de UTF-8 no cumple el formato, y con espacios sí", asy
 });
 
 test("un número escrito como texto vale con espacios alrededor, y con la marca de UTF-8 no", async () => {
-  const createWithNumbers = (around: string) => answerTo(createClub({ name: "Tigres" }), createAthlete({ ...athlete, weight_kg: `${around}40.5${around}`, height_cm: `${around}150${around}` }));
+  const createWithNumbers = (around: string) => answerTo(createClub({ name: "Tigres" }), createAthlete({ ...athlete, has_no_ci: true, weight_kg: `${around}40.5${around}`, height_cm: `${around}150${around}` }));
   expect(await createWithNumbers(NEXT_LINE)).toMatchObject({ status: 201, body: { weight_kg: 40.5, height_cm: 150 } });
   expect(await createWithNumbers(UTF8_MARK)).toMatchObject({ status: 422, body: { detail: [{ type: "float_parsing" }, { type: "int_parsing" }] } });
   expect(await answerTo(listCategories(`?tournament_id=${encodeURIComponent(`${UTF8_MARK}1`)}`, "admin"))).toMatchObject({ status: 422, body: { detail: [{ type: "int_parsing" }] } });
 });
 
 test("dos atletas se parecen aunque entre el nombre y el apellido haya otro espacio", async () => {
-  const [, first, second] = await answersTo(createClub({ name: "Tigres" }), createAthlete(athlete), createAthlete({ ...athlete, name: `Ana${NEXT_LINE} Paz` }));
+  const [, first, second] = await answersTo(createClub({ name: "Tigres" }), createAthlete({ ...athlete, has_no_ci: true }), createAthlete({ ...athlete, has_no_ci: true, name: `Ana${NEXT_LINE} Paz` }));
   expect(second).toMatchObject({ status: 201, body: { similar_athlete_ids: [(first!.body as { id: number }).id] } });
 });
 

@@ -45,7 +45,7 @@ Los campos y la respuesta son los de `create_athlete`, y el atleta nace en la cu
 | Caso | Situación | Resultado |
 |---|---|---|
 | mynewathlete-01 | Con CI y estatura | 201, y queda en su cuenta |
-| mynewathlete-02 | Sin ninguno de los dos | 201, los dos `null` |
+| mynewathlete-02 | Sin ninguno de los dos, y declara que no tiene CI | 201, los dos `null` |
 | mynewathlete-03 | Llegan `id` y el `account_id` de otra | se ignoran: queda en la suya |
 | mynewathlete-04 | El CI es de un atleta de otra cuenta | 409 |
 | mynewathlete-05 | El CI es de uno sin cuenta | 409, el mismo texto |
@@ -57,7 +57,7 @@ Los campos y la respuesta son los de `create_athlete`, y el atleta nace en la cu
 | mynewathlete-11 | Tiene 200 y el club no existe | 404 |
 | mynewathlete-12 | Tiene 200 y el CI es de otro | 422 |
 | mynewathlete-13 | Se parece a uno de otra cuenta | 201, con su `id` en `similar_athlete_ids` y nada más de él |
-| mynewathlete-14 | `{}` | 422 con los seis obligatorios, en orden |
+| mynewathlete-14 | `{}` | 422 con los seis obligatorios y el de `ci`, en orden |
 | mynewathlete-15 | El CI y el club mal | 422 con los dos, en orden |
 | mynewathlete-16 ★ | Un nombre con medio emoji | 422 `string_type` |
 | mynewathlete-17 | Es su primer pedido | 201: se crean la cuenta y el atleta |
@@ -69,6 +69,8 @@ Los campos y la respuesta son los de `create_athlete`, y el atleta nace en la cu
 | mynewathlete-23 | Peso 0 | 422 `greater_than`, y no se crea |
 | mynewathlete-24 | Peso 300 | 201 |
 | mynewathlete-25 | Peso 300,1 | 422 `less_than_equal`, y no se crea |
+| mynewathlete-26 | No llegan ni el CI ni `has_no_ci` | 422 `Escribe el CI o marca que no tiene`, y no se crea |
+| mynewathlete-27 | Un CI, y declara que no tiene | 422 `Si no tiene CI, deja el CI vacío`, y no se crea |
 
 ## Editar: `update_my_athlete`
 
@@ -82,7 +84,10 @@ Todo es como en `update_athlete`, con tres diferencias:
 |---|---|---|
 | myeditathlete-01 | Nombre, CI, peso y club | 200 y cambian |
 | myeditathlete-02 | `{}` | 200 y no cambia nada |
-| myeditathlete-03 | Varios en `null` | se borran `ci` y `height_cm`; lo demás queda |
+| myeditathlete-03 | Varios en `null`, también el CI | 422 `Escribe el CI o marca que no tiene`, y no cambia nada |
+| myeditathlete-23 | CI y estatura en `null`, y declara que no tiene CI | se borran los dos; lo demás queda |
+| myeditathlete-24 | Un CI, y declara que no tiene | 422 `Si no tiene CI, deja el CI vacío`, y no cambia nada |
+| myeditathlete-25 | Estaba guardado sin CI, y llega solo el nombre | 200 |
 | myeditathlete-04 | Llegan `id` y el `account_id` de otra | se ignoran |
 | myeditathlete-05 | El CI que ya tenía | 200 |
 | myeditathlete-06 | Es de otra cuenta | 404, sin ningún dato, y no cambia |

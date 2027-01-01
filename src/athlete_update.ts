@@ -1,14 +1,15 @@
-import { ATHLETE_FIELDS, requireFreeCi, showSavedAthlete, type StoredAthlete } from "./athletes";
+import { ATHLETE_FIELDS, ciOrDeclaration, declaresNoCi, requireFreeCi, showSavedAthlete, type StoredAthlete } from "./athletes";
 import { findClub } from "./clubs";
 import { refitRegistrations } from "./registration_refit";
 import { storedOption } from "./stored_values";
-import { type Accepted, integer, optional, unchangedIfNull, yesOrNo } from "./validation";
+import { type Accepted, integer, optional, readEvenIfMissing, unchangedIfNull, yesOrNo } from "./validation";
 
 export const ATHLETE_PATH = { athlete_id: integer() };
 
 export const ATHLETE_CHANGES = {
   name: unchangedIfNull(ATHLETE_FIELDS.name),
-  ci: optional(ATHLETE_FIELDS.ci, undefined),
+  ci: readEvenIfMissing(ciOrDeclaration, (received) => (declaresNoCi(received) === true ? null : undefined)),
+  has_no_ci: ATHLETE_FIELDS.has_no_ci,
   birth_date: unchangedIfNull(ATHLETE_FIELDS.birth_date),
   gender: unchangedIfNull(ATHLETE_FIELDS.gender),
   grade: unchangedIfNull(ATHLETE_FIELDS.grade),

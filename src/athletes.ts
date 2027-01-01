@@ -4,7 +4,7 @@ import { Problem } from "./problems";
 import { shownOption, storedOption } from "./stored_values";
 import { compareByLetterCode } from "./text_order";
 import { comparableName } from "./text_search";
-import { type Accepted, integer, oneOf, optional, orNull, Refusal, text } from "./validation";
+import { type Accepted, integer, oneOf, optional, orNull, readEvenIfMissing, type Received, Refusal, text, yesOrNo } from "./validation";
 import { weightOfAPerson } from "./weight";
 
 export type StoredAthlete = {
@@ -33,9 +33,23 @@ function ciOrNull(input: unknown) {
   return CI.test(ci) ? ci : new Refusal("value_error", "El CI debe tener de 5 a 9 dígitos y, si corresponde, un complemento (ej. 1234567-1A)", { error: {} });
 }
 
+const declaration = optional(orNull(yesOrNo), null);
+
+export const declaresNoCi = (received: Received) => declaration(received.get("has_no_ci") ?? null);
+
+export function ciOrDeclaration(input: unknown, received: Received) {
+  const ci = input === null ? null : ciOrNull(input);
+  const isDeclared = declaresNoCi(received);
+  if (ci instanceof Refusal || isDeclared instanceof Refusal) return ci;
+  if (ci !== null && isDeclared) return new Refusal("value_error", "Si no tiene CI, deja el CI vacío", { error: {} });
+  if (ci === null && !isDeclared) return new Refusal("value_error", "Escribe el CI o marca que no tiene", { error: {} });
+  return ci;
+}
+
 export const ATHLETE_FIELDS = {
   name: text({ minimum: 1, maximum: 120, trimmed: true }),
-  ci: orNull(ciOrNull),
+  ci: readEvenIfMissing(ciOrDeclaration, (received) => ciOrDeclaration(null, received)),
+  has_no_ci: declaration,
   birth_date: date,
   gender: oneOf(GENDERS),
   grade: oneOf(SHOWN_GRADES),
@@ -44,7 +58,7 @@ export const ATHLETE_FIELDS = {
   club_id: integer(1),
 };
 
-export const NEW_ATHLETE_FIELDS = { ...ATHLETE_FIELDS, ci: optional(ATHLETE_FIELDS.ci, null), height_cm: optional(ATHLETE_FIELDS.height_cm, null) };
+export const NEW_ATHLETE_FIELDS = { ...ATHLETE_FIELDS, height_cm: optional(ATHLETE_FIELDS.height_cm, null) };
 
 type NewAthlete = { [Name in keyof typeof NEW_ATHLETE_FIELDS]: Accepted<(typeof NEW_ATHLETE_FIELDS)[Name]> };
 

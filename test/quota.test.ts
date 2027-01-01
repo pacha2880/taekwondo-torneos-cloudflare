@@ -244,7 +244,7 @@ test("crear y editar un atleta leen lo que dice QUOTA.md", async () => {
     });
     const edit = (body: object) => readBy("PATCH", "/athletes/1?confirm_withdrawal=true", body);
     return {
-      created: await readBy("POST", "/athletes", { name: "Ana", birth_date: "2012-01-01", gender: "female", grade: "kup_5", weight_kg: 40, club_id: 1 }),
+      created: await readBy("POST", "/athletes", { name: "Ana", has_no_ci: true, birth_date: "2012-01-01", gender: "female", grade: "kup_5", weight_kg: 40, club_id: 1 }),
       renamed: await edit({ name: "Otro" }),
       stillFits: await edit({ weight_kg: 39 }),
       moved: await edit({ weight_kg: 44 }),

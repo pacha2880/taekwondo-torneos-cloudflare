@@ -19,7 +19,8 @@ Para buscar y para avisar de un atleta parecido, los textos se comparan sin may�
 | Campo | Qué acepta |
 |---|---|
 | `name` | texto de 1 a 120 caracteres, contados después de quitarle los espacios de los costados; se guarda recortado |
-| `ci` | opcional; texto o `null` |
+| `ci` | texto o `null`; opcional, si llega `has_no_ci` |
+| `has_no_ci` | opcional; sí, no o `null`, que es no |
 | `birth_date` | una fecha |
 | `gender` | `male` o `female` |
 | `grade` | uno de los once grados de `rules/structure.md` |
@@ -30,6 +31,19 @@ Para buscar y para avisar de un atleta parecido, los textos se comparan sin may�
 El orden de la tabla es el del contrato. Un campo de más se ignora, también `account_id`: el atleta nace sin cuenta.
 
 **CI.** Se le quitan los espacios de los costados y pasa a mayúsculas. Vacío es como `null`. Si no, son de 5 a 9 dígitos y, si acaso, un guion y dos dígitos o letras sin tilde: `1234567` o `1234567-1A`. Si no cumple: `value_error`, `El CI debe tener de 5 a 9 dígitos y, si corresponde, un complemento (ej. 1234567-1A)`, con `ctx` `{"error": {}}` e `input` tal como llegó.
+
+**CI o declaración.** Un atleta se guarda con su CI, o con `has_no_ci`, que declara que no tiene: hay niños sin CI (Pacha, 2026-12-31). «Vacío» es `null`, `""` o solo espacios:
+
+| `ci` | `has_no_ci` | Al crear | Al editar |
+|---|---|---|---|
+| con un CI | no | se guarda | se guarda |
+| con un CI | sí | 422 `Si no tiene CI, deja el CI vacío` | igual |
+| vacío | sí | se guarda `null` | se borra |
+| vacío | no | 422 `Escribe el CI o marca que no tiene` | igual |
+| no llega | sí | se guarda `null` | se borra |
+| no llega | no | 422 `Escribe el CI o marca que no tiene` | el CI no cambia ni se mira |
+
+Los dos 422 son `value_error` en `["body", "ci"]`, con `ctx` `{"error": {}}` e `input` tal como llegó `ci`, o `null` si no llegó. Salen junto con los de los demás campos, en el lugar de `ci`. Si `ci` o `has_no_ci` ya están mal por su cuenta, sale solo ese error. La declaración no se guarda ni se muestra: un `ci` `null` ya lo dice. Los atletas guardados antes sin CI no se tocan.
 
 Después del formato, en este orden:
 
@@ -43,10 +57,10 @@ Responde 201 con sus datos y tres listas: `similar_athlete_ids`, `moved_registra
 | Caso | Situación | Resultado |
 |---|---|---|
 | newathlete-01 | Con todos los campos | 201 con todos sus datos, y queda guardado |
-| newathlete-02 | Sin `ci` ni `height_cm` | 201, los dos `null` |
+| newathlete-02 | Sin `ci` ni `height_cm`, y declara que no tiene CI | 201, los dos `null` |
 | newathlete-03 | Con espacios alrededor del nombre y en medio | 201: se quitan solo los de los costados |
 | newathlete-04 | CI ` 1234567-1a ` | se guarda `1234567-1A` |
-| newathlete-05 | CI de solo espacios | se guarda `null` |
+| newathlete-05 | CI de solo espacios, y declara que no tiene | se guarda `null` |
 | newathlete-06 | CI de 4 dígitos | 422 `value_error` |
 | newathlete-07 | CI de 5 dígitos | 201 |
 | newathlete-08 | CI de 9 dígitos con complemento | 201 |
@@ -58,7 +72,19 @@ Responde 201 con sus datos y tres listas: `similar_athlete_ids`, `moved_registra
 | newathlete-14 | El CI es de otro atleta | 409 |
 | newathlete-15 | El CI es de otro, en minúsculas y con espacios | 409 |
 | newathlete-16 | El mismo número con otro complemento | 201 |
-| newathlete-17 | CI vacío, y otro atleta tampoco tiene | se guarda `null` |
+| newathlete-17 | CI vacío, declara que no tiene, y otro atleta tampoco | se guarda `null` |
+| newathlete-46 | CI `null`, y declara que no tiene | se guarda `null`, y la respuesta no trae `has_no_ci` |
+| newathlete-47 | CI `null`, sin declararlo | 422 `Escribe el CI o marca que no tiene`, con `input` `null` |
+| newathlete-48 | CI de solo espacios, y `has_no_ci` es no | 422, con los espacios en `input` |
+| newathlete-49 | No llega ninguno de los dos | 422, con `input` `null`, y no se crea |
+| newathlete-50 | No llega el CI, y `has_no_ci` es `null` | 422 |
+| newathlete-51 | Un CI, y declara que no tiene | 422 `Si no tiene CI, deja el CI vacío`, con `input` como llegó |
+| newathlete-52 | Un CI, y `has_no_ci` es no | 201 |
+| newathlete-53 | No llega el CI, y `has_no_ci` es `"quizás"` | solo el 422 `bool_parsing` de `has_no_ci` |
+| newathlete-54 | CI de 4 dígitos, y declara que no tiene | solo el 422 del formato del CI |
+| newathlete-55 | Nombre vacío, CI vacío sin declararlo y peso 0 | los tres errores, en orden |
+| newathlete-56 | El CI es un número, y `has_no_ci` una lista | 422 `string_type` y `bool_type`, en ese orden |
+| newathlete-57 | No llega el CI, y `has_no_ci` es `"yes"` | 201: vale como sí |
 | newathlete-18 | El club no existe | 404 |
 | newathlete-19 | El club no existe y el CI es de otro | 404 |
 | newathlete-20 | Estatura 250 | vale |
@@ -71,9 +97,9 @@ Responde 201 con sus datos y tres listas: `similar_athlete_ids`, `moved_registra
 | newathlete-43 | Peso 300 | 201 |
 | newathlete-44 | Peso 300,1 | 422 `less_than_equal`, `Tiene que ser 300 o menos` |
 | newathlete-45 | Peso 300,15 | 422, solo `less_than_equal` |
-| newathlete-24 | Falta todo: `{}` | 422 con los seis obligatorios, en orden |
-| newathlete-25 | Los ocho campos mal | 422 con los ocho, en orden |
-| newathlete-26 | Todos en `null` | 422 por los seis obligatorios |
+| newathlete-24 | Falta todo: `{}` | 422 con los seis obligatorios y el de `ci`, en orden |
+| newathlete-25 | Los ocho campos mal, sin `has_no_ci` | 422 con los ocho, en orden |
+| newathlete-26 | Todos en `null` | 422 por los seis obligatorios y por `ci` |
 | newathlete-27 | `club_id` 0 | 422 `Tiene que ser 1 o más` |
 | newathlete-28 | Llegan `id` y `account_id` | 201: se ignoran y nace sin cuenta |
 | newathlete-29 | La mesa | 403 `No tienes permiso para esta acción` |
