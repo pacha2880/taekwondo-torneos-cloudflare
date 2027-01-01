@@ -5,7 +5,8 @@ import { pathToFileURL } from "node:url";
 const ATTEMPTS = 60;
 const LONGEST_ANSWER_MILLISECONDS = 10_000;
 const CONTRACT = "/openapi.json";
-const DOCS = ["/docs", "/redoc", CONTRACT];
+const HOME = "/";
+const DOCS = [HOME, "/docs", "/redoc", CONTRACT];
 
 const written = readdirSync("src/operations").map((file) => basename(file, ".ts"));
 const publishedRoutes = JSON.parse(readFileSync("contract/routes.json", "utf8")).filter(({ operation }) => written.includes(operation));
@@ -23,7 +24,8 @@ async function findFailure(address, { operation, method, path }) {
 async function findDocsFailure(address, path, version) {
   try {
     const response = await fetch(address + path, { redirect: "manual", signal: AbortSignal.timeout(LONGEST_ANSWER_MILLISECONDS) });
-    if (response.status !== 200) return [`${path} responde ${response.status}`];
+    const expected = path === HOME ? 307 : 200;
+    if (response.status !== expected) return [`${path} responde ${response.status}`];
     if (path !== CONTRACT) return [];
     const { info } = await response.json();
     return info.version === version ? [] : [`${path} dice la versión ${info.version} y no la ${version}`];

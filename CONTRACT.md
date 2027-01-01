@@ -15,7 +15,7 @@ En cada paso el juez compara la respuesta y lo que quedó guardado. Los pasos se
 
 **Partidas nuevas:** además se grabaron 395 torneos con números que nadie había usado, de las once clases, y se jugaron 27.851 pasos: cero diferencias. No se subieron, porque prueban lo mismo.
 
-**El contrato:** se comparó `contract/openapi.json` con el que da hoy la API anterior. Hay dos diferencias, las dos agregadas: `login` puede responder 400 y 429.
+**El contrato:** se comparó `contract/openapi.json` con el que da hoy la API anterior. Hay dos diferencias, las dos agregadas: `login` puede responder 400 y 429. Después se corrigió, en la descripción general, lo que hablaba del servidor anterior (2027-01-01).
 
 **Los ★:** los 2.229 casos se corrieron también contra la API anterior. No coinciden 62: 48 llevan ★ y los otros 14 son de alertas, que `check_cases.py` no sabe configurar allá. No apareció ninguna diferencia sin anotar. Dos ★, `alert-05` y `closing-31`, salen iguales porque lo que cambia ahí es la configuración o cuántas alertas salen, y ese script no lo mira.
 
