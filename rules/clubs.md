@@ -10,7 +10,7 @@ El caso con ★ no coincide con la API anterior a propósito, y las partidas gra
 
 ## Ver los clubes: `list_clubs`
 
-Una lista por nombre, en el orden de `rules/data.md`. No hay dos nombres iguales.
+Una lista por nombre, en el orden de `rules/data.md`. No hay dos nombres idénticos.
 
 | Caso | Situación | Resultado |
 |---|---|---|
@@ -33,7 +33,7 @@ Una lista por nombre, en el orden de `rules/data.md`. No hay dos nombres iguales
 
 `name` es un texto de 1 a 120 caracteres, contados después de quitarle los espacios de los costados. Se guarda recortado.
 
-No puede ser igual al de otro club: 409 `Ya existe un club con ese nombre`. Se compara ya recortado y letra por letra: `tigres` y `Tigres` son dos clubes. Un campo de más se ignora. Responde 201 con el club.
+No puede ser igual al de otro club: 409 `Ya existe un club con ese nombre`. Se compara como los atletas parecidos de `rules/athletes.md`, sin mirar mayúsculas, tildes ni espacios de más: `Tigres`, `tigres` y `TÍGRES` son el mismo club (Pacha, 2026-12-30). Los que ya estaban guardados no se tocan. Un campo de más se ignora. Responde 201 con el club.
 
 | Caso | Situación | Resultado |
 |---|---|---|
@@ -41,7 +41,10 @@ No puede ser igual al de otro club: 409 `Ya existe un club con ese nombre`. Se c
 | newclub-02 | Con espacios alrededor | 201, y se guarda sin ellos |
 | newclub-03 | El nombre ya existe | 409 |
 | newclub-04 | El nombre ya existe, con espacios alrededor | 409 |
-| newclub-05 | Ya existe con otra mayúscula | 201 |
+| newclub-05 | Ya existe con otra mayúscula | 409 |
+| newclub-18 | Ya existe sin esa tilde | 409 |
+| newclub-19 | Ya existe, y llega con más espacios en medio | 409 |
+| newclub-20 | Empieza igual que otro, `Zorros 2` | 201 |
 | newclub-06 | 120 caracteres, con espacios alrededor | 201 |
 | newclub-07 | 121 caracteres | 422 `string_too_long`, `Puede tener hasta 120 caracteres` |
 | newclub-08 | Solo espacios | 422 `string_too_short`, `No puede quedar vacío` |
@@ -57,7 +60,7 @@ No puede ser igual al de otro club: 409 `Ya existe un club con ese nombre`. Se c
 
 ## Editar un club: `update_club`
 
-Cambia `name`, con las mismas reglas que al crear. Si falta o llega `null`, no cambia nada. Un campo de más se ignora. Responde 200 con el club.
+Cambia `name`, con las mismas reglas que al crear; con su propio nombre no choca, salvo que de antes ya hubiera otro igual. Si falta o llega `null`, no cambia nada. Un campo de más se ignora. Responde 200 con el club.
 
 | Caso | Situación | Resultado |
 |---|---|---|
@@ -66,7 +69,9 @@ Cambia `name`, con las mismas reglas que al crear. Si falta o llega `null`, no c
 | editclub-03 | `null` | 200 y no cambia nada |
 | editclub-04 | El mismo nombre que ya tenía | 200 |
 | editclub-05 | El nombre de otro club | 409 `Ya existe un club con ese nombre`, y no cambia nada |
-| editclub-06 | El de otro club, con otra mayúscula | 200 |
+| editclub-06 | El de otro club, con otra mayúscula | 409, y no cambia nada |
+| editclub-15 | El de otro club, con otra tilde y más espacios en medio | 409, y no cambia nada |
+| editclub-16 | El suyo, con otras mayúsculas y tildes | 200, y se guarda como llegó |
 | editclub-07 | No existe | 404 `Club no encontrado` |
 | editclub-08 | No existe y el nombre está vacío | 422 |
 | editclub-09 | No existe y el nombre es el de otro club | 404 |

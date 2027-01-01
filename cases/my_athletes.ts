@@ -1,6 +1,6 @@
 import { enrolled, FEMALE, FESTIVAL, HEAVY, IN_SECOND, LIGHT, POOMSAE, running } from "./athlete_update.ts";
 import { HALF_EMOJI, PRIVATE, SECRET_SHOWN } from "./athletes.ts";
-import { badCi, badPathId, below, BROKEN_JSON, CI_TAKEN_FOR_FAMILIES, empty, missing, MISSING_TOKEN, NO_ATHLETE, NO_CLUB, NO_TOURNAMENT, notText, ONLY_ACCOUNTS, problems } from "./errors.ts";
+import { badCi, badPathId, below, BROKEN_JSON, ciAndDeclaration, CI_TAKEN_FOR_FAMILIES, empty, missing, MISSING_TOKEN, NO_ATHLETE, NO_CLUB, NO_TOURNAMENT, neitherCiNorDeclaration, notPositiveWeight, notText, ONLY_ACCOUNTS, problems, tooHeavyForAPerson } from "./errors.ts";
 import { account } from "./family_access.ts";
 import { createMyAthlete, editMyAthlete, listMyAthletes, seeMyAthlete, seeWhereMineFits } from "./requests.ts";
 import { athlete, type Case, category, detail, type Request, type Row, type Scene, scene } from "./scene.ts";
@@ -40,7 +40,7 @@ const SENT = { name: "Ana Pérez", birth_date: "2012-03-14", gender: "female", g
 const NO_LISTS = { similar_athlete_ids: [], moved_registrations: [], withdrawn_category_ids: [] };
 const SHOWN = { ...SENT, id: 2, ci: null, height_cm: null, account_id: 1, club: { id: 2, name: "Águila" }, ...NO_LISTS };
 const STORED = { ...SENT, gender: "FEMALE", grade: "KUP_6", ci: null, height_cm: null, account_id: 1 };
-const create = (changes: object = {}, who: string | null = "family:ana") => createMyAthlete({ ...SENT, ...changes }, who);
+const create = (changes: object = {}, who: string | null = "family:ana") => createMyAthlete({ ...SENT, ...("ci" in changes ? {} : { has_no_ci: true }), ...changes }, who);
 const created = (id: string, changes: object = {}, shown: Row = {}): Case => ({ id, scene: mine(), request: create(changes), status: 201, body: { ...SHOWN, ...shown }, after: { athletes: { 2: { ...STORED, ...shown } } } });
 const notCreated = (id: string, from: Scene, request: Request, status: number, body: object): Case => ({ id, scene: from, request, status, body, count: { athletes: from.athletes!.length } });
 const childrenOf = (account_id: number, count: number) => scene({ ...TWO_FAMILIES, athletes: Array.from({ length: count }, (_, index) => child(index + 1, account_id, index ? {} : { ci: "1234567" })) });
@@ -61,9 +61,14 @@ const creating: Case[] = [
   notCreated("mynewathlete-11", childrenOf(1, 200), create({ club_id: 99 }), 404, NO_CLUB),
   notCreated("mynewathlete-12", childrenOf(1, 200), create({ ci: "1234567" }), 422, FULL),
   { id: "mynewathlete-13", scene: mine(child(2, 2, { name: "ana  PEREZ", birth_date: "2012-03-14" })), request: create(), status: 201, body: { id: 3, similar_athlete_ids: [2] }, absent: ["ana  PEREZ"] },
-  notCreated("mynewathlete-14", mine(), createMyAthlete({}), 422, problems(...REQUIRED.map((field) => missing(field, {})))),
+  notCreated("mynewathlete-14", mine(), createMyAthlete({}), 422, problems(missing("name", {}), neitherCiNorDeclaration(), ...REQUIRED.slice(1).map((field) => missing(field, {})))),
+  notCreated("mynewathlete-26", mine(), createMyAthlete(SENT), 422, problems(neitherCiNorDeclaration())),
+  notCreated("mynewathlete-27", mine(), create({ ci: "1234567", has_no_ci: true }), 422, problems(ciAndDeclaration("1234567"))),
   notCreated("mynewathlete-15", mine(), create({ ci: "1234", club_id: 0 }), 422, problems(badCi("1234"), below("club_id", 1, 0))),
   notCreated("mynewathlete-16", mine(), create({ name: HALF_EMOJI }), 422, problems(notText("name", HALF_EMOJI))),
+  notCreated("mynewathlete-23", mine(), create({ weight_kg: 0 }), 422, problems(notPositiveWeight(0))),
+  created("mynewathlete-24", { weight_kg: 300 }, { weight_kg: 300 }),
+  notCreated("mynewathlete-25", mine(), create({ weight_kg: 300.1 }), 422, problems(tooHeavyForAPerson(300.1))),
   { id: "mynewathlete-17", scene: scene(), request: create({}, "family:nueva"), status: 201, body: { id: 1, account_id: 1 }, count: { accounts: 1, athletes: 1 } },
   { id: "mynewathlete-18", scene: mine(), before: [create()], request: listMyAthletes(), status: 200, body: ids(2, 1) },
   ...["admin", "table", null].map((who, index) => ({ ...refused(`mynewathlete-${19 + index}`, mine(), create({}, who)), count: { athletes: 1 } })),
@@ -77,7 +82,10 @@ const notEdited = (id: string, from: Scene, request: Request, status: number, bo
 const editing: Case[] = [
   edited("myeditathlete-01", { name: " Ana Pérez ", ci: "1234567", weight_kg: 38.5, club_id: 2 }, { name: "Ana Pérez", ci: "1234567", weight_kg: 38.5, club_id: 2 }, { name: "Ana Pérez", ci: "1234567", weight_kg: 38.5, club_id: 2, club: { id: 2, name: "Águila" } }),
   edited("myeditathlete-02", {}, {}),
-  edited("myeditathlete-03", { name: null, ci: null, height_cm: null, club_id: null }, { ci: null, height_cm: null }),
+  notEdited("myeditathlete-03", mine(), editMyAthlete({ name: null, ci: null, height_cm: null, club_id: null }), 422, problems(neitherCiNorDeclaration())),
+  edited("myeditathlete-23", { ci: null, has_no_ci: true, height_cm: null }, { ci: null, height_cm: null }),
+  notEdited("myeditathlete-24", mine(), editMyAthlete({ ci: "1234567", has_no_ci: true }), 422, problems(ciAndDeclaration("1234567"))),
+  { id: "myeditathlete-25", scene: mine(child(2, 1)), request: editMyAthlete({ name: "Otro" }, { id: 2 }), status: 200, body: { name: "Otro", ci: null }, after: { athletes: { 2: { name: "Otro", ci: null } } } },
   edited("myeditathlete-04", { account_id: 2, id: 9 }, {}),
   edited("myeditathlete-05", { ci: "7654321-1a" }, {}),
   { ...notEdited("myeditathlete-06", mine(), editMyAthlete({ name: "Otro" }, { who: BETO }), 404, NO_ATHLETE), absent: PRIVATE },
@@ -89,6 +97,9 @@ const editing: Case[] = [
   { id: "myeditathlete-12", scene: mine(child(2, 2, { name: "Ana Pérez", birth_date: "2013-03-07" })), request: editMyAthlete({ name: "ana perez" }), status: 200, body: { name: "ana perez", similar_athlete_ids: [2] } },
   notEdited("myeditathlete-13", mine(), editMyAthlete({ name: "" }, { id: "abc", query: "?confirm_withdrawal=si" }), 422, problems(badPathId("athlete_id", "abc"), { type: "bool_parsing", loc: ["query", "confirm_withdrawal"], msg: "Tiene que ser true o false", input: "si" }, empty("name", ""))),
   notEdited("myeditathlete-14", mine(), editMyAthlete({ ci: HALF_EMOJI }), 422, problems(notText("ci", HALF_EMOJI))),
+  notEdited("myeditathlete-20", mine(), editMyAthlete({ name: "Otro", weight_kg: 0 }), 422, problems(notPositiveWeight(0))),
+  edited("myeditathlete-21", { weight_kg: 300 }, { weight_kg: 300 }),
+  notEdited("myeditathlete-22", mine(), editMyAthlete({ name: "Otro", weight_kg: 300.1 }), 422, problems(tooHeavyForAPerson(300.1))),
   ...["admin", "table", null].map((who, index) => refused(`myeditathlete-${15 + index}`, mine(), editMyAthlete({ name: "Otro" }, { who }), UNCHANGED)),
   notEdited("myeditathlete-19", mine(), editMyAthlete({ name: "" }, { who: BETO }), 422, problems(empty("name", ""))),
   { id: "myeditathlete-18", scene: mine(), request: editMyAthlete("{", { who: null }), status: 422, body: BROKEN_JSON },

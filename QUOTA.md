@@ -56,7 +56,8 @@ Medido el 2026-12-30 al preparar el grupo 3, con el código de ensayo, que no se
 | Operación | Filas leídas por pedido |
 |---|---:|
 | `list_clubs` | 20: una por club |
-| `get_club`, `create_club`, `update_club`, `get_athlete` | 7 o menos |
+| `get_club`, `get_athlete` | 7 o menos |
+| `create_club`, `update_club` | una por club, para comparar el nombre sin tildes, y 7 o menos más; calculado el 2027-01-01, sin medir |
 | `list_athletes`, con búsqueda o sin ella | 360, medido con el código publicado en `test/quota.test.ts`; 301 si nadie coincide |
 | `list_eligible_categories` | 288, medido con el código publicado en `test/quota.test.ts` |
 | `create_athlete` | 316, casi todas para avisar de un parecido |

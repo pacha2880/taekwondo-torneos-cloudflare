@@ -1,5 +1,5 @@
 import { badGender, FAMILY, HALF_EMOJI, PRIVATE, SECRET_SHOWN, secretScene, weigherScene } from "./athletes.ts";
-import { BROKEN_JSON, badCi, CI_TAKEN, empty, FORBIDDEN, MISSING_TOKEN, NO_ATHLETE, NO_CLUB, notText, problems } from "./errors.ts";
+import { BROKEN_JSON, badCi, ciAndDeclaration, CI_TAKEN, empty, FORBIDDEN, MISSING_TOKEN, NO_ATHLETE, NO_CLUB, neitherCiNorDeclaration, notPositiveWeight, notText, notYesOrNo, problems, tooHeavyForAPerson } from "./errors.ts";
 import { editAthlete, listCategories } from "./requests.ts";
 import { athlete, type Case, category, detail, NOW_STORED, points, ranking, registration, type Row, type Scene, scene, tournament, twoFighters } from "./scene.ts";
 
@@ -11,15 +11,35 @@ const edited = (id: string, body: object, stored: Row, shown: object = stored): 
 });
 const withAnother = (changes: Row): Scene => ({ ...secretScene, athletes: [...secretScene.athletes!, { ...athlete(2, 2, "Ana Pérez"), ...changes }] });
 const secretUnchanged = { athletes: { 1: SECRET_STORED } };
+const refusedForItsFields = (id: string, body: object, ...found: object[]): Case => ({ id, scene: secretScene, request: editAthlete(body), status: 422, body: problems(...found), after: secretUnchanged });
+const ALL_NULL = { name: null, ci: null, birth_date: null, gender: null, grade: null, weight_kg: null, height_cm: null, club_id: null };
 const ALL_CHANGED = { name: "Ana Pérez", ci: "1234567", birth_date: "2012-03-14", weight_kg: 38.5, height_cm: 152, club_id: 2 };
 
 const editing: Case[] = [
   edited("editathlete-01", {}, {}),
-  edited("editathlete-02", { name: null, ci: null, birth_date: null, gender: null, grade: null, weight_kg: null, height_cm: null, club_id: null }, { ci: null, height_cm: null }),
-  edited("editathlete-03", { ci: "" }, { ci: null }),
+  refusedForItsFields("editathlete-02", { ...ALL_NULL, has_no_ci: null }, neitherCiNorDeclaration()),
+  refusedForItsFields("editathlete-03", { ci: "" }, neitherCiNorDeclaration("")),
+  refusedForItsFields("editathlete-29", { name: "Otro", ci: null, has_no_ci: false }, neitherCiNorDeclaration()),
+  { ...edited("editathlete-30", { ...ALL_NULL, has_no_ci: true }, { ci: null, height_cm: null }), absent: ["has_no_ci"] },
+  edited("editathlete-31", { ci: "  ", has_no_ci: true }, { ci: null }),
+  edited("editathlete-32", { has_no_ci: true }, { ci: null }),
+  refusedForItsFields("editathlete-33", { ci: "1234567", has_no_ci: true }, ciAndDeclaration("1234567")),
+  edited("editathlete-34", { ci: "1234567", has_no_ci: false }, { ci: "1234567" }),
+  edited("editathlete-35", { has_no_ci: false }, {}),
+  { id: "editathlete-36", scene: withAnother({}), request: editAthlete({ name: "Otra", has_no_ci: false }, { id: 2 }), status: 200, body: { id: 2, name: "Otra", ci: null }, after: { athletes: { 2: { name: "Otra", ci: null } } } },
+  refusedForItsFields("editathlete-37", { has_no_ci: "quizás" }, notYesOrNo("quizás")),
+  refusedForItsFields("editathlete-38", { ci: "1234", has_no_ci: true }, badCi("1234")),
+  refusedForItsFields("editathlete-39", { name: "", ci: null, weight_kg: 0 }, empty("name", ""), neitherCiNorDeclaration(), notPositiveWeight(0)),
+  refusedForItsFields("editathlete-40", { ci: 1234567, has_no_ci: [] }, notText("ci", 1234567), notYesOrNo([], "bool_type")),
   edited("editathlete-04", { ...ALL_CHANGED, gender: "female", grade: "dan" }, { ...ALL_CHANGED, gender: "FEMALE", grade: "DAN" }, { ...ALL_CHANGED, gender: "female", grade: "dan", club: { id: 2, name: "Águila" } }),
   edited("editathlete-05", { name: "  Mateo  Rojas " }, { name: "Mateo  Rojas" }),
   edited("editathlete-06", { ci: "7654321-1a" }, {}),
+  { id: "editathlete-23", scene: secretScene, request: editAthlete({ name: "Otro", weight_kg: 0 }), status: 422, body: problems(notPositiveWeight(0)), after: secretUnchanged },
+  edited("editathlete-24", { weight_kg: 0.1 }, { weight_kg: 0.1 }),
+  edited("editathlete-25", { weight_kg: 300 }, { weight_kg: 300 }),
+  { id: "editathlete-26", scene: secretScene, request: editAthlete({ name: "Otro", weight_kg: 300.1 }), status: 422, body: problems(tooHeavyForAPerson(300.1)), after: secretUnchanged },
+  { id: "editathlete-27", scene: secretScene, request: editAthlete({ weight_kg: 300.15 }), status: 422, body: problems(tooHeavyForAPerson(300.15)), after: secretUnchanged },
+  { id: "editathlete-28", scene: { ...secretScene, athletes: [{ ...secretScene.athletes![0]!, weight_kg: 400 }] }, request: editAthlete({ name: "Otro" }), status: 200, body: { name: "Otro", weight_kg: 400 }, after: { athletes: { 1: { name: "Otro", weight_kg: 400 } } } },
   { id: "editathlete-07", scene: withAnother({ ci: "1234567-1B" }), request: editAthlete({ name: "Otro", ci: "1234567-1b" }), status: 409, body: CI_TAKEN, after: secretUnchanged },
   { id: "editathlete-08", scene: secretScene, request: editAthlete({ name: "Otro", club_id: 99 }), status: 404, body: NO_CLUB, after: secretUnchanged },
   { id: "editathlete-09", scene: withAnother({ ci: "1234567" }), request: editAthlete({ club_id: 99, ci: "1234567" }), status: 404, body: NO_CLUB },
@@ -35,7 +55,7 @@ const editing: Case[] = [
   { id: "editathlete-15", scene: secretScene, request: editAthlete({ name: "Otro" }, { who: null }), status: 401, body: MISSING_TOKEN, absent: PRIVATE, after: secretUnchanged },
   { id: "editathlete-16", scene: secretScene, request: editAthlete({ height_cm: 164 }, { who: "chief" }), status: 200, body: { ...SECRET_SHOWN, height_cm: 164 } },
   { id: "editathlete-17", scene: withAnother({ birth_date: "2013-03-07" }), request: editAthlete({ name: "ana perez" }), status: 200, body: { name: "ana perez", similar_athlete_ids: [2] } },
-  { id: "editathlete-18", scene: withAnother({ name: "Mateo Quispe", birth_date: "2013-03-07", ci: "1234567" }), request: editAthlete({ ci: null }), status: 200, body: { ci: null, similar_athlete_ids: [2] } },
+  { id: "editathlete-18", scene: withAnother({ name: "Mateo Quispe", birth_date: "2013-03-07", ci: "1234567" }), request: editAthlete({ has_no_ci: true }), status: 200, body: { ci: null, similar_athlete_ids: [2] } },
   { id: "editathlete-19", scene: twoFighters(points(1)), before: [ranking(), editAthlete({ name: "Otro", club_id: 3 })], request: ranking(), status: 200, body: [{ club_id: 3, club_name: "aguila" }, { club_id: 2 }] },
   { id: "editathlete-20", scene: secretScene, request: editAthlete("{", { who: null }), status: 422, body: BROKEN_JSON },
   { id: "editathlete-21", scene: secretScene, request: editAthlete({ name: HALF_EMOJI, ci: HALF_EMOJI }), status: 422, body: problems(notText("name", HALF_EMOJI), notText("ci", HALF_EMOJI)), after: secretUnchanged },

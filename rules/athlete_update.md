@@ -2,7 +2,7 @@
 
 Quién puede está en `rules/access.md`; qué acepta cada campo, qué es un parecido y qué datos salen, en `rules/athletes.md`; cuándo un atleta encaja en una categoría, en «Quién encaja» de `rules/categories.md`; los estados del torneo, en `rules/start.md`. El caso con ★ es distinto de la API anterior a propósito: `rules/athletes.md` dice por qué.
 
-Cambian solo los campos que llegan. `null` borra `ci` y `height_cm`; en los demás es como si no llegara. Un `ci` vacío también lo borra. Un campo de más se ignora, también `account_id`. La consulta trae `confirm_withdrawal`, sí o no; si falta, es no.
+Cambian solo los campos que llegan. `null` borra `height_cm`; en los demás, salvo `ci`, es como si no llegara. El CI se borra solo si llega `has_no_ci`: cómo se combinan los dos lo dice la tabla de `rules/athletes.md`. Un campo de más se ignora, también `account_id`. La consulta trae `confirm_withdrawal`, sí o no; si falta, es no.
 
 Responde 200 con los datos del atleta ya cambiado y las tres listas: `similar_athlete_ids`, sin contarse a sí mismo, `moved_registrations` y `withdrawn_category_ids`.
 
@@ -39,9 +39,21 @@ En el mensaje y en las dos listas van por el `id` de la categoría que tenían, 
 | Caso | Situación | Resultado |
 |---|---|---|
 | editathlete-01 | `{}` | 200 con todos sus datos y no cambia nada |
-| editathlete-02 | Todos los campos en `null` | se borran `ci` y `height_cm`; lo demás queda |
-| editathlete-03 | Un CI vacío | se borra |
-| editathlete-04 | Los ocho campos | 200 y cambian los ocho |
+| editathlete-02 | Todos los campos en `null` | 422 `Escribe el CI o marca que no tiene`, y no cambia nada |
+| editathlete-03 | Un CI vacío, sin declarar que no tiene | el mismo 422, con `""` en `input` |
+| editathlete-29 | Un nombre, CI `null`, y `has_no_ci` es no | el mismo 422, y no cambia nada |
+| editathlete-30 | Todos en `null`, y declara que no tiene CI | se borran `ci` y `height_cm`; lo demás queda |
+| editathlete-31 | Un CI de solo espacios, y declara que no tiene | se borra |
+| editathlete-32 | Solo declara que no tiene CI | se borra |
+| editathlete-33 | Un CI, y declara que no tiene | 422 `Si no tiene CI, deja el CI vacío`, y no cambia nada |
+| editathlete-34 | Un CI, y `has_no_ci` es no | se guarda |
+| editathlete-35 | Solo `has_no_ci`, y es no | 200 y el CI queda |
+| editathlete-36 | Estaba guardado sin CI, y llega otro nombre con `has_no_ci` en no | 200: el CI no se mira |
+| editathlete-37 | `has_no_ci` es `"quizás"` | solo el 422 `bool_parsing` de `has_no_ci` |
+| editathlete-38 | CI de 4 dígitos, y declara que no tiene | solo el 422 del formato del CI |
+| editathlete-39 | Nombre vacío, CI `null` sin declararlo y peso 0 | los tres errores, en orden |
+| editathlete-40 | El CI es un número, y `has_no_ci` una lista | 422 `string_type` y `bool_type`, en ese orden |
+| editathlete-04 | Los ocho datos | 200 y cambian los ocho |
 | editathlete-05 | Solo el nombre, con espacios alrededor | se guarda sin ellos; el CI y la estatura quedan |
 | editathlete-06 | El CI que ya tenía | 200 |
 | editathlete-07 | El CI de otro, en minúsculas | 409, y no cambia nada |
@@ -53,6 +65,12 @@ En el mensaje y en las dos listas van por el `id` de la categoría que tenían, 
 | editathlete-13 | Fallan la ruta, la consulta y dos campos | los cuatro errores, en ese orden |
 | editathlete-14 | La mesa | 403 `No tienes permiso para esta acción`, sin ningún dato |
 | editathlete-22 | El pesaje | 403, sin ningún dato |
+| editathlete-23 | Un nombre, y peso 0 | 422 `greater_than`, y no cambia nada |
+| editathlete-24 | Peso 0,1 | 200 |
+| editathlete-25 | Peso 300 | 200 |
+| editathlete-26 | Un nombre, y peso 300,1 | 422 `less_than_equal`, y no cambia nada |
+| editathlete-27 | Peso 300,15 | 422, solo `less_than_equal` |
+| editathlete-28 | Estaba guardado con 400 kg, y llega solo el nombre | 200: el peso guardado no se mira |
 | editathlete-15 | Sin token | 401 `No autenticado: falta el token de acceso`, sin ningún dato |
 | editathlete-16 | Un usuario del equipo con rol `ADMIN` | 200 |
 | editathlete-17 | El nombre nuevo es el de otro que nació el mismo día | sale en `similar_athlete_ids`, y él mismo no |

@@ -145,7 +145,7 @@
      "Clubes"
     ],
     "summary": "Crear un club",
-    "description": "Crea un club. El nombre debe ser único. Requiere token.",
+    "description": "Crea un club. El nombre debe ser único: `Tigres`, `tigres` y `TÍGRES` son el mismo. Requiere token.",
     "operationId": "create_club",
     "requestBody": {
      "content": {
@@ -265,7 +265,7 @@
      "Clubes"
     ],
     "summary": "Actualizar un club",
-    "description": "Modifica el nombre del club, que debe seguir siendo único. Requiere token.",
+    "description": "Modifica el nombre del club, que debe seguir siendo único (ver la creación). Puede cambiar las mayúsculas o las tildes del suyo. Requiere token.",
     "operationId": "update_club",
     "security": [
      {
@@ -355,7 +355,7 @@
      "Atletas"
     ],
     "summary": "Crear un atleta",
-    "description": "Crea un atleta asignado a un club que ya existe. El CI es opcional; si se informa, no puede repetirse y, si no cumple el formato, responde 422. `similar_athlete_ids` avisa de atletas con el mismo nombre (sin tildes ni mayúsculas) y la misma fecha de nacimiento: es solo un aviso, el atleta se guardó. Requiere token.",
+    "description": "Crea un atleta asignado a un club que ya existe. Hay que enviar el CI o declarar que no tiene con `has_no_ci` en `true`; si no, 422. El CI no puede repetirse y, si no cumple el formato, responde 422. `similar_athlete_ids` avisa de atletas con el mismo nombre (sin tildes ni mayúsculas) y la misma fecha de nacimiento: es solo un aviso, el atleta se guardó. Requiere token.",
     "operationId": "create_athlete",
     "security": [
      {
@@ -569,7 +569,7 @@
      "Atletas"
     ],
     "summary": "Actualizar un atleta",
-    "description": "Modifica solo los campos que se envían (un `null` en un campo que no sea `ci` ni `height_cm` se ignora). `ci` con `null` o texto vacío lo borra; `height_cm` con `null` también. Si el cambio de **género, peso, grado o fecha de nacimiento** afecta inscripciones: en un torneo en `in_progress` se rechaza (409) si el atleta deja de cumplir las reglas de su categoría; en un torneo en `registration_open` o `weigh_in`, si deja de cumplirlas hay que confirmar con `confirm_withdrawal=true` (sin la confirmación responde 409 con las categorías afectadas y no cambia nada) y entonces su inscripción pasa sola a la categoría de la misma modalidad (combate o poomsae) del mismo torneo donde ahora encaja (en combate, pesaje `pending` sin pesos; `moved_registrations`) o, si no encaja en ninguna, se la retira (`withdrawn_category_ids`); en un torneo finalizado se permite y la inscripción no se toca. La respuesta trae `similar_athlete_ids` (atletas parecidos, sin contarse a sí mismo). Requiere token.",
+    "description": "Modifica solo los campos que se envían (un `null` en un campo que no sea `ci` ni `height_cm` se ignora). `has_no_ci` en `true` borra el CI: enviar `ci` en `null` o vacío sin esa declaración responde 422. `height_cm` con `null` la borra. Si el cambio de **género, peso, grado o fecha de nacimiento** afecta inscripciones: en un torneo en `in_progress` se rechaza (409) si el atleta deja de cumplir las reglas de su categoría; en un torneo en `registration_open` o `weigh_in`, si deja de cumplirlas hay que confirmar con `confirm_withdrawal=true` (sin la confirmación responde 409 con las categorías afectadas y no cambia nada) y entonces su inscripción pasa sola a la categoría de la misma modalidad (combate o poomsae) del mismo torneo donde ahora encaja (en combate, pesaje `pending` sin pesos; `moved_registrations`) o, si no encaja en ninguna, se la retira (`withdrawn_category_ids`); en un torneo finalizado se permite y la inscripción no se toca. La respuesta trae `similar_athlete_ids` (atletas parecidos, sin contarse a sí mismo). Requiere token.",
     "operationId": "update_athlete",
     "security": [
      {
@@ -7516,11 +7516,23 @@
       ],
       "pattern": "^[0-9]{5,9}(?:-[0-9A-Z]{2})?$",
       "title": "Ci",
-      "description": "Cédula de identidad, opcional (hay niños que todavía no tienen). Si se informa: de 5 a 9 dígitos y, si corresponde, un complemento de 2 caracteres separado por guion; sin lugar de expedición. Se guarda sin espacios y en mayúsculas, y no puede repetirse. Si no tiene, se omite, o se envía `null` o texto vacío (la respuesta devuelve `null`).",
+      "description": "Cédula de identidad: de 5 a 9 dígitos y, si corresponde, un complemento de 2 caracteres separado por guion; sin lugar de expedición. Se guarda sin espacios y en mayúsculas, y no puede repetirse. Hay niños que todavía no tienen: entonces se omite, o se envía `null` o texto vacío, junto con `has_no_ci` en `true` (la respuesta devuelve `null`).",
       "examples": [
        "1234567",
        "1234567-1A"
       ]
+     },
+     "has_no_ci": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Has No Ci",
+      "description": "Declara que el atleta no tiene CI. Guardar a un atleta sin CI lo exige en `true`; con un CI no puede ir en `true`. Si se omite o es `null`, es `false`. No se guarda ni vuelve en la respuesta: un atleta sin CI devuelve `ci` en `null`."
      },
      "birth_date": {
       "type": "string",
@@ -7544,8 +7556,10 @@
      },
      "weight_kg": {
       "type": "number",
+      "maximum": 300.0,
+      "exclusiveMinimum": 0.0,
       "title": "Weight Kg",
-      "description": "Peso en kilogramos, con un decimal como máximo.",
+      "description": "Peso en kilogramos, mayor que 0 y hasta 300, con un decimal como máximo.",
       "examples": [
        38.5
       ]
@@ -7608,7 +7622,7 @@
       ],
       "pattern": "^[0-9]{5,9}(?:-[0-9A-Z]{2})?$",
       "title": "Ci",
-      "description": "Cédula de identidad, opcional (hay niños que todavía no tienen). Si se informa: de 5 a 9 dígitos y, si corresponde, un complemento de 2 caracteres separado por guion; sin lugar de expedición. Se guarda sin espacios y en mayúsculas, y no puede repetirse. Si no tiene, se omite, o se envía `null` o texto vacío (la respuesta devuelve `null`).",
+      "description": "Cédula de identidad: de 5 a 9 dígitos y, si corresponde, un complemento de 2 caracteres separado por guion; sin lugar de expedición. Se guarda sin espacios y en mayúsculas, y no puede repetirse. Hay niños que todavía no tienen: entonces se omite, o se envía `null` o texto vacío, junto con `has_no_ci` en `true` (la respuesta devuelve `null`).",
       "examples": [
        "1234567",
        "1234567-1A"
@@ -7724,7 +7738,7 @@
       ],
       "pattern": "^[0-9]{5,9}(?:-[0-9A-Z]{2})?$",
       "title": "Ci",
-      "description": "Cédula de identidad, opcional (hay niños que todavía no tienen). Si se informa: de 5 a 9 dígitos y, si corresponde, un complemento de 2 caracteres separado por guion; sin lugar de expedición. Se guarda sin espacios y en mayúsculas, y no puede repetirse. Si no tiene, se omite, o se envía `null` o texto vacío (la respuesta devuelve `null`).",
+      "description": "Cédula de identidad: de 5 a 9 dígitos y, si corresponde, un complemento de 2 caracteres separado por guion; sin lugar de expedición. Se guarda sin espacios y en mayúsculas, y no puede repetirse. Hay niños que todavía no tienen: entonces se omite, o se envía `null` o texto vacío, junto con `has_no_ci` en `true` (la respuesta devuelve `null`).",
       "examples": [
        "1234567",
        "1234567-1A"
@@ -7870,7 +7884,19 @@
       ],
       "pattern": "^[0-9]{5,9}(?:-[0-9A-Z]{2})?$",
       "title": "Ci",
-      "description": "Nuevo CI, con el mismo formato que al crear. Si no se envía, no cambia; `null` o texto vacío lo borra."
+      "description": "Nuevo CI, con el mismo formato que al crear. Si no se envía, no cambia. Para borrarlo se envía `has_no_ci` en `true`, con `ci` en `null`, vacío o sin enviar; `null` o vacío sin esa declaración responde 422."
+     },
+     "has_no_ci": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Has No Ci",
+      "description": "Declara que el atleta no tiene CI. Guardar a un atleta sin CI lo exige en `true`; con un CI no puede ir en `true`. Si se omite o es `null`, es `false`. No se guarda ni vuelve en la respuesta: un atleta sin CI devuelve `ci` en `null`."
      },
      "birth_date": {
       "anyOf": [
@@ -7910,14 +7936,16 @@
      "weight_kg": {
       "anyOf": [
        {
-        "type": "number"
+        "type": "number",
+        "maximum": 300.0,
+        "exclusiveMinimum": 0.0
        },
        {
         "type": "null"
        }
       ],
       "title": "Weight Kg",
-      "description": "Nuevo peso en kilogramos, con un decimal como máximo. Si no se envía, no cambia. Ver las reglas con inscripciones en la operación."
+      "description": "Nuevo peso en kilogramos, mayor que 0 y hasta 300, con un decimal como máximo. Si no se envía, no cambia. Ver las reglas con inscripciones en la operación."
      },
      "height_cm": {
       "anyOf": [
@@ -8617,7 +8645,7 @@
       "maxLength": 120,
       "minLength": 1,
       "title": "Name",
-      "description": "Nombre del club. No puede repetirse.",
+      "description": "Nombre del club. No puede repetirse, aunque cambien las mayúsculas, las tildes o los espacios.",
       "examples": [
        "Dojang Central"
       ]
@@ -8694,7 +8722,7 @@
       "type": "string",
       "maxLength": 120,
       "title": "Name",
-      "description": "Nombre del club. No puede repetirse.",
+      "description": "Nombre del club. No puede repetirse, aunque cambien las mayúsculas, las tildes o los espacios.",
       "examples": [
        "Dojang Central"
       ]
@@ -8726,7 +8754,7 @@
        }
       ],
       "title": "Name",
-      "description": "Nuevo nombre. No puede repetirse. Si no se envía, no cambia."
+      "description": "Nuevo nombre. No puede repetirse, aunque cambien las mayúsculas, las tildes o los espacios. Si no se envía, no cambia."
      }
     },
     "type": "object",
@@ -11526,9 +11554,10 @@
     "properties": {
      "weight_kg": {
       "type": "number",
+      "maximum": 300.0,
       "exclusiveMinimum": 0.0,
       "title": "Weight Kg",
-      "description": "Peso medido en la balanza, en kilogramos, con un decimal como máximo.",
+      "description": "Peso medido en la balanza, en kilogramos, mayor que 0 y hasta 300, con un decimal como máximo.",
       "examples": [
        48.3
       ]

@@ -4,14 +4,14 @@ import { isWeightWithin } from "../eligibility";
 import { showRegistration } from "../registrations";
 import { integer, readBody, validate } from "../validation";
 import { findRegistrationAtWeighIn } from "../weigh_in";
-import { weightOnTheScale } from "../weight";
+import { weightOfAPerson } from "../weight";
 
 export const record_weigh_in: Operation = async (call) => {
   const { http, storage } = call;
   const { sql } = storage;
   const sent = await readBody(http);
   await requireRole(call, "WEIGH_IN");
-  const { registration_id, weight_kg } = validate(http, { registration_id: integer() }, { sent, fields: { weight_kg: weightOnTheScale } });
+  const { registration_id, weight_kg } = validate(http, { registration_id: integer() }, { sent, fields: { weight_kg: weightOfAPerson } });
 
   const weighed = storage.transactionSync(() => {
     const registration = findRegistrationAtWeighIn(sql, registration_id, ["PENDING", "SECOND_ALLOWED"]);

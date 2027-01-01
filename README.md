@@ -7,8 +7,8 @@ Es una **reescritura desde cero** de [una API en FastAPI](https://github.com/pac
 | | |
 |---|---|
 | Operaciones publicadas | 92 de 92 |
-| Comparación con la API anterior | 1.600 torneos grabados, 105.094 pasos, cero diferencias |
-| Casos de prueba, cada uno con su regla escrita | 2.238 |
+| Comparación con la API anterior | 1.600 torneos grabados, 105.052 pasos, cero diferencias |
+| Casos de prueba, cada uno con su regla escrita | 2.293 |
 | Dependencias en producción | 1: [Hono](https://hono.dev) |
 | En línea | [taekwondo-torneos.pacha2881.workers.dev/docs](https://taekwondo-torneos.pacha2881.workers.dev/docs) |
 

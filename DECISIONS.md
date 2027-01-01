@@ -16,7 +16,7 @@ Los porqués que venían de la API anterior y siguen valiendo aquí. **Qué** pa
 - **Con inscritos, el torneo no cambia de año:** la edad es el año del torneo menos el de nacimiento, como en World Taekwondo.
 - **Las categorías salen de la estructura del torneo**, y grados y edades se guardan como cortes: así no puede haber huecos ni categorías que se pisen. La estructura inicial es la de la convocatoria de la Copa Diamante.
 - **Los pesos llevan un decimal como máximo:** 48,05 kg caería entre dos divisiones.
-- **El CI es opcional:** hay niños que no tienen.
+- **El CI se escribe o se declara que no tiene:** hay niños sin CI, y si solo faltara nadie se enteraría. Sin él, la API solo puede avisar de un posible repetido.
 - **El club es una entidad, no un texto**, para no repetir nombres mal escritos.
 
 ## Combate, medallas y ranking

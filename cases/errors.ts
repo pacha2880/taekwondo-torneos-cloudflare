@@ -20,6 +20,8 @@ export const inBody = (type: string, field: string | (string | number)[], msg: s
 });
 export const below = (field: string | (string | number)[], minimum: number, input: unknown) => inBody("greater_than_equal", field, `Tiene que ser ${minimum} o más`, input, { ge: minimum });
 export const above = (field: string | (string | number)[], maximum: number, input: unknown) => inBody("less_than_equal", field, `Tiene que ser ${maximum} o menos`, input, { le: maximum });
+export const notPositiveWeight = (input: number | string) => inBody("greater_than", "weight_kg", "Tiene que ser mayor que 0", input, { gt: 0 });
+export const tooHeavyForAPerson = (input: number | string) => above("weight_kg", 300, input);
 export const badPathId = (field: string, input: string) => ({ type: "int_parsing", loc: ["path", field], msg: "Tiene que ser un número entero", input });
 export const missing = (field: string | (string | number)[], input: unknown) => inBody("missing", field, "Falta este campo", input);
 export const empty = (field: string, input: string) => inBody("string_too_short", field, "No puede quedar vacío", input, { min_length: 1 });
@@ -28,6 +30,9 @@ export const tooLong = (field: string, maximum: number, input: string) => inBody
 export const tooMany = (field: string, maximum: number, input: unknown[]) =>
   inBody("too_long", field, `Puede tener hasta ${maximum} elementos`, input, { field_type: "List", max_length: maximum, actual_length: input.length });
 export const badCi = (input: string) => inBody("value_error", "ci", "El CI debe tener de 5 a 9 dígitos y, si corresponde, un complemento (ej. 1234567-1A)", input, { error: {} });
+export const neitherCiNorDeclaration = (input: unknown = null) => inBody("value_error", "ci", "Escribe el CI o marca que no tiene", input, { error: {} });
+export const ciAndDeclaration = (input: string) => inBody("value_error", "ci", "Si no tiene CI, deja el CI vacío", input, { error: {} });
+export const notYesOrNo = (input: unknown, type = "bool_parsing") => inBody(type, "has_no_ci", "Tiene que ser true o false", input);
 export const BROKEN_JSON = problems({ type: "json_invalid", msg: "El cuerpo no es un JSON válido", input: {} });
 export const INVALID_TOKEN = detail("Token inválido");
 export const ONLY_ACCOUNTS = detail("Esta acción es solo para cuentas");

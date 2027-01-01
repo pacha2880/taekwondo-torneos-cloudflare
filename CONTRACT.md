@@ -1,6 +1,6 @@
 # El contrato entero
 
-Las 92 operaciones del contrato están escritas y publicadas, y juntas hacen lo mismo que la API anterior: **1.600 torneos grabados, 105.094 pasos comparados, cero diferencias**. Medido el 2026-12-30 sobre el commit `dfe5260`. La API anterior es la rama `dev` de `taekwondo-tournament-manager`, en el commit `169ba59`.
+Las 92 operaciones del contrato están escritas y publicadas, y juntas hacen lo mismo que la API anterior: **1.600 torneos grabados, 105.052 pasos comparados, cero diferencias**. Medido el 2026-12-30 sobre el commit `dfe5260`, y otra vez el 2027-01-01 al grabar de nuevo las clases `people`, `account` y `registration` con las reglas del peso, los clubes y el CI. La API anterior es la rama `dev` de `taekwondo-tournament-manager`, en el commit `eff6b6c`.
 
 Todavía no se puede cambiar una por otra: falta lo que dice «Qué falta para reemplazar la API anterior».
 
@@ -8,7 +8,7 @@ Todavía no se puede cambiar una por otra: falta lo que dice «Qué falta para r
 
 | Comando | Resultado | Tiempo |
 |---|---|---:|
-| `npm run cases` | 2.229 casos pasan | 42 s |
+| `npm run cases` | 2.293 casos pasan | 42 s |
 | `npm run judge -- --all`, en cuatro partes a la vez | 1.600 partidas pasan | 2 min 12 s |
 
 En cada paso el juez compara la respuesta y lo que quedó guardado. Los pasos se contaron aparte, leyendo los archivos, y coinciden con los que contó el juez en cada operación.
@@ -34,19 +34,19 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 | Operación | Partidas | Pasos | Aceptados | Rechazados |
 |---|---:|---:|---:|---:|
 | `login` | 60 | 299 | 151 | 148 |
-| `read_current_user` | 88 | 324 | 131 | 193 |
-| `list_clubs` | 79 | 183 | 183 | 0 |
-| `create_club` | 60 | 280 | 185 | 95 |
-| `get_club` | 60 | 216 | 182 | 34 |
-| `update_club` | 60 | 290 | 207 | 83 |
-| `create_athlete` | 60 | 573 | 286 | 287 |
-| `list_athletes` | 81 | 382 | 334 | 48 |
-| `get_athlete` | 60 | 197 | 168 | 29 |
-| `update_athlete` | 60 | 1.280 | 788 | 492 |
-| `list_eligible_categories` | 60 | 321 | 249 | 72 |
+| `read_current_user` | 87 | 328 | 131 | 197 |
+| `list_clubs` | 77 | 182 | 182 | 0 |
+| `create_club` | 60 | 259 | 136 | 123 |
+| `get_club` | 60 | 203 | 166 | 37 |
+| `update_club` | 60 | 251 | 164 | 87 |
+| `create_athlete` | 60 | 588 | 259 | 329 |
+| `list_athletes` | 83 | 413 | 360 | 53 |
+| `get_athlete` | 60 | 186 | 163 | 23 |
+| `update_athlete` | 60 | 1.405 | 859 | 546 |
+| `list_eligible_categories` | 60 | 300 | 226 | 74 |
 | `list_tournaments` | 60 | 178 | 173 | 5 |
 | `create_tournament` | 60 | 209 | 60 | 149 |
-| `get_tournament` | 83 | 284 | 234 | 50 |
+| `get_tournament` | 80 | 282 | 230 | 52 |
 | `update_tournament` | 119 | 940 | 405 | 535 |
 | `list_tournament_podiums` | 1.161 | 7.232 | 3.052 | 4.180 |
 | `get_tournament_ranking` | 1.372 | 7.427 | 3.247 | 4.180 |
@@ -56,18 +56,18 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 | `finish_tournament` | 60 | 439 | 48 | 391 |
 | `list_categories` | 120 | 549 | 401 | 148 |
 | `get_category` | 60 | 138 | 104 | 34 |
-| `list_category_registrants` | 81 | 315 | 162 | 153 |
+| `list_category_registrants` | 85 | 321 | 164 | 157 |
 | `list_eligible_athletes` | 60 | 223 | 187 | 36 |
 | `get_category_structure` | 60 | 194 | 150 | 44 |
 | `update_category_structure` | 60 | 640 | 250 | 390 |
-| `create_registration` | 60 | 796 | 154 | 642 |
-| `list_registrations` | 120 | 455 | 413 | 42 |
-| `update_registration_category` | 60 | 840 | 333 | 507 |
-| `delete_registration` | 60 | 225 | 155 | 70 |
-| `record_weigh_in` | 60 | 1.440 | 736 | 704 |
-| `clear_weigh_in` | 60 | 260 | 117 | 143 |
-| `allow_second_weigh_in` | 60 | 446 | 96 | 350 |
-| `disqualify_for_weight` | 59 | 308 | 43 | 265 |
+| `create_registration` | 60 | 791 | 154 | 637 |
+| `list_registrations` | 120 | 455 | 414 | 41 |
+| `update_registration_category` | 60 | 841 | 336 | 505 |
+| `delete_registration` | 60 | 224 | 154 | 70 |
+| `record_weigh_in` | 60 | 1.437 | 741 | 696 |
+| `clear_weigh_in` | 60 | 261 | 118 | 143 |
+| `allow_second_weigh_in` | 60 | 448 | 93 | 355 |
+| `disqualify_for_weight` | 59 | 304 | 41 | 263 |
 | `get_bracket` | 1.060 | 9.613 | 4.964 | 4.649 |
 | `list_exhibition_candidates` | 60 | 233 | 135 | 98 |
 | `create_exhibition_bracket` | 99 | 754 | 227 | 527 |
@@ -102,19 +102,19 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 | `mark_award_delivered` | 60 | 546 | 188 | 358 |
 | `unmark_award_delivered` | 59 | 219 | 116 | 103 |
 | `get_scoresheet` | 60 | 432 | 275 | 157 |
-| `read_my_account` | 60 | 261 | 212 | 49 |
-| `list_my_athletes` | 60 | 274 | 239 | 35 |
-| `create_my_athlete` | 60 | 417 | 270 | 147 |
-| `read_my_athlete` | 60 | 299 | 221 | 78 |
-| `update_my_athlete` | 60 | 998 | 462 | 536 |
-| `list_my_athlete_eligible_categories` | 60 | 241 | 137 | 104 |
-| `list_my_registrations` | 60 | 275 | 210 | 65 |
-| `create_my_registration` | 60 | 632 | 109 | 523 |
-| `delete_my_registration` | 60 | 327 | 146 | 181 |
-| `list_accounts` | 60 | 235 | 197 | 38 |
-| `update_account` | 60 | 142 | 78 | 64 |
-| `link_athlete_to_account` | 60 | 226 | 150 | 76 |
-| `unlink_athlete_from_account` | 60 | 223 | 184 | 39 |
+| `read_my_account` | 60 | 282 | 238 | 44 |
+| `list_my_athletes` | 60 | 271 | 225 | 46 |
+| `create_my_athlete` | 60 | 428 | 234 | 194 |
+| `read_my_athlete` | 60 | 272 | 183 | 89 |
+| `update_my_athlete` | 60 | 901 | 417 | 484 |
+| `list_my_athlete_eligible_categories` | 60 | 242 | 139 | 103 |
+| `list_my_registrations` | 60 | 262 | 190 | 72 |
+| `create_my_registration` | 60 | 648 | 104 | 544 |
+| `delete_my_registration` | 60 | 323 | 125 | 198 |
+| `list_accounts` | 60 | 232 | 183 | 49 |
+| `update_account` | 60 | 143 | 78 | 65 |
+| `link_athlete_to_account` | 60 | 230 | 141 | 89 |
+| `unlink_athlete_from_account` | 60 | 210 | 190 | 20 |
 | `list_outbox` | 60 | 615 | 549 | 66 |
 | `retry_outbox` | 60 | 497 | 360 | 137 |
 | `record_score` | 119 | 1.346 | 672 | 674 |
@@ -124,7 +124,7 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 | `list_poomsae_score_corrections` | 53 | 140 | 121 | 19 |
 | `get_poomsae_ranking` | 60 | 321 | 232 | 89 |
 | Vueltas de los correos de cierre | 60 | 1.175 | | |
-| **Total** | **1.600** | **105.094** | **58.496** | **45.423** |
+| **Total** | **1.600** | **105.052** | **58.263** | **45.614** |
 
 `health_check` y `send_test_alert` no están en las grabaciones. Las prueban sus casos, y la primera también el CI en producción.
 
@@ -163,6 +163,9 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 - **`login` tiene un tope** de 30 intentos por minuto y conexión: 429. La anterior no lo tenía.
 - **Un pedido de más de 1 MB** se rechaza con 413.
 - **Un formulario de `login` mal armado** responde 400, o 422 si los datos llegan como archivos.
+- **Guardar a un atleta sin CI pide declararlo** con el campo nuevo `has_no_ci` en `true`, al crear y al borrarle el CI, también en las cuentas de las familias. Si no: 422 `Escribe el CI o marca que no tiene`. El formulario necesita la casilla «No tiene CI», marcada al editar a quien no tiene. Con CI, nada cambia. La anterior lo pide solo en `dev` desde el 2027-01-01.
+- **El peso de una persona**, declarado o de la balanza, va de más de 0 a 300 kg: 422. En la anterior, solo si es la rama `dev` desde el 2027-01-01.
+- **Dos clubes no pueden diferir solo en mayúsculas, tildes o espacios**: 409, también en `dev` desde ese día.
 - **Los nombres del equipo se guardan sin espacios alrededor.**
 - **`/health` da otra versión**, `1.0.0-beta.<número>`.
 - **La pantalla en vivo** pasa a `weigh_in` al vencer la fecha límite; antes podía quedar el estado viejo. El `: ping` sale cada 15 segundos aunque haya cambios que no se ven.

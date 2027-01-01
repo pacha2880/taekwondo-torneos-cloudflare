@@ -1,5 +1,5 @@
 import { FESTIVAL, POOMSAE, weigherOnly } from "./categories.ts";
-import { above, BROKEN_JSON, badCi, below, CI_TAKEN, empty, FORBIDDEN, inBody, missing, MISSING_TOKEN, NO_ATHLETE, NO_CLUB, NO_TOURNAMENT, notText, problems } from "./errors.ts";
+import { above, BROKEN_JSON, badCi, below, ciAndDeclaration, CI_TAKEN, empty, FORBIDDEN, inBody, missing, MISSING_TOKEN, NO_ATHLETE, NO_CLUB, NO_TOURNAMENT, neitherCiNorDeclaration, notPositiveWeight, notText, notYesOrNo, problems, tooHeavyForAPerson } from "./errors.ts";
 import { createAthlete, listAthletes, seeAthlete, seeWhereFits } from "./requests.ts";
 import { athlete, bracket, type Case, category, registration, type Request, type Row, type Scene, scene, tournament } from "./scene.ts";
 
@@ -22,11 +22,12 @@ const SENT = { name: "Ana Pérez", birth_date: "2012-03-14", gender: "female", g
 const SHOWN = { ...SENT, id: 2, ci: null, height_cm: null, account_id: null, club: { id: 2, name: "Águila" }, similar_athlete_ids: [], moved_registrations: [], withdrawn_category_ids: [] };
 const STORED = { ...SENT, gender: "FEMALE", grade: "KUP_6", ci: null, height_cm: null, account_id: null };
 const existing = (changes: Row = {}): Scene => scene({ athletes: [{ ...athlete(1, 1), ...changes }] });
-const create = (changes: object = {}) => createAthlete({ ...SENT, ...changes });
+const DECLARED = { ...SENT, has_no_ci: true };
+const create = (changes: object = {}) => createAthlete({ ...("ci" in changes ? SENT : DECLARED), ...changes });
 
 const created = (id: string, changes: object, shown: Row, from = existing()): Case => ({ id, scene: from, request: create(changes), status: 201, body: { ...SHOWN, ...shown }, after: { athletes: { 2: { ...STORED, ...shown } } } });
 const rejected = (id: string, changes: object, ...found: object[]): Case => ({ id, scene: existing(), request: create(changes), status: 422, body: problems(...found) });
-const withCi = (id: string, ci: string, stored: string | null, from = existing()) => created(id, { ci }, { ci: stored }, from);
+const withCi = (id: string, ci: string, stored: string, from = existing()) => created(id, { ci }, { ci: stored }, from);
 const ODD = { name: "", ci: "1234", birth_date: "2026-02-30", gender: "MALE", grade: "kup_11", weight_kg: "x", height_cm: 1.5, club_id: "uno" };
 const REQUIRED = ["name", "birth_date", "gender", "grade", "weight_kg", "club_id"];
 
@@ -35,7 +36,7 @@ const creating: Case[] = [
   created("newathlete-02", {}, {}),
   created("newathlete-03", { name: "  Ana   Pérez " }, { name: "Ana   Pérez" }),
   withCi("newathlete-04", " 1234567-1a ", "1234567-1A"),
-  withCi("newathlete-05", "   ", null),
+  created("newathlete-05", { ci: "   ", has_no_ci: true }, { ci: null }),
   rejected("newathlete-06", { ci: "1234" }, badCi("1234")),
   withCi("newathlete-07", "12345", "12345"),
   withCi("newathlete-08", "123456789-ZZ", "123456789-ZZ"),
@@ -47,7 +48,19 @@ const creating: Case[] = [
   { id: "newathlete-14", scene: existing({ ci: "1234567" }), request: create({ ci: "1234567" }), status: 409, body: CI_TAKEN },
   { id: "newathlete-15", scene: existing({ ci: "1234567-1A" }), request: create({ ci: " 1234567-1a " }), status: 409, body: CI_TAKEN },
   withCi("newathlete-16", "1234567-1B", "1234567-1B", existing({ ci: "1234567-1A" })),
-  created("newathlete-17", { ci: "" }, { ci: null }),
+  created("newathlete-17", { ci: "", has_no_ci: true }, { ci: null }),
+  { ...created("newathlete-46", { ci: null, has_no_ci: true }, { ci: null }), absent: ["has_no_ci"] },
+  rejected("newathlete-47", { ci: null }, neitherCiNorDeclaration()),
+  rejected("newathlete-48", { ci: "   ", has_no_ci: false }, neitherCiNorDeclaration("   ")),
+  { id: "newathlete-49", scene: existing(), request: createAthlete(SENT), status: 422, body: problems(neitherCiNorDeclaration()), count: { athletes: 1 } },
+  rejected("newathlete-50", { has_no_ci: null }, neitherCiNorDeclaration()),
+  rejected("newathlete-51", { ci: " 1234567 ", has_no_ci: true }, ciAndDeclaration(" 1234567 ")),
+  created("newathlete-52", { ci: "1234567", has_no_ci: false }, { ci: "1234567" }),
+  rejected("newathlete-53", { has_no_ci: "quizás" }, notYesOrNo("quizás")),
+  rejected("newathlete-54", { ci: "1234", has_no_ci: true }, badCi("1234")),
+  rejected("newathlete-55", { name: "", ci: "", weight_kg: 0 }, empty("name", ""), neitherCiNorDeclaration(""), notPositiveWeight(0)),
+  rejected("newathlete-56", { ci: 1234567, has_no_ci: [] }, notText("ci", 1234567), notYesOrNo([], "bool_type")),
+  created("newathlete-57", { has_no_ci: "yes" }, {}),
   { id: "newathlete-18", scene: existing(), request: create({ club_id: 99 }), status: 404, body: NO_CLUB },
   { id: "newathlete-19", scene: existing({ ci: "1234567" }), request: create({ club_id: 99, ci: "1234567" }), status: 404, body: NO_CLUB },
   created("newathlete-20", { height_cm: 250 }, { height_cm: 250 }),
@@ -55,23 +68,28 @@ const creating: Case[] = [
   rejected("newathlete-21", { height_cm: 49 }, below("height_cm", 50, 49)),
   rejected("newathlete-22", { height_cm: 251 }, above("height_cm", 250, 251)),
   rejected("newathlete-23", { weight_kg: 40.05 }, badWeight(40.05)),
-  { id: "newathlete-24", scene: existing(), request: createAthlete({}), status: 422, body: problems(...REQUIRED.map((field) => missing(field, {}))) },
+  rejected("newathlete-41", { weight_kg: 0 }, notPositiveWeight(0)),
+  created("newathlete-42", { weight_kg: 0.1 }, { weight_kg: 0.1 }),
+  created("newathlete-43", { weight_kg: 300 }, { weight_kg: 300 }),
+  rejected("newathlete-44", { weight_kg: 300.1 }, tooHeavyForAPerson(300.1)),
+  rejected("newathlete-45", { weight_kg: 300.15 }, tooHeavyForAPerson(300.15)),
+  { id: "newathlete-24", scene: existing(), request: createAthlete({}), status: 422, body: problems(missing("name", {}), neitherCiNorDeclaration(), ...REQUIRED.slice(1).map((field) => missing(field, {}))) },
   rejected(
     "newathlete-25", ODD,
     empty("name", ""), badCi("1234"), inBody("date_from_datetime_parsing", "birth_date", "Tiene que ser una fecha AAAA-MM-DD", "2026-02-30"), badGender("MALE"), badGrade("kup_11"),
     inBody("float_parsing", "weight_kg", "Tiene que ser un número", "x"), inBody("int_from_float", "height_cm", "Tiene que ser un número entero", 1.5), inBody("int_parsing", "club_id", "Tiene que ser un número entero", "uno"),
   ),
   rejected(
-    "newathlete-26", Object.fromEntries(Object.keys(ODD).map((field) => [field, null])),
-    notText("name", null), inBody("date_type", "birth_date", "Tiene que ser una fecha AAAA-MM-DD", null), badGender(null), badGrade(null),
+    "newathlete-26", Object.fromEntries([...Object.keys(ODD), "has_no_ci"].map((field) => [field, null])),
+    notText("name", null), neitherCiNorDeclaration(), inBody("date_type", "birth_date", "Tiene que ser una fecha AAAA-MM-DD", null), badGender(null), badGrade(null),
     inBody("float_type", "weight_kg", "Tiene que ser un número", null), inBody("int_type", "club_id", "Tiene que ser un número entero", null),
   ),
   rejected("newathlete-27", { club_id: 0 }, below("club_id", 1, 0)),
   { ...created("newathlete-28", { id: 9, account_id: 1 }, {}), scene: { ...existing(), ...FAMILY } },
-  { id: "newathlete-29", scene: existing(), request: createAthlete(SENT, "table"), status: 403, body: FORBIDDEN },
-  { id: "newathlete-30", scene: existing(), request: createAthlete(SENT, null), status: 401, body: MISSING_TOKEN },
-  { id: "newathlete-31", scene: existing(), request: createAthlete(SENT, "chief"), status: 201, body: SHOWN },
-  { id: "newathlete-40", scene: { ...existing(), ...weigherOnly }, request: createAthlete(SENT, "weigher"), status: 403, body: FORBIDDEN },
+  { id: "newathlete-29", scene: existing(), request: createAthlete(DECLARED, "table"), status: 403, body: FORBIDDEN },
+  { id: "newathlete-30", scene: existing(), request: createAthlete(DECLARED, null), status: 401, body: MISSING_TOKEN },
+  { id: "newathlete-31", scene: existing(), request: createAthlete(DECLARED, "chief"), status: 201, body: SHOWN },
+  { id: "newathlete-40", scene: { ...existing(), ...weigherOnly }, request: createAthlete(DECLARED, "weigher"), status: 403, body: FORBIDDEN },
   rejected("newathlete-32", { name: HALF_EMOJI }, notText("name", HALF_EMOJI)),
   rejected("newathlete-33", { ci: HALF_EMOJI }, notText("ci", HALF_EMOJI)),
   { id: "newathlete-34", scene: existing(), request: createAthlete("{", null), status: 422, body: BROKEN_JSON },
@@ -83,7 +101,7 @@ const creating: Case[] = [
 
 const born = (id: number, name: string, changes: Row = {}): Row => ({ ...athlete(id, 1, name), birth_date: "2012-03-14", ...changes });
 const warns = (id: string, others: Row[], similar: number[], changes: object = {}): Case => ({
-  id, scene: scene({ athletes: others }), request: createAthlete({ ...SENT, ...changes }), status: 201, body: { similar_athlete_ids: similar },
+  id, scene: scene({ athletes: others }), request: create(changes), status: 201, body: { similar_athlete_ids: similar },
 });
 
 const similar: Case[] = [

@@ -31,7 +31,8 @@ export const NOT_A_TEXT = new Refusal("string_type", "Tiene que ser un texto");
 
 const NOT_AN_OBJECT = new Refusal("model_attributes_type", "Tiene que ser un objeto JSON");
 
-type Field = { (input: unknown): unknown; valueIfMissing?: unknown };
+export type Received = Map<string, unknown>;
+type Field = { (input: unknown, received: Received): unknown; valueIfMissing?: unknown; readIfMissing?: (received: Received) => unknown };
 type Fields = Record<string, Field>;
 export type Accepted<Checked extends Field> = Exclude<ReturnType<Checked>, Refusal | InnerRefusals>;
 type Values<Checked extends Fields> = { [Name in keyof Checked]: Accepted<Checked[Name]> };
@@ -41,14 +42,17 @@ function refusedAt(place: string | number, value: unknown, input: unknown): Refu
   return value instanceof InnerRefusals ? value.refused.map((inner) => ({ ...inner, path: [place, ...inner.path] })) : [];
 }
 
-function readFields(received: Map<string, unknown>, fields: Fields, sent: unknown) {
+function readFields(received: Received, fields: Fields, sent: unknown) {
   const values: Record<string, unknown> = {};
   const refused: Refused[] = [];
   for (const [name, field] of Object.entries(fields))
     if (received.has(name)) {
       const input = received.get(name);
-      values[name] = field(input);
+      values[name] = field(input, received);
       refused.push(...refusedAt(name, values[name], input));
+    } else if (field.readIfMissing) {
+      values[name] = field.readIfMissing(received);
+      refused.push(...refusedAt(name, values[name], null));
     } else if ("valueIfMissing" in field) values[name] = field.valueIfMissing;
     else refused.push({ path: [name], refusal: MISSING_FIELD, input: sent });
   return { values, refused };
@@ -164,6 +168,9 @@ export const object =
 
 export const optional = <Value>(field: (input: unknown) => Value | Refusal, valueIfMissing: Value) => Object.assign((input: unknown) => field(input), { valueIfMissing });
 
+export const readEvenIfMissing = <Value, ValueIfMissing>(field: (input: unknown, received: Received) => Value, readIfMissing: (received: Received) => ValueIfMissing) =>
+  Object.assign((input: unknown, received: Received): Value | ValueIfMissing => field(input, received), { readIfMissing });
+
 export const unchangedIfNull = <Value>(field: (input: unknown) => Value) => optional((input) => (input === null ? undefined : field(input)), undefined);
 
 export const orNull = <Value>(field: (input: unknown) => Value) => (input: unknown) => (input === null ? null : field(input));
@@ -199,7 +206,7 @@ export function validate<Path extends Fields, Body extends Fields = {}, Query ex
   const problems: FieldProblem[] = [];
   const values: Record<string, unknown> = {};
 
-  const check = (place: "path" | "query" | "body", received: Map<string, unknown>, fields: Fields, sent: unknown) => {
+  const check = (place: "path" | "query" | "body", received: Received, fields: Fields, sent: unknown) => {
     const read = readFields(received, fields, sent);
     Object.assign(values, read.values);
     problems.push(...read.refused.map(({ path, refusal, input }) => ({ ...refusal, loc: [place, ...path], input })));

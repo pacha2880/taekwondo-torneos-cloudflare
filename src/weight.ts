@@ -4,4 +4,4 @@ const IN_KILOGRAMS = { decimals: 1, refusal: "El peso tiene que ser un número f
 
 export const weight = decimalNumber(IN_KILOGRAMS);
 
-export const weightOnTheScale = decimalNumber({ ...IN_KILOGRAMS, above: 0 });
+export const weightOfAPerson = decimalNumber({ ...IN_KILOGRAMS, above: 0, maximum: 300 });
