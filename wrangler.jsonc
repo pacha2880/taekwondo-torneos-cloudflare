@@ -4,6 +4,8 @@
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-16",
   "compatibility_flags": ["global_fetch_strictly_public"],
+  "build": { "command": "node scripts/public_contract.mjs", "watch_dir": "contract" },
+  "assets": { "directory": "./public" },
   "observability": { "enabled": true, "redact_query_string": true },
   "rules": [{ "type": "Text", "globs": ["**/*.sql"] }],
   "durable_objects": { "bindings": [{ "name": "DATABASE", "class_name": "Database" }], "code_update_strategy": { "mode": "immediate" } },

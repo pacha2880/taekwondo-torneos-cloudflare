@@ -17,7 +17,8 @@ if (!CLOUDFLARE_API_TOKEN || !CLOUDFLARE_ACCOUNT_ID) {
   process.exit(0);
 }
 
-const wrangler = (...options) => spawnSync("npx", ["wrangler", ...options], { encoding: "utf8" });
+const version = readVersion();
+const wrangler = (...options) => spawnSync("npx", ["wrangler", ...options], { encoding: "utf8", env: { ...process.env, VERSION: version } });
 
 function needsSecretKey() {
   const { status, stdout, stderr } = wrangler("secret", "list", "--format", "json");
@@ -31,7 +32,6 @@ if (!hasEmails) console.log("::warning::No salen correos de cierre: faltan los s
 if (!FIREBASE_PROJECT_ID) console.log("::warning::Las familias no pueden entrar: falta el secreto FIREBASE_PROJECT_ID.");
 
 const secrets = { ...(needsSecretKey() && { SECRET_KEY: randomBytes(32).toString("hex") }), ...(hasAlerts && { ALERTS_URL, ALERTS_KEY }), ...(hasEmails && { BREVO_API_KEY, MAIL_FROM }), ...(hasEmails && ORGANIZER_EMAIL && { ORGANIZER_EMAIL }), ...(FIREBASE_PROJECT_ID && { FIREBASE_PROJECT_ID }) };
-const version = readVersion();
 const options = ["deploy", "--var", `VERSION:${version}`];
 if (Object.keys(secrets).length) {
   const file = join(mkdtempSync(join(tmpdir(), "secrets-")), "secrets.json");

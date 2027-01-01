@@ -10,7 +10,7 @@ Es una **reescritura desde cero** de [una API en FastAPI](https://github.com/pac
 | Comparación con la API anterior | 1.600 torneos grabados, 105.094 pasos, cero diferencias |
 | Casos de prueba, cada uno con su regla escrita | 2.238 |
 | Dependencias en producción | 1: [Hono](https://hono.dev) |
-| En línea | [taekwondo-torneos.pacha2881.workers.dev/health](https://taekwondo-torneos.pacha2881.workers.dev/health) |
+| En línea | [taekwondo-torneos.pacha2881.workers.dev/docs](https://taekwondo-torneos.pacha2881.workers.dev/docs) |
 
 La comparación es del 30 de diciembre de 2026; el detalle, operación por operación, está en [CONTRACT.md](CONTRACT.md).
 
@@ -79,7 +79,7 @@ ADMIN_PASSWORD=una-clave-local
 npm run dev
 ```
 
-La API queda en `http://localhost:8787`. Se entra con el usuario `admin` en `POST /api/v1/auth/login`.
+La API queda en `http://localhost:8787`, con su documentación en `/docs`. Se entra con el usuario `admin`, con el botón *Authorize* o en `POST /api/v1/auth/login`.
 
 | Comando | Qué hace |
 |---|---|

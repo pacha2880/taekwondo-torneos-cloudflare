@@ -27,6 +27,7 @@ export default defineConfig({
           GAMES_PART: process.env.GAMES_PART ?? "1/1",
         },
         serviceBindings: { GAMES: recordedGames },
+        assets: { directory: "./public", binding: "ASSETS" },
       },
     }),
   ],

@@ -10,7 +10,7 @@
     "dev": "wrangler dev",
     "types": "wrangler types && tsc --noEmit",
     "docs": "node scripts/docs.mjs",
-    "test": "vitest run --dir test",
+    "test": "node scripts/public_contract.mjs && vitest run --dir test",
     "cases": "node scripts/verify.mjs cases",
     "judge": "node scripts/verify.mjs judge",
     "contract": "node scripts/contract.mjs",

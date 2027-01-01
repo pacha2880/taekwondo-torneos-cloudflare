@@ -15,7 +15,7 @@ En cada paso el juez compara la respuesta y lo que quedó guardado. Los pasos se
 
 **Partidas nuevas:** además se grabaron 395 torneos con números que nadie había usado, de las once clases, y se jugaron 27.851 pasos: cero diferencias. No se subieron, porque prueban lo mismo.
 
-**El contrato:** se comparó `contract/openapi.json` con el que da hoy la API anterior. Hay dos diferencias, las dos agregadas: `login` puede responder 400 y 429.
+**El contrato:** se comparó `contract/openapi.json` con el que da hoy la API anterior. Hay dos diferencias, las dos agregadas: `login` puede responder 400 y 429. Después se corrigió, en la descripción general, lo que hablaba del servidor anterior (2027-01-01).
 
 **Los ★:** los 2.229 casos se corrieron también contra la API anterior. No coinciden 62: 48 llevan ★ y los otros 14 son de alertas, que `check_cases.py` no sabe configurar allá. No apareció ninguna diferencia sin anotar. Dos ★, `alert-05` y `closing-31`, salen iguales porque lo que cambia ahí es la configuración o cuántas alertas salen, y ese script no lo mira.
 
@@ -154,8 +154,7 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 
 1. **Tres secretos en GitHub.** El CI avisa que faltan `FIREBASE_PROJECT_ID`, sin el que ninguna familia puede entrar, y `BREVO_API_KEY` y `MAIL_FROM`, sin los que no salen los correos de cierre. `ORGANIZER_EMAIL`, para la copia al organizador, es optativo y el CI no avisa si falta. Los pasos están en `OPERATIONS.md`.
 2. **Que el frontend pruebe esta API.** Llama a la API desde su servidor: alcanza con cambiar su variable `API_URL`. `CORS_ORIGINS` ya admite solo su dirección.
-3. **La página de documentación.** Ya decidido: se sirve en `/docs`, `/redoc` y `/openapi.json`, como la anterior. Falta hacerlo, en la tarea 107. Hasta entonces las tres responden 404.
-4. **Los vacíos** de `rules/gaps.md`: la API nueva copia lo que hacía la anterior. Ninguno impide el cambio.
+3. **Los vacíos** de `rules/gaps.md`: la API nueva copia lo que hacía la anterior. Ninguno impide el cambio.
 
 ### Lo que va a notar quien usa la API
 
