@@ -28,7 +28,7 @@ function needsSecretKey() {
 }
 
 if (!hasAlerts) console.log("::warning::No hay alertas: faltan los secretos ALERTS_URL y ALERTS_KEY.");
-if (!hasEmails) console.log("::warning::No salen correos de cierre: faltan los secretos BREVO_API_KEY y MAIL_FROM.");
+if (!hasEmails && (BREVO_API_KEY || MAIL_FROM)) console.log(`::warning::No salen correos de cierre: falta el secreto ${BREVO_API_KEY ? "MAIL_FROM" : "BREVO_API_KEY"}. Van los dos o ninguno.`);
 if (!FIREBASE_PROJECT_ID) console.log("::warning::Las familias no pueden entrar: falta el secreto FIREBASE_PROJECT_ID.");
 
 const secrets = { ...(needsSecretKey() && { SECRET_KEY: randomBytes(32).toString("hex") }), ...(hasAlerts && { ALERTS_URL, ALERTS_KEY }), ...(hasEmails && { BREVO_API_KEY, MAIL_FROM }), ...(hasEmails && ORGANIZER_EMAIL && { ORGANIZER_EMAIL }), ...(FIREBASE_PROJECT_ID && { FIREBASE_PROJECT_ID }) };

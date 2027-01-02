@@ -152,8 +152,8 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 
 ### Para Pacha
 
-1. **Tres secretos en GitHub.** El CI avisa que faltan `FIREBASE_PROJECT_ID`, sin el que ninguna familia puede entrar, y `BREVO_API_KEY` y `MAIL_FROM`, sin los que no salen los correos de cierre. `ORGANIZER_EMAIL`, para la copia al organizador, es optativo y el CI no avisa si falta. Los pasos están en `OPERATIONS.md`.
-2. **Que el frontend pruebe esta API.** Llama a la API desde su servidor: alcanza con cambiar su variable `API_URL`. `CORS_ORIGINS` ya admite solo su dirección.
+1. **Que el frontend pruebe esta API.** Llama a la API desde su servidor: alcanza con cambiar su variable `API_URL`. `CORS_ORIGINS` ya admite solo su dirección.
+2. **Que el frontend le muestre a la familia que su atleta ya está inscrito.** Reemplaza a los correos de cierre, que están apagados a propósito (`OPERATIONS.md`). Los datos salen de `list_my_registrations`, con `tournament_id` y el token de la familia: `athlete.name` y `category.name`, listo para mostrar. El nombre del torneo no viene ahí: sale de `get_tournament`, que es pública, con `category.tournament_id`.
 3. **Quitar `TEST_DATA` de `wrangler.jsonc` antes del primer torneo real.** Mientras esté, el botón «Reiniciar los datos» puede borrar todo lo publicado.
 4. **Los vacíos** de `rules/gaps.md`: la API nueva copia lo que hacía la anterior. Ninguno impide el cambio.
 
@@ -170,7 +170,7 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 - **Los nombres del equipo se guardan sin espacios alrededor.**
 - **`/health` da otra versión**, `1.0.0-beta.<número>`.
 - **La pantalla en vivo** pasa a `weigh_in` al vencer la fecha límite; antes podía quedar el estado viejo. El `: ping` sale cada 15 segundos aunque haya cambios que no se ven.
-- **Los correos de cierre** salen de a 40 por minuto, no todos juntos. Lo demás que cambia en ellos está al final de `rules/outbox.md`.
+- **Los correos de cierre** están apagados. Si se activan, salen de a 40 por minuto, no todos juntos. Lo demás que cambia en ellos está al final de `rules/outbox.md`.
 - **Reintentar los correos** sin `MAIL_FROM` responde 409.
 - **Un método que la ruta no acepta** responde el mismo 405, y su cabecera nombra todos los que sí.
 
