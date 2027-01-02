@@ -36,6 +36,23 @@ Puede haber otra trabajando, hasta desde otra cuenta de Claude. No se ven entre 
 
 Si `main` avanzó mientras trabajabas, trae `main` a tu rama antes de abrir el PR.
 
+## Varias tareas seguidas: la cola de chats
+
+Cuando Pacha pide varias tareas o «acaba todo», la sesión donde lo pide coordina y no hace ninguna. Así se hicieron la 111 a la 114, y Pacha pidió repetirlo (2027-01-01). Hace falta la aplicación de escritorio, con `start_session`.
+
+1. **Ordena.** Una tarea por chat, según lo que cada una pide en «Necesita». Van juntas solo las que su archivo manda o recomienda juntar, como las que vuelven a grabar las mismas partidas.
+2. **Abre todos los chats en ese momento,** sin contexto (`fresh`) y cada uno en su worktree. Trabaja uno solo; los demás esperan. No se abren de a uno: la aplicación puede negarse a abrir un chat si el turno no lo empezó Pacha, y retiene los avisos de un chat en el que Pacha escribió. Dile antes que los verá todos abiertos.
+3. **Cada encargo lleva:** su tarea y nada más, la espera de abajo, no tocar `main` de la API anterior, y el cierre.
+4. **Espera,** con `run_in_background`, hasta que la tarea anterior, `NN`, esté unida y `main` en verde. Mientras espera no usa a Claude: son unos 200 MB de memoria por chat (medido el 2027-01-02).
+
+   ```bash
+   until git fetch -q origin main && git ls-tree --name-only origin/main tasks/done/ | grep -q "/NN-" && [ "$(gh run list --workflow CI --branch main --limit 1 --json headSha,conclusion --jq '.[0]|.headSha+" "+.conclusion')" = "$(git rev-parse origin/main) success" ]; do sleep 60; done
+   ```
+
+5. **Cierre.** Con el PR unido y `main` en verde, el chat manda su informe a la sesión que coordina con `SendMessage` y se archiva con `archive_session` y `self`. Si se bloquea, avisa qué falta y no se archiva: los siguientes no arrancan.
+6. **La que coordina** comprueba cada informe en GitHub, se lo resume a Pacha y mira que el siguiente haya empezado. Una tarea que termina en una pregunta para Pacha no se une: el siguiente espera a que su PR diga «Espera a Pacha:».
+7. **Si se cierra la aplicación o cambia la cuenta,** las esperas se cortan. Cuando Pacha diga «sigue», la que coordina le pide a cada chat que lance otra vez la suya.
+
 ## Tareas de operación: decidir sin esperar a Pacha
 
 Vale para toda tarea de `tasks/` en `main` que tenga la línea «Operación:». Pacha ya aprobó las reglas de su grupo cuando se unió el PR que lo preparó, y pidió que hacerlas no necesite otra respuesta suya (2026-12-30). Preparar un grupo tampoco espera su sí: sigue lo que dice `AGENTS.md`.
