@@ -166,7 +166,7 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 - **Un formulario de `login` mal armado** responde 400, o 422 si los datos llegan como archivos.
 - **Guardar a un atleta sin CI pide declararlo** con el campo nuevo `has_no_ci` en `true`, al crear y al borrarle el CI, también en las cuentas de las familias. Si no: 422 `Escribe el CI o marca que no tiene`. El formulario necesita la casilla «No tiene CI», marcada al editar a quien no tiene. Con CI, nada cambia. La anterior lo pide solo en `dev` desde el 2027-01-01.
 - **El peso de una persona**, declarado o de la balanza, va de más de 0 a 300 kg: 422. En la anterior, solo si es la rama `dev` desde el 2027-01-01.
-- **Dos clubes no pueden diferir solo en mayúsculas, tildes o espacios**: 409, también en `dev` desde ese día.
+- **Dos clubes no pueden diferir solo en mayúsculas, tildes o espacios**, ni dos áreas de un torneo: 409, también en `dev`, los clubes desde ese día y las áreas desde el 2027-01-02.
 - **Los nombres del equipo se guardan sin espacios alrededor.**
 - **`/health` da otra versión**, `1.0.0-beta.<número>`.
 - **La pantalla en vivo** pasa a `weigh_in` al vencer la fecha límite; antes podía quedar el estado viejo. El `: ping` sale cada 15 segundos aunque haya cambios que no se ven.

@@ -3940,7 +3940,7 @@
      "Áreas"
     ],
     "summary": "Crear un área",
-    "description": "Agrega un área de competición con su `name` (hasta 60 caracteres, único en el torneo) y su `color` (`#RRGGBB`). Se puede en cualquier estado del torneo. Una área nueva empieza con la cola vacía: no recibe combates sola. Requiere token.",
+    "description": "Agrega un área de competición con su `name` (hasta 60 caracteres, único en el torneo: `Área 1`, `área 1` y `AREA  1` son la misma) y su `color` (`#RRGGBB`). Se puede en cualquier estado del torneo. Una área nueva empieza con la cola vacía: no recibe combates sola. Requiere token.",
     "operationId": "create_area",
     "security": [
      {
@@ -4030,7 +4030,7 @@
      "Áreas"
     ],
     "summary": "Editar un área",
-    "description": "Cambia el `name` o el `color` del área; lo que no se envía no cambia, y ninguno admite `null` (422). El nombre no puede repetirse en el torneo. Se puede en cualquier estado del torneo. Requiere token.",
+    "description": "Cambia el `name` o el `color` del área; lo que no se envía no cambia, y ninguno admite `null` (422). El nombre no puede repetirse en el torneo (ver la creación), pero puede cambiar las mayúsculas o las tildes del suyo. Se puede en cualquier estado del torneo. Requiere token.",
     "operationId": "update_area",
     "security": [
      {
