@@ -79,7 +79,10 @@ const creating: Case[] = [
   saved("newarea-02", { name: "  Tatami  C " }, { name: "Tatami  C" }),
   notCreated("newarea-03", { name: "Tatami A", color: RED }, 409, NAME_TAKEN),
   notCreated("newarea-04", { name: " Tatami A ", color: RED }, 409, NAME_TAKEN),
-  saved("newarea-05", { name: "tatami A" }, { name: "tatami A" }),
+  notCreated("newarea-05", { name: "tatami A", color: RED }, 409, NAME_TAKEN),
+  notCreated("newarea-30", { name: "Tatamí A", color: RED }, 409, NAME_TAKEN),
+  notCreated("newarea-31", { name: "Tatami   A", color: RED }, 409, NAME_TAKEN),
+  saved("newarea-32", { name: "Tatami A 2" }, { name: "Tatami A 2" }),
   saved("newarea-06", { name: "Tatami Z" }, { name: "Tatami Z" }),
   saved("newarea-07", { name: ` ${"🥋".repeat(60)} ` }, { name: "🥋".repeat(60) }),
   notCreated("newarea-08", { name: "x".repeat(61), color: RED }, 422, problems(tooLong("name", 60, "x".repeat(61)))),
@@ -112,6 +115,8 @@ const edited = (id: string, body: object, changes: Row = {}, { status = "IN_PROG
 const notEdited = (id: string, body: unknown, status: number, answer: object, areaId = 1): Case => ({ id, scene: twoTournaments(), request: editArea(body, "admin", areaId), status, body: answer, after: { areas: { 1: FIRST, 2: SECOND } } });
 const cannotBeEmpty = (names: string) => detail(`Estos campos no pueden quedar vacíos: ${names}`);
 
+const withAnotherAlmostEqual = { scene: { ...twoTournaments(), areas: [...twoTournaments().areas!, area(3, { name: "tatami  b" })] } };
+
 const editing: Case[] = [
   edited("editarea-01", { name: " Central " }, { name: "Central" }),
   edited("editarea-02", { color: RED }, { color: RED }),
@@ -122,7 +127,13 @@ const editing: Case[] = [
   notEdited("editarea-07", { name: null }, 404, NO_AREA, 99),
   edited("editarea-08", { name: "Tatami B" }),
   notEdited("editarea-09", { name: "Tatami A", color: RED }, 409, NAME_TAKEN),
-  edited("editarea-10", { name: "TATAMI A" }, { name: "TATAMI A" }),
+  notEdited("editarea-10", { name: "TATAMI A", color: RED }, 409, NAME_TAKEN),
+  notEdited("editarea-24", { name: "Tatamí A", color: RED }, 409, NAME_TAKEN),
+  notEdited("editarea-25", { name: "Tatami   A", color: RED }, 409, NAME_TAKEN),
+  edited("editarea-26", { name: "TATAMÍ  b" }, { name: "TATAMÍ  b" }),
+  { ...edited("editarea-27", { name: " Tatami B ", color: RED }, { color: RED }), ...withAnotherAlmostEqual },
+  { ...notEdited("editarea-28", { name: "TATAMI B", color: RED }, 409, NAME_TAKEN), ...withAnotherAlmostEqual },
+  { ...edited("editarea-29", { color: RED }, { color: RED }), ...withAnotherAlmostEqual },
   edited("editarea-11", { name: "Tatami Z" }, { name: "Tatami Z" }),
   notEdited("editarea-12", { name: "Tatami A" }, 404, NO_AREA, 99),
   notEdited("editarea-13", { name: "" }, 422, problems(empty("name", "")), 99),

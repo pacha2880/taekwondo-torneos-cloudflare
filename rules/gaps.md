@@ -15,7 +15,6 @@ La columna «Hoy» es lo que hace la API anterior. Mientras Pacha no decida otra
 | gap-k | Un error inesperado del servidor (500) | texto en inglés: `Internal Server Error` | un `detail` en español, como los demás errores |
 | gap-o | Dos grupos o dos divisiones cuyo nombre solo cambia en una mayúscula o una tilde: `Novatos` y `novatos` | se aceptan los dos | rechazar el segundo |
 | gap-q | Una fecha de nacimiento futura o de hace siglos | se acepta, y puede encajar: quien nació hace siglos, en la última división; solo quien nace después del año del torneo no encaja en ninguna | rechazar una fecha futura |
-| gap-z | Se crea «área 1» y ya existe «Área 1» en el torneo | se aceptan las dos | rechazar la segunda |
 | gap-ax | Brevo está caído más de unos minutos | cada minuto gasta un intento del primer correo pendiente: a los 5 queda `failed` y sigue el próximo | no aplica mientras los correos estén apagados; si se activan, ya está decidido en la fila «Si algún día se activan los correos» de [MEMORY.md](../MEMORY.md) |
 | gap-r | A un descalificado por peso le cambian el peso y pasa a otra categoría | queda sin pesar: puede pesarse de nuevo | que no se pueda: ya está decidido, en la tarea 126 |
 | gap-v | A un descalificado por peso lo retiran y lo inscriben de nuevo, o lo pasan a otra categoría | queda sin pesar: puede pesarse de nuevo | que no se pueda: ya está decidido, en la tarea 126 |

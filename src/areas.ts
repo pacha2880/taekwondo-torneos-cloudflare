@@ -1,4 +1,5 @@
 import { Problem } from "./problems";
+import { comparableName } from "./text_search";
 import { text, textMatching } from "./validation";
 
 export type Area = { id: number; tournament_id: number; name: string; color: string };
@@ -21,7 +22,8 @@ export function findArea(sql: SqlStorage, areaId: number) {
 }
 
 export function requireFreeAreaName(sql: SqlStorage, tournamentId: number, name: string, ownId: number | null = null) {
-  if (sql.exec("SELECT id FROM areas WHERE tournament_id = ? AND name = ? AND id IS NOT ?", tournamentId, name, ownId).toArray().length) throw new Problem(409, "Ya hay un área con ese nombre en el torneo");
+  const others = sql.exec<{ name: string }>("SELECT name FROM areas WHERE tournament_id = ? AND id IS NOT ?", tournamentId, ownId).toArray();
+  if (others.some((other) => comparableName(other.name) === comparableName(name))) throw new Problem(409, "Ya hay un área con ese nombre en el torneo");
 }
 
 export function requireAreaOfTournament(sql: SqlStorage, areaId: number, tournamentId: number | null) {

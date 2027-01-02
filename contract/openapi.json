@@ -7354,7 +7354,7 @@
       "maxLength": 60,
       "minLength": 1,
       "title": "Name",
-      "description": "Nombre del área. No puede repetirse en el torneo.",
+      "description": "Nombre del área. No puede repetirse en el torneo, aunque cambien las mayúsculas, las tildes o los espacios.",
       "examples": [
        "Área 1"
       ]
@@ -7410,7 +7410,7 @@
       "maxLength": 60,
       "minLength": 1,
       "title": "Name",
-      "description": "Nombre del área. No puede repetirse en el torneo.",
+      "description": "Nombre del área. No puede repetirse en el torneo, aunque cambien las mayúsculas, las tildes o los espacios.",
       "examples": [
        "Área 1"
       ]
@@ -7458,7 +7458,7 @@
        }
       ],
       "title": "Name",
-      "description": "Nuevo nombre. No puede repetirse. Si no se envía, no cambia."
+      "description": "Nuevo nombre. No puede repetirse en el torneo, aunque cambien las mayúsculas, las tildes o los espacios. Si no se envía, no cambia."
      },
      "color": {
       "anyOf": [

@@ -24,7 +24,7 @@ Los casos con ★ no coinciden con la API anterior a propósito, y las partidas 
 - `name`: de 1 a 60 caracteres, contados después de quitarle los espacios de los costados. Se guarda recortado.
 - `color`: `#` y seis cifras hexadecimales, en mayúsculas o minúsculas. Se guarda como llegó, sin recortar. Si no: 422 `string_pattern_mismatch`, `No tiene el formato esperado`, con `ctx` `{"pattern": "^#[0-9A-Fa-f]{6}$"}`.
 
-El nombre no puede ser igual al de otra área del mismo torneo: 409 `Ya hay un área con ese nombre en el torneo`. Se compara ya recortado y letra por letra. Un campo de más se ignora. Responde 201 con el área. Empieza con la cola vacía: no recibe combates sola.
+El nombre no puede ser igual al de otra área del mismo torneo: 409 `Ya hay un área con ese nombre en el torneo`. Se compara como los clubes de `rules/clubs.md`, sin mirar mayúsculas, tildes ni espacios de más: `Área 1`, `área 1` y `AREA  1` son la misma área (Pacha, 2026-12-31). Las que ya estaban guardadas no se tocan. Un campo de más se ignora. Responde 201 con el área. Empieza con la cola vacía: no recibe combates sola.
 
 | Caso | Situación | Resultado |
 |---|---|---|
@@ -32,7 +32,10 @@ El nombre no puede ser igual al de otra área del mismo torneo: 409 `Ya hay un �
 | newarea-02 | Nombre con espacios alrededor | 201, y se guarda sin ellos |
 | newarea-03 | El nombre ya existe en el torneo | 409 |
 | newarea-04 | Lo mismo, con espacios alrededor | 409 |
-| newarea-05 | Ya existe con otra mayúscula | 201 |
+| newarea-05 | Ya existe con otra mayúscula | 409 |
+| newarea-30 | Ya existe sin esa tilde | 409 |
+| newarea-31 | Ya existe, y llega con más espacios en medio | 409 |
+| newarea-32 | Empieza igual que otra, `Tatami A 2` | 201 |
 | newarea-06 | Ya existe en otro torneo | 201 |
 | newarea-07 | 60 emojis, con espacios alrededor | 201 |
 | newarea-08 | 61 caracteres | 422 `string_too_long`, `Puede tener hasta 60 caracteres` |
@@ -60,7 +63,7 @@ El nombre no puede ser igual al de otra área del mismo torneo: 409 `Ya hay un �
 
 ## Editar un área: `update_area`
 
-Cambia `name`, `color` o los dos, con las mismas reglas que al crear. Lo que no llega no cambia. Responde 200 con el área.
+Cambia `name`, `color` o los dos, con las mismas reglas que al crear. El nombre que el área ya tenía, letra por letra, vale aunque de antes haya otra casi igual: así se le puede cambiar el color. Lo que no llega no cambia. Responde 200 con el área.
 
 Un `null` no es un error de formato. Se mira después de buscar el área: 422 con el texto `Estos campos no pueden quedar vacíos: ` y los nombres de los campos, en el orden del contrato, separados por coma.
 
@@ -75,7 +78,13 @@ Un `null` no es un error de formato. Se mira después de buscar el área: 422 co
 | editarea-07 | `null` en un área que no existe | 404 `Área no encontrada` |
 | editarea-08 | El nombre que ya tenía | 200 |
 | editarea-09 | El de otra área del torneo, y un color nuevo | 409 `Ya hay un área con ese nombre en el torneo`, y no cambia nada |
-| editarea-10 | El de otra área, con otra mayúscula | 200 |
+| editarea-10 | El de otra área, con otra mayúscula, y un color nuevo | 409, y no cambia nada |
+| editarea-24 | El de otra área, con otra tilde, y un color nuevo | 409, y no cambia nada |
+| editarea-25 | El de otra área, con más espacios en medio, y un color nuevo | 409, y no cambia nada |
+| editarea-26 | El suyo, con otras mayúsculas, tildes y espacios en medio | 200, y se guarda como llegó |
+| editarea-27 | El que ya tenía, con espacios alrededor, y un color nuevo; de antes hay otra casi igual | 200 |
+| editarea-28 | El suyo con otra mayúscula; de antes hay otra casi igual | 409, y no cambia nada |
+| editarea-29 | Solo el color; de antes hay otra casi igual | 200 |
 | editarea-11 | El de un área de otro torneo | 200 |
 | editarea-12 | No existe | 404 `Área no encontrada` |
 | editarea-13 | No existe, y el nombre está vacío | 422 `string_too_short` |

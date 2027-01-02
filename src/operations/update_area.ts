@@ -16,7 +16,7 @@ export const update_area: Operation = async (call) => {
     const { status, ...saved } = findArea(sql, area_id);
     requireFilled(changes);
     const area = { ...saved, name: changes.name ?? saved.name, color: changes.color ?? saved.color };
-    requireFreeAreaName(sql, area.tournament_id, area.name, area_id);
+    if (area.name !== saved.name) requireFreeAreaName(sql, area.tournament_id, area.name, area_id);
     sql.exec("UPDATE areas SET name = ?, color = ? WHERE id = ?", area.name, area.color, area_id);
     return area;
   });
