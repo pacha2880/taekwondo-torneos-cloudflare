@@ -1,4 +1,6 @@
-import { NOW_SHOWN, NOW_STORED, type Case, athlete, automatic, bracket, category, detail, forfeit, fourFighters, loadRound, match, points, registration, round, scene, seeBracket, twoFighters, undo, withTournament, withdrawal } from "./scene.ts";
+import { EMPTY_AREA, EXHIBITION, hall, inCombat, OUT_OF_THE_QUEUES, pending, queued, queuesAre } from "./areas.ts";
+import { deleteArea, seeLive, watchLive } from "./requests.ts";
+import { NOW_SHOWN, NOW_STORED, type Case, type Row, type Scene, athlete, automatic, bracket, category, detail, forfeit, fourFighters, loadRound, match, points, registration, round, scene, seeBracket, twoFighters, undo, withTournament, withdrawal } from "./scene.ts";
 
 const finished = (base: ReturnType<typeof scene>) => withTournament({ status: "FINISHED" }, base);
 const oneRoundForRed = { round_scores: [round(1, 1, 1, 5, 3, 1)] };
@@ -6,6 +8,42 @@ const twoRoundsForRed = { round_scores: [round(1, 1, 1, 5, 3, 1), round(2, 1, 2,
 const exhibition = twoFighters({}, { brackets: [bracket(2, { category_id: null, name: "Exhibición 1" })], categories: [category(1, { rounds_to_win: 1 })], ...oneRoundForRed });
 const noContest = { status: "NO_CONTEST", winner_id: null };
 const NOT_FOUGHT = detail("Este combate no se pelea (pase directo, ganado sin pelear o sin combate): no admite rounds");
+
+const FINAL = 9;
+const withoutArea = (id: number, bracketId: number, values: Row = {}) => queued(id, bracketId, null, null, { ...withdrawal(1, 2), ...values });
+const beforeTheFinal = (bracketId = 1) => withoutArea(1, bracketId, { next_match_id: FINAL });
+const final = (areaId: number | null, position: number | null, values: Row = {}, bracketId = 1) => queued(FINAL, bracketId, areaId, position, { round_number: 2, slot: 0, athlete_red_id: null, athlete_blue_id: 1, ...values });
+const withoutRivals = { athlete_red_id: null, athlete_blue_id: null };
+const returned = (id: string, rows: Row[], place: { area_id: number; queue_position: number }, after: Record<number, Row>, more: Scene = {}): Case => ({ id, scene: hall(rows, more), request: undo(1), status: 200, body: { status: "pending", ...place }, after: { matches: after, categories: { 1: { area_id: 1 }, 2: { area_id: 2 }, 3: { area_id: null } } } });
+const areasShown = (...areas: [id: number, current: number | null, next: number[]][]) => ({ areas: areas.map(([id, current, next]) => ({ id, current_match: current && { id: current }, next_matches: next.map((matchId) => ({ id: matchId })) })) });
+const withARound = (...others: Row[]) => hall([withoutArea(1, 1, { status: "FINISHED" }), ...others], { round_scores: inCombat(1, ...others.filter(({ queue_position }) => queue_position === 1).map(({ id }) => id as number)) });
+
+const undoneWithoutArea: Case[] = [
+  returned("undo-11", [beforeTheFinal(), queued(2, 2, 1, 1), final(1, 2), queued(4, 2, 1, 3)], { area_id: 1, queue_position: 2 }, { ...queuesAre({ 1: [2, 1, FINAL, 4] }), [FINAL]: { area_id: 1, queue_position: 3, ...withoutRivals } }),
+  returned("undo-12", [beforeTheFinal(), ...pending(1, [2, 2]), final(2, 1), queued(4, 2, 2, 2)], { area_id: 2, queue_position: 1 }, queuesAre({ 1: [2], 2: [1, FINAL, 4] })),
+  returned("undo-13", [beforeTheFinal(), queued(2, 2, 1, 3), final(1, 5), queued(4, 2, 1, 7, points(1))], { area_id: 1, queue_position: 5 }, { 2: { queue_position: 3 }, [FINAL]: { queue_position: 6 }, 4: { area_id: 1, queue_position: 8 } }),
+  returned("undo-14", [withoutArea(1, 1), queued(2, 2, 1, 2), queued(3, 2, 1, 6, points(1))], { area_id: 1, queue_position: 7 }, { 2: { queue_position: 2 }, 3: { queue_position: 6 } }),
+  returned("undo-15", [withoutArea(1, 3), ...pending(1, [2, 1], [3, 1]), ...pending(2, [4, 2], [5, 2]), ...pending(EMPTY_AREA, [6, 2])], { area_id: EMPTY_AREA, queue_position: 2 }, queuesAre({ 1: [2, 3], 2: [4, 5], [EMPTY_AREA]: [6, 1] })),
+  returned("undo-16", [withoutArea(1, EXHIBITION), ...pending(1, [2, 1], [3, 1]), ...pending(2, [4, 2]), ...pending(EMPTY_AREA, [5, 2], [6, 2])], { area_id: 2, queue_position: 2 }, queuesAre({ 1: [2, 3], 2: [4, 1], [EMPTY_AREA]: [5, 6] })),
+  returned("undo-17", [withoutArea(1, 3), ...pending(1, [2, 1], [3, 1]), ...pending(2, [4, 2]), ...pending(EMPTY_AREA, [5, 2])], { area_id: 2, queue_position: 2 }, queuesAre({ 2: [4, 1], [EMPTY_AREA]: [5] })),
+  returned("undo-18", [beforeTheFinal(EXHIBITION), final(EMPTY_AREA, 1, {}, EXHIBITION)], { area_id: EMPTY_AREA, queue_position: 1 }, queuesAre({ [EMPTY_AREA]: [1, FINAL] })),
+  returned("undo-19", [beforeTheFinal(), final(null, null), ...pending(1, [2, 2])], { area_id: 1, queue_position: 2 }, { ...queuesAre({ 1: [2, 1] }), [FINAL]: OUT_OF_THE_QUEUES }),
+  { id: "undo-20", scene: withARound(queued(2, 2, 1, 2)), before: [undo(1)], request: seeLive(), status: 200, body: areasShown([1, 1, [2]], [2, null, []], [EMPTY_AREA, null, []]) },
+  { id: "undo-21", scene: withARound(queued(2, 2, 1, 1)), before: [undo(1)], request: seeLive(), status: 200, body: areasShown([1, 2, [1]], [2, null, []], [EMPTY_AREA, null, []]) },
+  {
+    id: "undo-22", scene: hall([queued(1, 1, 1, 1, { ...withdrawal(1, 2), next_match_id: FINAL }), queued(FINAL, 1, 1, 2, { ...withdrawal(1, 2), round_number: 2, slot: 0 }), ...pending(2, [4, 2])]),
+    before: [deleteArea(), undo(FINAL)], request: undo(1), status: 200, body: { status: "pending", area_id: EMPTY_AREA, queue_position: 1 },
+    after: { matches: queuesAre({ 2: [4], [EMPTY_AREA]: [1, FINAL] }), categories: { 1: { area_id: null } } },
+  },
+  returned("undo-23", [queued(1, 1, 1, 2, { ...withdrawal(1, 2), next_match_id: FINAL }), queued(2, 2, 1, 1), queued(4, 2, 1, 3), final(2, 1)], { area_id: 1, queue_position: 2 }, queuesAre({ 1: [2, 1, 4], 2: [FINAL] })),
+  {
+    id: "undo-24", scene: hall([beforeTheFinal(), final(1, 1), queued(4, 2, 1, 2)]), request: watchLive(), status: 200,
+    watched: [
+      { receives: ["retry: 3000", { event: "snapshot", data: areasShown([1, null, [FINAL, 4]], [2, null, []], [EMPTY_AREA, null, []]) }] },
+      { after: undo(1), receives: [{ event: "area", data: { id: 1, current_match: null, next_matches: [{ id: 1, queue_position: 1 }, { id: FINAL, queue_position: 2 }, { id: 4, queue_position: 3 }] } }] },
+    ],
+  },
+];
 
 export const matches: Case[] = [
   { id: "round-01", scene: twoFighters(), request: loadRound(99, 1, 5, 3), status: 404, body: detail("Combate no encontrado") },
@@ -51,6 +89,7 @@ export const matches: Case[] = [
   { id: "undo-08", scene: twoFighters({ ...withdrawal(2, 1), status: "FINISHED" }, oneRoundForRed), request: undo(1), status: 200, body: { status: "pending", in_combat: true, round_scores: [{ round_number: 1 }] } },
   { id: "undo-09", scene: twoFighters({ ...withdrawal(2, 1), status: "FINISHED" }, { round_scores: [round(1, 1, 1, 3, 5, 2), round(2, 1, 2, 3, 5, 2)] }), request: undo(1), status: 409, body: detail("Los rounds cargados ya le dan la victoria por puntos a un lado: no hay un retiro para deshacer") },
   { id: "undo-10", scene: twoFighters({ ...withdrawal(2, 1), status: "FINISHED" }, { round_scores: [round(1, 1, 1, 5, 3, 1), round(2, 1, 2, 3, 5, 2)] }), request: undo(1), status: 200, body: { status: "pending", in_combat: true } },
+  ...undoneWithoutArea,
 
   { id: "bracket-01", scene: scene(), request: seeBracket(99), status: 404, body: detail("Categoría no encontrada") },
   { id: "bracket-02", scene: scene(), request: seeBracket(), status: 404, body: detail("Esta categoría todavía no tiene una llave") },
