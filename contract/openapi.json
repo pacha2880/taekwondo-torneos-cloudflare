@@ -569,7 +569,7 @@
      "Atletas"
     ],
     "summary": "Actualizar un atleta",
-    "description": "Modifica solo los campos que se envían (un `null` en un campo que no sea `ci` ni `height_cm` se ignora). `has_no_ci` en `true` borra el CI: enviar `ci` en `null` o vacío sin esa declaración responde 422. `height_cm` con `null` la borra. Si el cambio de **género, peso, grado o fecha de nacimiento** afecta inscripciones: en un torneo en `in_progress` se rechaza (409) si el atleta deja de cumplir las reglas de su categoría; en un torneo en `registration_open` o `weigh_in`, si deja de cumplirlas hay que confirmar con `confirm_withdrawal=true` (sin la confirmación responde 409 con las categorías afectadas y no cambia nada) y entonces su inscripción pasa sola a la categoría de la misma modalidad (combate o poomsae) del mismo torneo donde ahora encaja (en combate, pesaje `pending` sin pesos; `moved_registrations`) o, si no encaja en ninguna, se la retira (`withdrawn_category_ids`); en un torneo finalizado se permite y la inscripción no se toca. La respuesta trae `similar_athlete_ids` (atletas parecidos, sin contarse a sí mismo). Requiere token.",
+    "description": "Modifica solo los campos que se envían (un `null` en un campo que no sea `ci` ni `height_cm` se ignora). `has_no_ci` en `true` borra el CI: enviar `ci` en `null` o vacío sin esa declaración responde 422. `height_cm` con `null` la borra. Si el cambio de **género, peso, grado o fecha de nacimiento** afecta inscripciones: en un torneo en `in_progress` se rechaza (409) si el atleta deja de cumplir las reglas de su categoría; en un torneo en `registration_open` o `weigh_in`, si deja de cumplirlas hay que confirmar con `confirm_withdrawal=true` (sin la confirmación responde 409 con las categorías afectadas y no cambia nada) y entonces su inscripción pasa sola a la categoría de la misma modalidad (combate o poomsae) del mismo torneo donde ahora encaja (en combate, pesaje `pending` sin pesos; `moved_registrations`) o, si no encaja en ninguna, se la retira (`withdrawn_category_ids`); en un torneo finalizado se permite y la inscripción no se toca. Un club nuevo pasa también a sus inscripciones de los torneos sin finalizar; las de uno finalizado conservan el club con el que compitió. La respuesta trae `similar_athlete_ids` (atletas parecidos, sin contarse a sí mismo). Requiere token.",
     "operationId": "update_athlete",
     "security": [
      {
@@ -3457,7 +3457,7 @@
      "Combates"
     ],
     "summary": "Corregir el resultado de un combate ya cargado",
-    "description": "Solo el admin. Reemplaza el resultado entero del combate (rounds, motivo y ganador) y anota en la bitácora quién, cuándo y el resultado de justo antes. Con `win_method` `points` (por defecto) el ganador sale de los rounds: ninguno puede empatar, el último es el que le da `rounds_to_win` a un lado y no antes, y un `winner_id` distinto al que sale es 422. Un `winner_id` que no es uno de los dos lados también es 422. Con `withdrawal` o `disqualification`, `winner_id` es obligatorio y los rounds pueden ser menos o ninguno (422 si ya le dan `rounds_to_win` al otro lado). Se corrige un combate `finished` o un `walkover` con `forfeited_athlete_id`; un pase directo, un `walkover` automático, un `no_contest` o un combate pendiente responden 409. Solo con el torneo en curso (`finish` cierra las correcciones) y hasta `correction_window_minutes` después de cargado el resultado (`finished_at`, que no cambia con la corrección); pasado el plazo, 409. Si cambia el ganador, el nuevo ocupa su lugar en el combate siguiente (con la inspección de ese lado en `false`) mientras ese combate no se haya peleado: si ya tiene rounds o no está pendiente, 409 y no cambia nada. El podio y el ranking se recalculan solos. Requiere token.",
+    "description": "Solo el admin. Reemplaza el resultado entero del combate (rounds, motivo y ganador) y anota en la bitácora quién, cuándo y el resultado de justo antes. Con `win_method` `points` (por defecto) el ganador sale de los rounds: ninguno puede empatar, el último es el que le da `rounds_to_win` a un lado y no antes, y un `winner_id` distinto al que sale es 422. Un `winner_id` que no es uno de los dos lados también es 422. Con `withdrawal` o `disqualification`, `winner_id` es obligatorio y los rounds pueden ser menos o ninguno (422 si ya le dan `rounds_to_win` al otro lado). Se corrige un combate `finished` o un `walkover` con `forfeited_athlete_id`; un pase directo, un `walkover` automático, un `no_contest` o un combate pendiente responden 409. Solo con el torneo en curso (`finish` cierra las correcciones) y hasta `correction_window_minutes` después de cargado el resultado (`finished_at`, que no cambia con la corrección); pasado el plazo, 409. Si cambia el ganador, el nuevo ocupa su lugar en el combate siguiente (con la inspección de ese lado en `false`) mientras ese combate no se haya peleado: si ya tiene rounds o terminó peleado o por un retiro, 409 y no cambia nada. Si ese combate fue un `walkover` automático, el nuevo también lo gana, y se hace lo mismo con el que le sigue. El podio y el ranking se recalculan solos. Requiere token.",
     "operationId": "create_match_correction",
     "security": [
      {
@@ -5035,7 +5035,7 @@
      "Premiación"
     ],
     "summary": "Premiación: el lugar de cada competidor",
-    "description": "Una fila por inscripción de cada categoría, ordenadas por categoría (como `GET /categories`) y por lugar; los que todavía no tienen lugar, al final. `place_min` y `place_max` son el lugar o el rango en que quedó al ser eliminado (1, 2, 3, 4, 5–8, 9–16…); son nulos mientras sigue compitiendo, si quedó descalificado en el pesaje y en Festival. Los lugares 1 a 3 son los del podio. Las llaves de exhibición no aparecen. En poomsae, `place_min` y `place_max` son iguales: el lugar de su medalla si la lleva y, si no, el de la clasificación; sin puntaje, nulos. Trae si ya se entregó lo suyo (`award_delivered`, con la hora en UTC y quién lo marcó), pero no qué se entrega: lo decide la persona. Nunca trae CI, fecha de nacimiento ni peso. Solo con el torneo en curso o finalizado. Requiere token con el rol de premiación (`awards`) o admin.",
+    "description": "Una fila por inscripción de cada categoría, ordenadas por categoría (como `GET /categories`) y por lugar; los que todavía no tienen lugar, al final. `place_min` y `place_max` son el lugar o el rango en que quedó al ser eliminado (1, 2, 3, 4, 5–8, 9–16…); son nulos mientras sigue compitiendo, si quedó descalificado en el pesaje y en Festival. Los lugares 1 a 3 son los del podio. Las llaves de exhibición no aparecen. En poomsae, `place_min` y `place_max` son iguales: el lugar de su medalla si la lleva y, si no, el de la clasificación; sin puntaje, o si es el único inscrito y no llegó al mínimo de ninguna medalla, nulos. Trae si ya se entregó lo suyo (`award_delivered`, con la hora en UTC y quién lo marcó), pero no qué se entrega: lo decide la persona. Nunca trae CI, fecha de nacimiento ni peso. Solo con el torneo en curso o finalizado. Requiere token con el rol de premiación (`awards`) o admin.",
     "operationId": "list_awards",
     "security": [
      {
@@ -5119,7 +5119,7 @@
      "Premiación"
     ],
     "summary": "Marcar que recibió su premio",
-    "description": "Marca como entregado lo que le tocaba al competidor (medalla o certificado), con la hora del servidor y el usuario que lo marcó. Repetirlo no cambia nada. 409 si todavía no tiene lugar (sigue compitiendo, quedó descalificado en el pesaje o es de poomsae y no tiene puntaje), salvo en Festival, donde todos reciben; y 409 si el torneo no está en curso ni finalizado. Requiere token con el rol de premiación (`awards`) o admin.",
+    "description": "Marca como entregado lo que le tocaba al competidor (medalla o certificado), con la hora del servidor y el usuario que lo marcó. Repetirlo no cambia nada. 409 si todavía no tiene lugar (sigue compitiendo, quedó descalificado en el pesaje o es de poomsae y no tiene puntaje o, siendo el único inscrito, no llegó al mínimo), salvo en Festival, donde todos reciben; y 409 si el torneo no está en curso ni finalizado. Requiere token con el rol de premiación (`awards`) o admin.",
     "operationId": "mark_award_delivered",
     "security": [
      {
@@ -5658,7 +5658,7 @@
      "Cuentas"
     ],
     "summary": "Actualizar un atleta de mi cuenta",
-    "description": "La misma regla que `PATCH /athletes/{id}`: solo cambian los campos enviados. Un CI repetido responde 409 con el mensaje para pedírselo al organizador. Si el cambio de género, peso, grado o fecha de nacimiento lo saca de una categoría con inscripciones abiertas, hay que confirmar con `confirm_withdrawal=true` y su inscripción pasa sola a la categoría de la misma modalidad donde ahora encaja (`moved_registrations`) o, si no encaja en ninguna, se la retira (`withdrawn_category_ids`); sin la confirmación, 409 con las categorías; con el torneo en pesaje o en curso, 409 sin remedio para la cuenta: esa corrección la hace el admin; en uno finalizado la inscripción no se toca. `similar_athlete_ids` avisa de atletas parecidos.",
+    "description": "La misma regla que `PATCH /athletes/{id}`: solo cambian los campos enviados. Un CI repetido responde 409 con el mensaje para pedírselo al organizador. Si el cambio de género, peso, grado o fecha de nacimiento lo saca de una categoría con inscripciones abiertas, hay que confirmar con `confirm_withdrawal=true` y su inscripción pasa sola a la categoría de la misma modalidad donde ahora encaja (`moved_registrations`) o, si no encaja en ninguna, se la retira (`withdrawn_category_ids`); sin la confirmación, 409 con las categorías; con el torneo en pesaje o en curso, 409 sin remedio para la cuenta: esa corrección la hace el admin; en uno finalizado la inscripción no se toca. Un club nuevo pasa también a sus inscripciones de los torneos en `registration_open`; desde el pesaje conservan el que tenían, y solo el admin puede cambiarlo hasta que el torneo finaliza. `similar_athlete_ids` avisa de atletas parecidos.",
     "operationId": "update_my_athlete",
     "security": [
      {
@@ -8021,7 +8021,7 @@
        }
       ],
       "title": "Place Min",
-      "description": "Mejor lugar posible: 1, 2, 3… Nulo mientras sigue compitiendo, si quedó descalificado en el pesaje o en Festival.",
+      "description": "Mejor lugar posible: 1, 2, 3… Nulo mientras sigue compitiendo, si quedó descalificado en el pesaje, si es el único inscrito de poomsae y no llegó al mínimo de ninguna medalla, o en Festival.",
       "examples": [
        5
       ]

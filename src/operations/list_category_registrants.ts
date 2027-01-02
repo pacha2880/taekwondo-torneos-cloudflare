@@ -23,7 +23,7 @@ export const list_category_registrants: Operation = async (call) => {
       `SELECT athlete_id, athletes.name, clubs.name AS club, weigh_in_status
       FROM registrations
       JOIN athletes ON athletes.id = athlete_id
-      JOIN clubs ON clubs.id = club_id
+      JOIN clubs ON clubs.id = registrations.club_id
       WHERE category_id = ?
       ORDER BY athletes.name, athlete_id`,
       category_id,

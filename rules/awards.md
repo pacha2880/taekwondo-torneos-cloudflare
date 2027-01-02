@@ -10,7 +10,7 @@ Las cuatro operaciones piden que el torneo esté `IN_PROGRESS` o `FINISHED`. Si 
 
 1. Categoría Festival, o quedó `DISQUALIFIED` o `NO_SHOW` en el pesaje: los dos nulos.
 2. Lleva medalla: 1, 2 o 3.
-3. Poomsae: el `place` de su clasificación (`rules/poomsae.md`), o nulos si no tiene puntaje.
+3. Poomsae: el `place` de su clasificación (`rules/poomsae.md`), o nulos si no tiene puntaje. El único inscrito que no lleva medalla no llegó a ningún mínimo: nulos, aunque en la clasificación siga primero.
 4. Perdió un combate de su llave, `FINISHED` o `WALKOVER`: el rango de los que pierden en esa ronda. En una llave de 16 es 9–16 en la primera, 5–8 en la segunda y 3–4 en la semifinal. Con la final decidida, quien perdió la semifinal sin llevar medalla queda en 4–4.
 5. Si no, nulos: sigue compitiendo.
 
@@ -46,7 +46,7 @@ En los casos, la llave de 4 es 1 contra 2, y 3 contra 4.
 | awards-20 | Poomsae, uno solo con oro | 1 |
 | awards-21 | Poomsae, uno solo con plata | 2 |
 | awards-22 | Poomsae, uno solo con bronce | 3 |
-| awards-23 | Poomsae, uno solo que no llega a ningún mínimo | 1, sin medalla |
+| awards-23 | Poomsae, uno solo que no llega a ningún mínimo | nulo, sin medalla |
 | awards-24 | Poomsae, un ausente | nulo |
 | awards-25 | Tres categorías y una llave de exhibición | por categoría, con el nombre de cada una; la exhibición no aparece |
 | awards-26 | Sin inscritos | lista vacía |
@@ -61,6 +61,8 @@ En los casos, la llave de 4 es 1 contra 2, y 3 contra 4.
 | awards-35 | Un usuario del equipo con rol `ADMIN` | 200 |
 | awards-36 | Un atleta con CI, fecha de nacimiento, peso y estatura | no sale ninguno de los cuatro |
 | awards-37 | Falta la final, y un finalista perdió una exhibición | sigue sin lugar |
+| awards-38 | Poomsae, uno solo con 1 y mínimos nulos | 1 |
+| awards-39 | Poomsae, dos inscritos: uno no llega a ningún mínimo y el otro no tiene puntaje | 1, y el otro nulo |
 
 ## Marcar un premio entregado: `mark_award_delivered`
 
@@ -70,7 +72,8 @@ No lleva cuerpo. Responde 200 con la fila de esa inscripción, como en `list_awa
 2. El torneo no empezó: 409.
 3. Ya estaba entregado: 200, sin cambiar nada, aunque ya no tenga lugar.
 4. Está marcado ausente en poomsae: 409 `Está marcado ausente en poomsae: no tiene lugar`.
-5. No tiene lugar: 409 `Todavía no tiene lugar: sigue compitiendo o quedó descalificado en el pesaje`. En Festival todos reciben, sin lugar.
+5. Tiene puntaje de poomsae y no tiene lugar: 409 `No llegó al puntaje mínimo: no tiene lugar`.
+6. No tiene lugar: 409 `Todavía no tiene lugar: sigue compitiendo o quedó descalificado en el pesaje`. En Festival todos reciben, sin lugar.
 
 Guarda la hora y el nombre de quien lo marcó.
 
@@ -96,6 +99,9 @@ Guarda la hora y el nombre de quien lo marcó.
 | deliver-18 | Se desmarca, y otro lo marca de nuevo | la hora y el nombre nuevos |
 | deliver-19 | Pierde su último round, y se le entrega | 200, lugar 2 |
 | deliver-20 | En preparación, la premiación | 409, no 404 |
+| deliver-21 | Poomsae, uno solo que no llega a ningún mínimo | 409, con su texto |
+| deliver-22 | Lo mismo, y ya estaba entregado | 200, sin lugar y sin cambiar nada |
+| deliver-23 | Poomsae, uno solo sin puntaje | 409 `Todavía no tiene lugar…` |
 
 ## Desmarcar: `unmark_award_delivered`
 
@@ -114,6 +120,7 @@ Mismos 404 y 409 del estado. Borra la hora y el nombre. Responde 200 con la fila
 | undeliver-09 | Sin token | 401, y no cambia nada |
 | undeliver-10 | Un usuario del equipo con rol `ADMIN` | 200 |
 | undeliver-11 | En preparación, la premiación | 409, no 404 |
+| undeliver-12 | Poomsae, uno solo que no llega a ningún mínimo, entregado | 200, sin lugar y sin la entrega |
 
 ## Ver el acta: `get_scoresheet`
 

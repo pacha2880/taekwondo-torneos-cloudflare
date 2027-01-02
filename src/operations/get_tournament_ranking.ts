@@ -5,17 +5,16 @@ import { calculateOnce, requirePublishedResults } from "../published_results";
 import { integer, validate } from "../validation";
 
 function calculateRanking(sql: SqlStorage, tournamentId: number) {
-  const awards = findMedals(sql, tournamentId).flatMap(({ gold, silver, bronze, without_fight, has_bracket }) => [
-    { athlete_id: gold, counts_as: without_fight && !has_bracket ? "without_fight" : "gold" },
-    { athlete_id: silver, counts_as: "silver" },
-    { athlete_id: bronze, counts_as: "bronze" },
-  ]);
+  const awards = findMedals(sql, tournamentId).flatMap(({ gold, silver, bronze, without_fight, has_bracket, entries }) => {
+    const countsAs = new Map([[gold, without_fight && !has_bracket ? "without_fight" : "gold"], [silver, "silver"], [bronze, "bronze"]]);
+    return entries.filter(({ athlete_id }) => countsAs.has(athlete_id)).map(({ athlete_id, club_id }) => ({ club_id, counts_as: countsAs.get(athlete_id) }));
+  });
   return sql
     .exec(
       `WITH awards AS (
-        SELECT value ->> 'athlete_id' AS athlete_id, value ->> 'counts_as' AS counts_as FROM json_each(?)
+        SELECT value ->> 'club_id' AS club_id, value ->> 'counts_as' AS counts_as FROM json_each(?)
         UNION ALL
-        SELECT athlete_id, 'festival'
+        SELECT club_id, 'festival'
         FROM categories
         JOIN age_divisions ON age_divisions.id = age_division_id
         JOIN registrations ON category_id = categories.id
@@ -35,7 +34,6 @@ function calculateRanking(sql: SqlStorage, tournamentId: number) {
         sum(counts_as = 'without_fight') AS without_fight,
         sum(counts_as = 'festival') AS festival
       FROM awards
-      JOIN athletes ON athletes.id = athlete_id
       JOIN clubs ON clubs.id = club_id
       JOIN tournaments ON tournaments.id = ?
       GROUP BY club_id

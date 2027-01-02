@@ -67,7 +67,9 @@ La clave es propia de este servidor. Se crea en el repo `pacha-hub`, con el clie
 
 ## Los correos de cierre
 
-Al cerrar las inscripciones, cada cuenta recibe la lista de sus atletas y el organizador una copia. Salen por Brevo cuando GitHub tiene los secretos `BREVO_API_KEY`, `MAIL_FROM` (un remitente verificado en Brevo) y, para la copia, `ORGANIZER_EMAIL`. El CI los pasa a Cloudflare al publicar. Sin ellos, los correos quedan retenidos en la bandeja y todo lo demás funciona. Para apagarlos después hay que borrarlos en los dos lados, como las alertas.
+**Están apagados a propósito** (2026-12-31): la familia verá en la página que su atleta está inscrito, cuando el frontend lo haga ([CONTRACT.md](CONTRACT.md)). El porqué está en [MEMORY.md](MEMORY.md). Al cerrar las inscripciones los correos se arman igual, pero quedan retenidos en la bandeja y no sale ninguno. Todo lo demás funciona.
+
+Para activarlos, lee antes la fila «Si algún día se activan los correos» de [MEMORY.md](MEMORY.md): hay cosas que programar primero. Salen por Brevo cuando GitHub tiene los secretos `BREVO_API_KEY` y `MAIL_FROM` (un remitente verificado en Brevo), los dos; con uno solo no sale nada y el CI avisa. `ORGANIZER_EMAIL` es optativo: con él, el organizador recibe una copia. El CI los pasa a Cloudflare al publicar. Para apagarlos después hay que borrarlos en los dos lados, como las alertas.
 
 ## Las familias
 

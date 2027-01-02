@@ -1,3 +1,4 @@
+import { competingClubInSql } from "./competing_club";
 import { isDisqualifiedInSql } from "./disqualification";
 import { shownOption, shownTime } from "./stored_values";
 
@@ -36,7 +37,9 @@ export function showMatchesWithPlace(sql: SqlStorage, column: "id" | "bracket_id
       matches.winner_id, winner.name AS winner_name,
       matches.next_match_id, matches.forfeited_athlete_id, matches.status, matches.area_id, matches.queue_position, matches.phase,
       matches.red_inspected, matches.blue_inspected, matches.finished_at, matches.win_method,
-      matches.bracket_id, red.club_id AS red_club_id, blue.club_id AS blue_club_id
+      matches.bracket_id,
+      coalesce(red_registration.club_id, ${competingClubInSql("red.id", "brackets.tournament_id")}) AS red_club_id,
+      coalesce(blue_registration.club_id, ${competingClubInSql("blue.id", "brackets.tournament_id")}) AS blue_club_id
     FROM matches
     JOIN brackets ON brackets.id = matches.bracket_id
     LEFT JOIN athletes AS red ON red.id = matches.athlete_red_id

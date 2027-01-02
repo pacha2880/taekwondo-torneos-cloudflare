@@ -1,6 +1,6 @@
 # Cupos gratis en un día de torneo
 
-**Con 600 teléfonos mirando entra: el cupo más usado son las filas leídas, con el 39 %, y el 42 % con la pantalla en vivo.** Los seis quedan debajo del 50 %. Las cuentas de abajo que parten de «39,3 %» no suman todavía ese 2,5 %, ni el 0,1 % que agregó mirar al despertar si hay un torneo por cerrar.
+**Con 600 teléfonos mirando entra: el cupo más usado son las filas leídas, con el 38 %, y el 40 % con la pantalla en vivo.** Los seis quedan debajo del 50 %. Las cuentas de abajo que parten de «39,3 %» son de antes de la tarea 112, que bajó el día en 70.240 filas (2027-01-01), así que queda un poco más de lo que dicen. Tampoco suman todavía ese 2,5 %, ni el 0,1 % que agregó mirar al despertar si hay un torneo por cerrar.
 
 Medido el 2026-12-29 con un torneo inventado de 300 inscritos. Las filas por pedido son medidas; cuánta gente mira y cuántas veces es un supuesto, y el total del día es la multiplicación.
 
@@ -11,9 +11,9 @@ Medido el 2026-12-29 con un torneo inventado de 300 inscritos. Las filas por ped
 | Pedidos al Worker | 100.000 por día | 10.761 | 10,8 % |
 | Pedidos al Durable Object | 100.000 por día | 10.761 | 10,8 % |
 | Duración del Durable Object | 13.000 GB-s por día | 4.608, como máximo | 35,4 % |
-| **Filas leídas** | **5.000.000 por día** | **1.969.209** | **39,4 %** |
+| **Filas leídas** | **5.000.000 por día** | **1.898.969** | **38,0 %** |
 | Filas escritas | 100.000 por día | 5.265 | 5,3 % |
-| Espacio | 5 GB en total | 0,27 MB | menos de 0,01 % |
+| Espacio | 5 GB en total | 0,28 MB | menos de 0,01 % |
 
 - **Fuentes oficiales:** [precios de Workers](https://developers.cloudflare.com/workers/platform/pricing/), [límites de Workers](https://developers.cloudflare.com/workers/platform/limits/), [precios de Durable Objects](https://developers.cloudflare.com/durable-objects/platform/pricing/), [límites de Durable Objects](https://developers.cloudflare.com/durable-objects/platform/limits/) y [ciclo de vida](https://developers.cloudflare.com/durable-objects/concepts/durable-object-lifecycle/). La red de la sesión no abre esas páginas: las cifras se leyeron el 2026-12-29 en los extractos de una búsqueda limitada a ese dominio.
 - **Al pasar un tope**, las operaciones de ese tipo fallan hasta las 00:00 UTC, las 20:00 en Bolivia. Como toda operación lee filas, también se frenaría la carga de resultados.
@@ -26,18 +26,18 @@ El torneo medido tiene 40 llaves de 2, 3, 5, 8 y 12 inscritos (240 personas), 30
 
 | Operación | Pedidos | Por qué | Filas leídas por pedido | Filas leídas en el día | Filas escritas en el día |
 |---|---:|---|---:|---:|---:|
-| `start_tournament` | 1 | se inicia una vez | 9.686 | 9.686 | 2.249 |
+| `start_tournament` | 1 | se inicia una vez | 9.446 | 9.446 | 2.249 |
 | `create_round_score` | 540 | 200 combates, 180 peleados y todos a tres rounds, el máximo | 31,8 | 17.164 | 1.943 |
 | `forfeit_match` | 30 | un retiro cada 10 combates, más los 10 que se deshacen | 35,9 | 1.077 | 55 |
 | `undo_forfeit` | 10 | un retiro mal cargado cada 20 combates | 24 | 240 | 18 |
 | `get_bracket` | 6.580 | 600 teléfonos la miran 10 veces y la mesa la recarga tras cada uno de los 580 cambios | 121,6 | 800.292 | 0 |
-| `list_tournament_podiums` | 2.400 | 600 teléfonos los miran 3 veces y una pantalla los pide cada minuto | 1.730 al calcular, 2 al mirar | 436.800 | 500 |
-| `get_tournament_ranking` | 1.200 | 600 teléfonos lo miran 2 veces | 1.973 al calcular, 2 al mirar | 495.150 | 500 |
+| `list_tournament_podiums` | 2.400 | 600 teléfonos los miran 3 veces y una pantalla los pide cada minuto | 1.609 al calcular, 2 al mirar | 406.550 | 500 |
+| `get_tournament_ranking` | 1.200 | 600 teléfonos lo miran 2 veces | 1.814 al calcular, 2 al mirar | 455.400 | 500 |
 | Despertar el objeto | hasta 3.600 | se duerme a los 10 s sin pedidos; al despertar comprueba que las tablas existan y, si no hay una alarma puesta, busca torneos por cerrar: una fila más por cada torneo guardado | 58 | 208.800 | 0 |
 
 - Los 600 teléfonos son uno por inscrito y uno por acompañante. Se eligieron antes de ver las filas y no se ajustaron después.
 - Las lecturas se midieron con todos los combates resueltos y las notas de poomsae cargadas, que es cuando más filas hay. `get_bracket` es el promedio de lo que ve cada competidor: el de una llave de 12 lee más que el de una de 2.
-- Cada teléfono lee unas 1.226 filas en el día. Con estos supuestos, el 50 % se pasa con unos 1.035 teléfonos y el cupo entero con unos 3.070.
+- Cada teléfono lee unas 1.226 filas en el día. Con estos supuestos, el 50 % se pasa con unos 1.090 teléfonos y el cupo entero con unos 3.130.
 - Inscribir a los 300 y armar el torneo escribe 2.644 filas más. Aun si fuera el mismo día, las escritas quedan en 7,9 %.
 
 ## Ver las categorías
@@ -117,7 +117,7 @@ Medido el 2026-12-30 con el código publicado, en `test/quota.test.ts`: el torne
 | La primera vez, o después de un cambio que no dice qué llave tocó | | 2.153 al empezar y 4.072 al terminar | |
 | `get_match` | | 17 | |
 
-- **Suma 2,5 % al cupo: el día queda en 41,8 %.** Es la suma de las tres primeras filas menos los 17.164 que `create_round_score` ya contaba arriba.
+- **Suma 2,5 % al cupo: el día queda en 40,5 %.** Es la suma de las tres primeras filas menos los 17.164 que `create_round_score` ya contaba arriba.
 - **Lo que pesa son los demás cambios.** Cada vez que alguien edita un atleta, mueve un combate o crea un club con gente mirando, se lee todo de nuevo. Con 100 en el día son hasta 8,1 % más, y se pasa el 50 % con unos 100. Calcular los podios o el ranking también escribe, pero no obliga a leer nada: no se ve en la pantalla.
 - Si nadie tiene abierta la pantalla, el objeto se duerme a los 10 segundos y olvida lo que tenía. Pedir la foto cada tanto lee entonces todo cada vez: 1.000 fotos así son de 43 % a 81 % del cupo. La aplicación tiene que usar el stream y dejar la foto como respaldo.
 
@@ -149,11 +149,11 @@ Medido el 2026-12-30 al preparar el grupo 8, con el código de ensayo, que no se
 | `create_poomsae_score_correction` | 42 |
 | `list_poomsae_score_corrections`, con una | 5 |
 | `get_poomsae_ranking`, de 10 | 53 |
-| `list_awards`, medido con el código publicado en `test/quota.test.ts` | 2.420 |
-| `mark_award_delivered`, en una llave de 12, medido con el código publicado en `test/quota.test.ts` | 170 |
+| `list_awards`, medido con el código publicado en `test/quota.test.ts` | 2.120 |
+| `mark_award_delivered`, en una llave de 12, medido con el código publicado en `test/quota.test.ts` | 146 |
 | `unmark_award_delivered`, `get_scoresheet`, en una llave de 12, con la pantalla en vivo ya en memoria | 144 y 143 |
 
-- **Entregar los 300 premios es 1 % del cupo**, contando 170 filas cada uno y si se lee solo la categoría de cada inscripción. Leer el torneo entero en cada entrega sería 14,5 %.
+- **Entregar los 300 premios es 1 % del cupo**, contando 146 filas cada uno y si se lee solo la categoría de cada inscripción. Leer el torneo entero en cada entrega sería 14,5 %.
 - **Lo que pesa es `list_awards`.** Desde el 42,9 % del día con todo lo demás, el 50 % se pasa con unas 145 listas. La pantalla de premiación tiene que pedirla una vez y cambiar cada fila con lo que responde la entrega, no volver a pedirla.
 - **La clasificación es pública.** Mil pedidos son 1,1 % del cupo.
 
@@ -209,4 +209,4 @@ Antes, `list_tournament_podiums` y `get_tournament_ranking` recorrían el torneo
 - No se mide el tiempo de procesador por pedido.
 - Todo salió de la prueba local, con el mismo motor que usa Cloudflare; no se comparó con el panel de la cuenta.
 
-La prueba está en `test/quota.test.ts` y falla si cambia lo que gasta una operación. Entonces hay que corregir también este archivo. El despertar se mide con una copia de la consulta de `src/database.ts`, y si esa consulta cambia, hay que cambiar la copia; más lo que lee `scheduleIfForgotten`.
+La prueba está en `test/quota.test.ts` y falla si cambia lo que gasta una operación. Entonces hay que corregir también este archivo. El despertar se mide con `createMissingTables` de `src/database.ts` y con `scheduleIfForgotten`.

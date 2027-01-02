@@ -1,6 +1,6 @@
 import { requireRole } from "../access";
 import type { Operation } from "../api";
-import { findMatch, findRoundWinner, replaceWinnerInNextMatch, resultByForfeit, resultByPoints, saveResult, saveRound, wasFought, winMethod } from "../match_progress";
+import { findMatch, findMatchesReachedByWinner, findRoundWinner, replaceWinnerInReachedMatches, resultByForfeit, resultByPoints, saveResult, saveRound, isResolvedOrHasRounds, wasWonAutomatically, winMethod } from "../match_progress";
 import { showMatches } from "../match_view";
 import { Problem } from "../problems";
 import { havePassedMinutesSince, storedNow, storedOption } from "../stored_values";
@@ -17,8 +17,8 @@ type Round = { round_number: number; red_points: number; blue_points: number; ro
 function findCorrectableMatch(sql: SqlStorage, matchId: number) {
   const match = findMatch(sql, matchId);
   if (match.tournament_status !== "IN_PROGRESS") throw new Problem(409, "Solo se puede corregir un combate con el torneo en curso");
-  const { status, forfeited_athlete_id, athlete_red_id, athlete_blue_id, finished_at, correction_window_minutes } = match;
-  const hasLoadedResult = status === "FINISHED" || (status === "WALKOVER" && forfeited_athlete_id !== null);
+  const { status, athlete_red_id, athlete_blue_id, finished_at, correction_window_minutes } = match;
+  const hasLoadedResult = status === "FINISHED" || (status === "WALKOVER" && !wasWonAutomatically(match));
   if (!hasLoadedResult || athlete_red_id === null || athlete_blue_id === null || finished_at === null)
     throw new Problem(409, "Solo se corrige un combate con un resultado cargado (no un pase directo, un ganado sin pelear automático ni uno pendiente)");
   if (havePassedMinutesSince(finished_at, correction_window_minutes!)) throw new Problem(409, "Pasó el plazo para corregir este combate");
@@ -66,7 +66,7 @@ export const create_match_correction: Operation = async (call) => {
 
   const corrected = liveBoards.saveMatch(match_id, () => {
     const match = findCorrectableMatch(sql, match_id);
-    const { athlete_red_id, athlete_blue_id, next_match_id } = match;
+    const { athlete_red_id, athlete_blue_id } = match;
     const tied = round_scores.findIndex(({ red_points, blue_points }) => red_points === blue_points);
     if (tied >= 0) throw new Problem(422, `El round ${tied + 1} no puede terminar en empate`);
     if (winner_id !== null && winner_id !== athlete_red_id && winner_id !== athlete_blue_id) throw new Problem(422, "El ganador no es uno de los dos lados del combate");
@@ -74,14 +74,14 @@ export const create_match_correction: Operation = async (call) => {
 
     const result = readResult(match, { rounds, win_method, winner_id }, username);
 
-    const nextMatch = next_match_id === null || result.winnerId === match.winner_id ? null : findMatch(sql, next_match_id);
-    if (nextMatch && wasFought(nextMatch)) throw new Problem(409, "El combate siguiente ya se peleó: no se puede cambiar el ganador");
+    const reached = result.winnerId === match.winner_id ? [] : findMatchesReachedByWinner(sql, match);
+    if (reached.some((next) => isResolvedOrHasRounds(next) && !wasWonAutomatically(next))) throw new Problem(409, "El combate siguiente ya se peleó: no se puede cambiar el ganador");
 
     saveCorrection(sql, match_id, username);
     sql.exec("DELETE FROM round_scores WHERE match_id = ?", match_id);
     for (const round of rounds) saveRound(sql, match_id, round, username);
     saveResult(sql, match_id, result, match.finished_at);
-    if (nextMatch) replaceWinnerInNextMatch(sql, match, result.winnerId);
+    replaceWinnerInReachedMatches(sql, match, reached, result.winnerId);
     return showMatches(sql, "id", match_id)[0];
   });
   return http.json(corrected);

@@ -1,7 +1,7 @@
 import { runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { expect, test } from "vitest";
-import { athlete, category, ranking, registration, scene } from "../cases/scene";
+import { athlete, category, ranking, registration, scene, withClubInEachRegistration } from "../cases/scene";
 import { createApi } from "../src/api";
 import { DATABASE_NAME } from "../src/index";
 
@@ -22,7 +22,7 @@ const festivalOfTwoTournaments = () => {
 
 test("el ranking de un torneo no suma el Festival de otro", async () => {
   const clubs = await runInDurableObject(env.DATABASE.getByName(DATABASE_NAME), async (_, { storage }) => {
-    for (const [table, rows] of Object.entries(festivalOfTwoTournaments()))
+    for (const [table, rows] of Object.entries(withClubInEachRegistration(festivalOfTwoTournaments())))
       for (const row of rows) storage.sql.exec(`INSERT INTO ${table} (${Object.keys(row).join(", ")}) VALUES (${Object.keys(row).map(() => "?").join(", ")})`, ...Object.values(row));
     const ask = async (id: number) => (await (await createApi(storage, env).request(ranking(id).path)).json<{ club_id: number }[]>()).map(({ club_id }) => club_id);
     return [await ask(1), await ask(2)];

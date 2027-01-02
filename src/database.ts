@@ -53,12 +53,23 @@ export class Database extends DurableObject<Env> {
   }
 }
 
-function createMissingTables(storage: DurableObjectStorage) {
+export function createMissingTables(storage: DurableObjectStorage) {
   const { sql } = storage;
-  const isCreated = (table: string) => sql.exec("SELECT 1 FROM sqlite_master WHERE name = ?", table).toArray().length > 0;
-  if (isCreated("calculated_results")) return;
+  const created = sql.exec<{ name: string; sql: string }>("SELECT name, sql FROM sqlite_master WHERE name IN ('registrations', 'calculated_results')").toArray();
+  const registrations = created.find(({ name }) => name === "registrations");
+  const lacksClub = registrations !== undefined && !registrations.sql.includes("club_id");
+  const lacksResults = !created.some(({ name }) => name === "calculated_results");
+  if (registrations && !lacksClub && !lacksResults) return;
   storage.transactionSync(() => {
-    if (!isCreated("tournaments")) sql.exec(SCHEMA);
-    sql.exec(CALCULATED_RESULTS);
+    if (!registrations) sql.exec(SCHEMA);
+    if (lacksClub) addClubToRegistrations(sql);
+    if (lacksClub || lacksResults) sql.exec(CALCULATED_RESULTS);
   });
+}
+
+function addClubToRegistrations(sql: SqlStorage) {
+  for (const { name } of sql.exec<{ name: string }>("SELECT name FROM sqlite_master WHERE type = 'trigger'").toArray()) sql.exec(`DROP TRIGGER ${name}`);
+  sql.exec("DROP TABLE IF EXISTS calculated_results");
+  sql.exec("ALTER TABLE registrations ADD COLUMN club_id INTEGER REFERENCES clubs (id)");
+  sql.exec("UPDATE registrations SET club_id = (SELECT club_id FROM athletes WHERE athletes.id = athlete_id)");
 }

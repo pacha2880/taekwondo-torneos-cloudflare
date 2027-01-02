@@ -13,7 +13,7 @@ CREATE TRIGGER results_change_with_changed_grade_groups AFTER UPDATE OF name, po
 
 CREATE TRIGGER results_change_with_changed_clubs AFTER UPDATE OF name ON clubs BEGIN DELETE FROM calculated_results; END;
 
-CREATE TRIGGER results_change_with_changed_athletes AFTER UPDATE OF name, club_id ON athletes BEGIN DELETE FROM calculated_results; END;
+CREATE TRIGGER results_change_with_changed_athletes AFTER UPDATE OF name ON athletes BEGIN DELETE FROM calculated_results; END;
 
 CREATE TRIGGER results_change_with_new_categories AFTER INSERT ON categories BEGIN DELETE FROM calculated_results; END;
 
@@ -31,7 +31,7 @@ CREATE TRIGGER results_change_with_deleted_matches AFTER DELETE ON matches BEGIN
 
 CREATE TRIGGER results_change_with_new_registrations AFTER INSERT ON registrations BEGIN DELETE FROM calculated_results; END;
 
-CREATE TRIGGER results_change_with_changed_registrations AFTER UPDATE OF athlete_id, category_id, weigh_in_status ON registrations BEGIN DELETE FROM calculated_results; END;
+CREATE TRIGGER results_change_with_changed_registrations AFTER UPDATE OF athlete_id, category_id, weigh_in_status, club_id ON registrations BEGIN DELETE FROM calculated_results; END;
 
 CREATE TRIGGER results_change_with_deleted_registrations AFTER DELETE ON registrations BEGIN DELETE FROM calculated_results; END;
 

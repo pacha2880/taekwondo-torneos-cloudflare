@@ -74,11 +74,12 @@ Los campos y la respuesta son los de `create_athlete`, y el atleta nace en la cu
 
 ## Editar: `update_my_athlete`
 
-Todo es como en `update_athlete`, con tres diferencias:
+Todo es como en `update_athlete`, con cuatro diferencias:
 
 - Después del formato, y antes que lo demás, si no es suyo: 404 `Atleta no encontrado`.
 - El 409 del CI es el de `create_my_athlete`.
 - Una familia solo cambia inscripciones con el torneo en `REGISTRATION_OPEN`. Si dejaría de encajar en un torneo en `WEIGH_IN`, también por la fecha límite vencida, recibe el mismo 409 que en `IN_PROGRESS`, aunque lo confirme.
+- Un club nuevo pasa solo a sus inscripciones de torneos en `REGISTRATION_OPEN`: «El club con el que compite» de `rules/registrations.md`.
 
 | Caso | Situación | Resultado |
 |---|---|---|

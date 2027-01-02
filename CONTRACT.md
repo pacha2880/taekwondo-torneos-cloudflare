@@ -1,6 +1,6 @@
 # El contrato entero
 
-Las 92 operaciones del contrato están escritas y publicadas, y juntas hacen lo mismo que la API anterior: **1.600 torneos grabados, 105.052 pasos comparados, cero diferencias**. Medido el 2026-12-30 sobre el commit `dfe5260`, y otra vez el 2027-01-01 al grabar de nuevo las clases `people`, `account` y `registration` con las reglas del peso, los clubes y el CI. La API anterior es la rama `dev` de `taekwondo-tournament-manager`, en el commit `eff6b6c`.
+Las 92 operaciones del contrato están escritas y publicadas, y juntas hacen lo mismo que la API anterior: **1.600 torneos grabados, 105.052 pasos comparados, cero diferencias**. Medido el 2026-12-30 sobre el commit `dfe5260`, y otra vez el 2027-01-01 al grabar de nuevo las clases `people`, `account` y `registration` con las reglas del peso, los clubes y el CI, y ese mismo día `people` y `account` con el club de cada inscripción, y `award` con el único inscrito de poomsae que no llega al mínimo. La API anterior es la rama `dev` de `taekwondo-tournament-manager`, en el commit `1ea5f20`.
 
 Todavía no se puede cambiar una por otra: falta lo que dice «Qué falta para reemplazar la API anterior».
 
@@ -130,19 +130,19 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 
 ## El cupo de un día de torneo con todo
 
-**Filas leídas: 45,7 % del cupo gratis.** Es el más usado. Nada se midió de nuevo: son las cifras de `QUOTA.md`, sumadas. Las cantidades son supuestos.
+**Filas leídas: 44,1 % del cupo gratis.** Es el más usado. Nada se midió de nuevo: son las cifras de `QUOTA.md`, sumadas. Las cantidades son supuestos.
 
 | Qué | Cuánto | Filas leídas |
 |---|---|---:|
-| La tabla de `QUOTA.md`: llaves, podios, ranking, rounds y despertar. Son sus 1.969.209 filas y 3.600 más, una por despertar, con un solo torneo guardado | 600 teléfonos | 1.972.809 |
+| La tabla de `QUOTA.md`: llaves, podios, ranking, rounds y despertar. Son sus 1.898.969 filas y 3.600 más, una por despertar, con un solo torneo guardado | 600 teléfonos | 1.902.569 |
 | Pantalla en vivo, con llamado e inspección | 200 combates | 127.236 |
 | Cambios que obligan a leer toda la pantalla de nuevo | 20 | 81.440 |
-| Entregar premios, y ver la lista | 300 y 10 veces | 75.200 |
+| Entregar premios, y ver la lista | 300 y 10 veces | 65.000 |
 | Corregir combates, y armar exhibiciones | 20 y 5 | 23.685 |
 | Pesar, y cargar puntajes de poomsae | 300 y 30 | 6.930 |
-| **Total** | | **2.287.300** |
+| **Total** | | **2.206.860** |
 
-- **No incluye lo público que nadie sabe cuánto se va a pedir.** Si cada uno de los 600 teléfonos pide una vez las categorías y una vez la cola de un área, son 358.800 filas más: 52,9 %. Pasa la meta del 50 %, no el cupo. Depende de cuántas veces las pida el frontend.
+- **No incluye lo público que nadie sabe cuánto se va a pedir.** Si cada uno de los 600 teléfonos pide una vez las categorías y una vez la cola de un área, son 358.800 filas más: 51,3 %. Pasa la meta del 50 %, no el cupo. Depende de cuántas veces las pida el frontend.
 - **Pedidos:** unos 24.000, 24 % del cupo: los 10.761 de la tabla, 12.000 de la pantalla en vivo y algo más de 1.000 de los demás.
 - **Duración:** 35,4 %, igual que antes: cuenta el objeto despierto las 10 horas.
 - **Filas escritas:** 5,3 % medido, sin el llamado, los premios ni el pesaje, que escriben pocas filas cada uno.
@@ -152,8 +152,8 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 
 ### Para Pacha
 
-1. **Tres secretos en GitHub.** El CI avisa que faltan `FIREBASE_PROJECT_ID`, sin el que ninguna familia puede entrar, y `BREVO_API_KEY` y `MAIL_FROM`, sin los que no salen los correos de cierre. `ORGANIZER_EMAIL`, para la copia al organizador, es optativo y el CI no avisa si falta. Los pasos están en `OPERATIONS.md`.
-2. **Que el frontend pruebe esta API.** Llama a la API desde su servidor: alcanza con cambiar su variable `API_URL`. `CORS_ORIGINS` ya admite solo su dirección.
+1. **Que el frontend pruebe esta API.** Llama a la API desde su servidor: alcanza con cambiar su variable `API_URL`. `CORS_ORIGINS` ya admite solo su dirección.
+2. **Que el frontend le muestre a la familia que su atleta ya está inscrito.** Reemplaza a los correos de cierre, que están apagados a propósito (`OPERATIONS.md`). Los datos salen de `list_my_registrations`, con `tournament_id` y el token de la familia: `athlete.name` y `category.name`, listo para mostrar. El nombre del torneo no viene ahí: sale de `get_tournament`, que es pública, con `category.tournament_id`.
 3. **Quitar `TEST_DATA` de `wrangler.jsonc` antes del primer torneo real.** Mientras esté, el botón «Reiniciar los datos» puede borrar todo lo publicado.
 4. **Los vacíos** de `rules/gaps.md`: la API nueva copia lo que hacía la anterior. Ninguno impide el cambio.
 
@@ -170,7 +170,7 @@ Nada en la API. No hubo que tocar `src/`. Para comprobar que un error sí se not
 - **Los nombres del equipo se guardan sin espacios alrededor.**
 - **`/health` da otra versión**, `1.0.0-beta.<número>`.
 - **La pantalla en vivo** pasa a `weigh_in` al vencer la fecha límite; antes podía quedar el estado viejo. El `: ping` sale cada 15 segundos aunque haya cambios que no se ven.
-- **Los correos de cierre** salen de a 40 por minuto, no todos juntos. Lo demás que cambia en ellos está al final de `rules/outbox.md`.
+- **Los correos de cierre** están apagados. Si se activan, salen de a 40 por minuto, no todos juntos. Lo demás que cambia en ellos está al final de `rules/outbox.md`.
 - **Reintentar los correos** sin `MAIL_FROM` responde 409.
 - **Un método que la ruta no acepta** responde el mismo 405, y su cabecera nombra todos los que sí.
 

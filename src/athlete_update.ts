@@ -1,5 +1,6 @@
 import { ATHLETE_FIELDS, ciOrDeclaration, declaresNoCi, requireFreeCi, showSavedAthlete, type StoredAthlete } from "./athletes";
 import { findClub } from "./clubs";
+import { changeCompetingClub } from "./competing_club";
 import { refitRegistrations } from "./registration_refit";
 import { storedOption } from "./stored_values";
 import { type Accepted, integer, optional, readEvenIfMissing, unchangedIfNull, yesOrNo } from "./validation";
@@ -21,7 +22,7 @@ export const ATHLETE_CHANGES = {
 export const CONFIRMATION = { confirm_withdrawal: optional(yesOrNo, false) };
 
 type Changes = { [Name in keyof typeof ATHLETE_CHANGES]: Accepted<(typeof ATHLETE_CHANGES)[Name]> };
-type Permissions = { isConfirmed: boolean; statusesThatAdmitChanges: string[]; refusalOfTakenCi?: string };
+type Permissions = { isConfirmed: boolean; statusesThatAdmitChanges: string[]; statusesThatChangeTheClub: string[]; refusalOfTakenCi?: string };
 
 const DECIDE_THE_CATEGORY = ["gender", "weight_kg", "grade", "birth_date"] as const;
 
@@ -39,7 +40,7 @@ const saveAthlete = (sql: SqlStorage, { id, name, ci, birth_date, gender, grade,
     id,
   );
 
-export function updateAthlete(sql: SqlStorage, saved: StoredAthlete, changes: Changes, { isConfirmed, statusesThatAdmitChanges, refusalOfTakenCi }: Permissions) {
+export function updateAthlete(sql: SqlStorage, saved: StoredAthlete, changes: Changes, { isConfirmed, statusesThatAdmitChanges, statusesThatChangeTheClub, refusalOfTakenCi }: Permissions) {
   const athlete: StoredAthlete = {
     ...saved,
     name: changes.name ?? saved.name,
@@ -55,6 +56,7 @@ export function updateAthlete(sql: SqlStorage, saved: StoredAthlete, changes: Ch
   requireFreeCi(sql, athlete.ci, athlete.id, refusalOfTakenCi);
   const mayNotFit = DECIDE_THE_CATEGORY.some((name) => athlete[name] !== saved[name]);
   const { moved_registrations, withdrawn_category_ids } = mayNotFit ? refitRegistrations(sql, athlete, isConfirmed, statusesThatAdmitChanges) : { moved_registrations: [], withdrawn_category_ids: [] };
+  if (athlete.club_id !== saved.club_id) changeCompetingClub(sql, athlete, statusesThatChangeTheClub);
   saveAthlete(sql, athlete);
   return showSavedAthlete(sql, athlete, moved_registrations, withdrawn_category_ids);
 }

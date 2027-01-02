@@ -83,7 +83,7 @@ Una fila por categoría del torneo, por id, sin las de Festival. También aparec
 
 ## Ranking de clubes
 
-Suma por club del atleta. Los puntos salen del torneo, nunca de una constante:
+Suma por el club con el que compite cada atleta (`rules/registrations.md`). Los puntos salen del torneo, nunca de una constante:
 
 | Cuenta como | Quién | Puntos |
 |---|---|---|

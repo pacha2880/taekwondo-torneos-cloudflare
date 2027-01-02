@@ -28,14 +28,15 @@ function findPlace({ athlete_id, is_disqualified }: Entry, results: Results) {
   if (results.isFestival || is_disqualified === 1) return NO_PLACE;
   const medal = [gold, silver, bronze].indexOf(athlete_id);
   if (medal >= 0) return only(medal + 1);
-  if (results.discipline === "POOMSAE") return placeByScore(athlete_id, results.entries);
+  const isOnlyEntry = results.entries.length === 1;
+  if (results.discipline === "POOMSAE") return isOnlyEntry ? NO_PLACE : placeByScore(athlete_id, results.entries);
   const lost = results.matches.find(lostBy(athlete_id));
   return lost ? placeOfLoser(lost, results) : NO_PLACE;
 }
 
 export function showAwards(sql: SqlStorage, column: "id" | "tournament_id", value: number) {
   const categories = findResults(sql, column, value);
-  const athletes = findMedalists(sql, categories.flatMap(({ entries }) => entries.map(({ athlete_id }) => athlete_id)));
+  const athletes = findMedalists(sql, categories.flatMap(({ entries }) => entries));
 
   const show = (entry: Entry, results: Results) => {
     const { registration_id, athlete_id, award_delivered_at, award_delivered_by } = entry;
