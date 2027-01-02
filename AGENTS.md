@@ -6,7 +6,7 @@ API de torneos en un Worker de Cloudflare, con todos los datos en un solo Durabl
 
 | Te piden | Ve a |
 |---|---|
-| «avanza en el proyecto», «sigue», «haz la siguiente tarea» o un bug | [do-task](.claude/skills/do-task/SKILL.md), y no pares hasta que esté publicado |
+| «avanza en el proyecto», «sigue», «haz la siguiente tarea» o un bug | [do-task](.claude/skills/do-task/SKILL.md), y no pares hasta que esté publicado; si son varias seguidas o «acaba todo», su parte «Varias tareas seguidas» |
 | cómo va el proyecto | los PR abiertos, `tasks/done/` (lo hecho), `tasks/` (lo que falta) y [CONTRACT.md](CONTRACT.md) (qué falta para reemplazar la API anterior) |
 | por qué algo es así, o recordar algo | [MEMORY.md](MEMORY.md) y, del torneo, [DECISIONS.md](DECISIONS.md); lo que nadie decidió, [BACKLOG.md](BACKLOG.md); cómo se hizo todo y cómo repetirlo en otro proyecto, [PROCESS.md](PROCESS.md) |
 
