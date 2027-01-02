@@ -2,7 +2,7 @@
 
 ## Lograr
 
-Cierra gap-ae. Vale solo si Pacha unió el PR de la tarea 110, que lo evaluó: unirlo fue su sí.
+Cierra gap-ae. Pacha lo decidió el 2027-01-01, con la evaluación de la tarea 110: https://github.com/pacha2880/taekwondo-torneos-cloudflare/pull/194.
 
 Se registra un retiro, se borra el área de ese combate y se deshace el retiro. Hoy el combate queda pendiente y sin área: no sale en ninguna cola ni en la pantalla en vivo, y no se puede mover.
 
