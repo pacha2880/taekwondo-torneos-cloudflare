@@ -1,5 +1,6 @@
 import { requireRole } from "../access";
 import type { Operation } from "../api";
+import { returnToQueue } from "../area_queues";
 import { findMatch, hasRoundsToWin, reopenMatch, isResolvedOrHasRounds } from "../match_progress";
 import { showMatches } from "../match_view";
 import { Problem } from "../problems";
@@ -22,6 +23,10 @@ export const undo_forfeit: Operation = async (call) => {
       throw new Problem(409, "El ganador ya avanzó y su siguiente combate ya se resolvió o tiene rounds: no se puede deshacer el retiro");
 
     reopenMatch(sql, match);
+    if (match.area_id === null) {
+      returnToQueue(sql, match, nextMatch);
+      liveBoards.forget();
+    }
     return showMatches(sql, "id", match_id)[0];
   });
   return http.json(reopened);

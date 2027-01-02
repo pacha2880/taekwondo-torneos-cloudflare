@@ -160,7 +160,7 @@ const deleting: Case[] = [
   removed("delarea-12", hall([queued(1, 1, 1, 1, points(1)), queued(2, 1, 1, 2)]), { matches: { 1: { ...points(1), ...OUT_OF_THE_QUEUES }, 2: { area_id: 2, queue_position: 1 } } }),
   removed("delarea-13", hall([...pending(1, [1, EXHIBITION], [2, EXHIBITION], [3, 1]), ...pending(EMPTY_AREA, [4, 3])]), { matches: queuesAre({ 2: [1, 2], [EMPTY_AREA]: [4, 3] }), brackets: { [EXHIBITION]: { category_id: null } } }),
   removed("delarea-14", hall([queued(1, 1, 1, 1, points(1))]), { categories: areaOf({ 1: null, 2: 2 }), matches: { 1: OUT_OF_THE_QUEUES } }),
-  removed("delarea-15", hall([...pending(1, [1, 2]), ...pending(2, [2, 2])]), { matches: queuesAre({ 2: [2], [EMPTY_AREA]: [1] }), categories: areaOf({ 2: EMPTY_AREA }) }),
+  removed("delarea-15", hall([...pending(1, [1, 2]), ...pending(2, [2, 2])]), { matches: queuesAre({ 2: [2], [EMPTY_AREA]: [1] }), categories: areaOf({ 2: 2 }) }),
   removed("delarea-16", hall([...pending(1, [1, 1]), ...pending(2, [2, 1], [3, 1])]), { matches: queuesAre({ 2: [2, 3], [EMPTY_AREA]: [1] }) }),
   removed("delarea-17", hall(pending(2, [1, 2]), { areas: [area(1, { tournament_id: OTHER_TOURNAMENT }), area(2), area(EMPTY_AREA)], categories: [category(1), category(2, { area_id: 2 }), category(3)] }), { matches: queuesAre({ [EMPTY_AREA]: [1] }) }, deleteArea(2)),
   { id: "delarea-18", scene: hall([]), request: deleteArea(99), status: 404, body: NO_AREA },
@@ -172,6 +172,7 @@ const deleting: Case[] = [
   removed("delarea-24", hall(pending(1, [1, 1], [2, 3], [3, 3]), { areas: [area(1), area(2)] }), { matches: queuesAre({ 2: [1, 2, 3] }), categories: areaOf({ 1: 2, 3: 2 }) }),
   removed("delarea-25", hall(pending(1, [1, 1], [2, 3], [3, 3])), { matches: queuesAre({ 2: [1], [EMPTY_AREA]: [2, 3] }), categories: areaOf({ 1: 2, 3: EMPTY_AREA }) }),
   removed("delarea-26", hall([queued(1, 1, 1, 1, points(1))], { round_scores: inCombat(1) }), { matches: { 1: OUT_OF_THE_QUEUES } }),
+  removed("delarea-27", hall([...pending(1, [1, 3]), ...pending(2, [2, 2])]), { matches: queuesAre({ 2: [2], [EMPTY_AREA]: [1] }), categories: areaOf({ 1: null, 2: 2, 3: EMPTY_AREA }) }),
 ];
 
 export const areas = [...listing, ...creating, ...editing, ...deleting];

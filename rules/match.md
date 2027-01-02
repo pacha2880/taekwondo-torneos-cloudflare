@@ -90,5 +90,27 @@ Un retiro válido guarda `forfeited_athlete_id`, `win_method`, `finished_at` y `
 | undo-08 | Retiro con un round cargado | se deshace y el round queda |
 | undo-09 | El lado que ya tiene los rounds para ganar es el azul | 409, el mismo texto que undo-04 |
 | undo-10 | Van 1 a 1 | se deshace |
+| undo-11 | Sin área; el siguiente está en la cola del área de su categoría, entre dos de otra llave | queda justo antes de él; él y el de atrás suben uno, y el de adelante no cambia |
+| undo-12 | Sin área; el siguiente está en otra área que la de su categoría | queda justo antes de él, en esa área |
+| undo-13 | Sin área; los números del área tienen huecos, y detrás del siguiente hay uno terminado | toma el número del siguiente; los dos suben uno y los huecos siguen |
+| undo-14 | Una final sin área; su categoría tiene, y ahí el número más alto es de uno terminado | va después de ese número |
+| undo-15 | Una final sin área, y su categoría tampoco tiene | al final del área con menos carga; la categoría sigue sin área |
+| undo-16 | De exhibición, sin área | al final del área con menos carga |
+| undo-17 | Lo mismo que undo-15, y dos áreas tienen igual carga | la de `id` menor |
+| undo-18 | De exhibición, sin área, y el siguiente está en una cola | justo antes de él |
+| undo-19 | Sin área, y el siguiente tampoco tiene | al final del área de su categoría; el siguiente no cambia |
+| undo-20 | Sin área y con un round cargado; su área tiene un pendiente | en la pantalla en vivo sale como el actual, aunque va detrás |
+| undo-21 | Lo mismo, y antes en esa cola hay otro en combate | el actual es el otro, como en live-02 |
+| undo-22 | Semifinal y final por retiro; se borra su área y se deshacen la final y después la semifinal | las dos en la misma cola, la semifinal primero |
+| undo-23 | Tiene área, y el siguiente está en otra | conserva su área y su número, y nadie se mueve |
+| undo-24 | Sin área, con la pantalla en vivo abierta; detrás del siguiente hay uno de otra llave | un `area` con los tres números nuevos |
 
 Si todo está bien: vuelve a `PENDING`, con sus rounds, y quedan nulos `winner_id`, `forfeited_athlete_id`, `win_method`, `result_recorded_by` y `finished_at`. En el combate siguiente se vacía el lado que ocupaba el ganador, `phase` vuelve a `PENDING` y las dos inspecciones a 0.
+
+Si el combate tiene área, conserva su área y su número. Si no tiene, porque se borró, vuelve a una cola:
+
+1. Si el combate siguiente está en una cola, justo antes de él: toma su área y su número, y ese combate y los que van detrás, también los terminados, suben uno.
+2. Si no, al final de la cola del área de su categoría: el número más alto que haya ahí, más 1.
+3. Si su categoría no tiene área, o es una exhibición, al final de la cola del área con menos carga, como una exhibición nueva (`rules/exhibition.md`).
+
+El área de la categoría no cambia.

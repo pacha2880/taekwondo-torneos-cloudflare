@@ -62,10 +62,12 @@ export class LiveBoards {
 
   saveWhatIsNotShown = <Result>(save: () => Result) => this.#saveKeepingBoards(save, []);
 
+  forget = () => this.#boards.clear();
+
   #forgetIfAnythingElseChanged() {
     const changes = this.countChanges();
     if (changes === this.#changesWhenRead) return;
-    this.#boards.clear();
+    this.forget();
     this.#changedMatchIds.clear();
     this.#changesWhenRead = changes;
   }

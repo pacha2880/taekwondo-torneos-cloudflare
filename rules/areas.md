@@ -102,7 +102,7 @@ Si se puede:
 1. Las categorías que la tenían quedan sin área.
 2. Sus combates terminados quedan sin área y sin número.
 3. Los pendientes se reparten por llave, también las de exhibición. Las llaves van en el orden en que aparece su primer pendiente en la cola. Los pendientes de cada una pasan juntos, en el mismo orden, al final de la cola del área con menos carga; con igual carga, la de `id` menor. La carga son los combates pendientes sin rounds, y suma los que se acaban de pasar.
-4. La categoría de esa llave queda con el área nueva, aunque tuviera asignada otra.
+4. La categoría de esa llave queda con el área nueva solo si no tiene ninguna: porque era la borrada, o porque ya no tenía. Si tiene asignada otra, la conserva.
 
 La fase y las marcas de inspección se conservan.
 
@@ -122,7 +122,7 @@ La fase y las marcas de inspección se conservan.
 | delarea-12 | Un terminado y un pendiente | el terminado queda sin área ni número |
 | delarea-13 | Una llave de exhibición | pasa entera, y cuenta como carga |
 | delarea-14 | Una categoría sin pendientes, con el torneo en curso | queda sin área |
-| delarea-15 | Un pendiente de una categoría que tiene otra área | la categoría pasa al área que recibe ese combate |
+| delarea-15 | Un pendiente de una categoría que tiene otra área | el combate pasa al área con menos carga, y la categoría conserva la suya |
 | delarea-16 | Una llave con pendientes aquí y en otra área | solo pasan los de aquí |
 | delarea-17 | Un área de otro torneo está vacía | no recibe nada |
 | delarea-18 | No existe | 404 `Área no encontrada` |
@@ -134,3 +134,4 @@ La fase y las marcas de inspección se conservan.
 | delarea-24 | Dos llaves, y la otra área que queda es una sola | las dos van ahí, una detrás de la otra |
 | delarea-25 | La segunda llave de la cola tiene más pendientes que la primera | igual elige primero la primera |
 | delarea-26 | Un terminado que tiene rounds | no cuenta como en combate: 204 |
+| delarea-27 | Un pendiente de una categoría sin área asignada | la categoría queda con el área que recibe ese combate |
